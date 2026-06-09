@@ -1,0 +1,33 @@
+# RarUtils — combat tag, combat log, and item cooldowns
+
+prefix: '&#ff3333&lCOMBAT &#888888▶'
+
+combat:
+  duration-seconds: 15
+  bypass-permission: rarutils.combat.bypass
+  actionbar: '&#ff3333🗡 Combat: {time}'
+  update-interval-ticks: 10
+  combat-log:
+    enabled: true
+    drop-loot: true
+    broadcast: '{prefix} &c{player} &7combat logged!'
+
+item-cooldowns:
+  enabled: true
+  bypass-permission: rarutils.combat.cooldown.bypass
+  blocked-message:
+    delivery: ACTIONBAR
+    message: '&#ff5555Please wait {time} before using this again.'
+  items:
+    golden_apple:
+      material: GOLDEN_APPLE
+      cooldown-seconds: 30
+    enchanted_golden_apple:
+      material: ENCHANTED_GOLDEN_APPLE
+      cooldown-seconds: 120
+    ender_pearl:
+      material: ENDER_PEARL
+      cooldown-seconds: 15
+    chorus_fruit:
+      material: CHORUS_FRUIT
+      cooldown-seconds: 5

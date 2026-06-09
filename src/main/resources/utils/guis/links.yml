@@ -1,0 +1,221 @@
+# RarUtils — discord/store links and related GUIs
+# Colors: legacy (&7) and hex (&#2ba9fb or #2ba9fb)
+
+links:
+  discord: discord.gg/rarsmp
+  store: store.rarsmp.net
+  youtube: discord.gg/rarsmp
+  tiktok: discord.gg/rarsmp
+  twitch: discord.gg/rarsmp
+  links-tiktok: tiktok.com/@rarsmp
+  # open = visit link confirm popup | copy = copy to clipboard confirm popup
+  click-action: open
+
+sounds:
+  link: ENTITY_EXPERIENCE_ORB_PICKUP
+  ui-click: UI_BUTTON_CLICK
+  volume: 1.0
+  pitch: 1.2
+
+media-gui:
+  title: '&8Media'
+  size: 27
+  close-on-click: true
+  items:
+    youtube:
+      slot: 11
+      material: PLAYER_HEAD
+      texture: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZDQ1NTg2MDY1ZjAyZTg1NTMwMTI1ZjQ2NmRmMTA3YzFjOGQzZTE0MzEwMTAzMmMyYjQ3ODA3MTE1YmJkYTJmMCJ9fX0=
+      action: link
+      message-type: youtube
+      name: '&#ff0000&lYouTube'
+      lore:
+        - '&#ff0000Media requirements:'
+        - '&#ff0000✦ &f5 average viewers on youtube livestream'
+        - '&#ff0000✦ &f100 views on youtube video'
+        - '&7'
+        - '&#ff0000Guidelines:'
+        - '&7- Must have ip on screen'
+        - '&7- Must be from a newer season'
+        - '&7- Create a ticket for the rank'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to apply'
+    tiktok:
+      slot: 13
+      material: PLAYER_HEAD
+      texture: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYmNmMjEwNWJiNzM3NjM4ODMzMDMzZGQ4MjQ0MDcxZTc1ODcwZTJlMTFjMjYxN2U1NDJlODkyNGZiMmI5MDE4MCJ9fX0=
+      action: link
+      message-type: tiktok
+      name: '&#fe2c55&lTikTok'
+      lore:
+        - '&#fe2c55Media requirements:'
+        - '&#fe2c55✦ &f10 average viewers on Tiktok livestream'
+        - '&#fe2c55✦ &f300 views on Tiktok video'
+        - '&7'
+        - '&#fe2c55Guidelines:'
+        - '&7- Must have ip on screen'
+        - '&7- Must be from a newer season'
+        - '&7- Create a ticket for the rank'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to apply'
+    twitch:
+      slot: 15
+      material: PLAYER_HEAD
+      texture: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDZiZTY1ZjQ0Y2QyMTAxNGM4Y2RkZDAxNThiZjc1MjI3YWRjYjFmZDE3OWY0YzFhY2QxNThjODg4NzFhMTNmIn19fQ==
+      action: link
+      message-type: twitch
+      name: '&#9146ff&lTwitch'
+      lore:
+        - '&#9146ffMedia requirements:'
+        - '&#9146ff✦ &f5 average viewers on Twitch livestream'
+        - '&7'
+        - '&#9146ffGuidelines:'
+        - '&7- Must have ip on screen'
+        - '&7- Must be from a newer season'
+        - '&7- Create a ticket for the rank'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to apply'
+
+links-gui:
+  title: '&8Links'
+  size: 27
+  close-on-click: true
+  items:
+    tiktok:
+      slot: 13
+      material: PLAYER_HEAD
+      texture: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYmNmMjEwNWJiNzM3NjM4ODMzMDMzZGQ4MjQ0MDcxZTc1ODcwZTJlMTFjMjYxN2U1NDJlODkyNGZiMmI5MDE4MCJ9fX0=
+      action: link
+      message-type: links-tiktok
+      name: '&#fe2c55&lTikTok'
+      lore:
+        - '&8Official Channel'
+        - '&7'
+        - '&#fe2c55Information'
+        - '&fOur official RarSMP TikTok channel'
+        - '&fClips, updates, and highlights'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to get link'
+
+store-gui:
+  title: '&8Store'
+  size: 27
+  close-on-click: false
+  items:
+    ranks:
+      slot: 12
+      material: RED_SHULKER_BOX
+      action: open-gui
+      target-gui: ranks
+      name: '&#aa0e0e&lRanks'
+      lore:
+        - '&8Ranks'
+        - '&7'
+        - '&#aa0e0eInformation'
+        - '&fClick to view server ranks'
+        - '&fThese ranks are buyable'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to view'
+    store-link:
+      slot: 14
+      material: NAME_TAG
+      action: store-link
+      name: '&#3dfba9&lServer Store'
+      lore:
+        - '&8Store'
+        - '&7'
+        - '&#3dfba9Information'
+        - '&fClick to open the server store'
+        - '&fSupport the server and unlock perks'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to view'
+
+ranks-gui:
+  title: '&8Ranks'
+  size: 27
+  close-on-click: false
+  items:
+    back:
+      slot: 18
+      material: BARRIER
+      action: back
+      name: '&#9b2335&lClose'
+      lore:
+        - '&8Close'
+        - '&7'
+        - '&#9b2335Information'
+        - '&fClick to return to the store menu'
+        - '&fYou can press Escape to go back'
+        - '&fBrowse and purchase ranks anytime'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to go back'
+
+chat-messages:
+  actionbar:
+    link-sent: '&7Link sent in chat'
+  discord:
+    hover: '&#2ba9fbClick to open link'
+    lines:
+      - '&'
+      - '&#2ba9fb&l🏴 Discord Server'
+      - '&7'
+      - '&fJoin our server to meet our community'
+      - '&fand for updates & Infos'
+      - '&7'
+      - '&'
+      - '&#2ba9fb▶ &fLink: &#2ba9fb&ndiscord.gg/rarsmp'
+  store:
+    hover: '&#3dfba9Click to open link'
+    lines:
+      - '&'
+      - '&#3dfba9&l🛒 Server Store'
+      - '&7'
+      - '&fSupport the server and unlock'
+      - '&fexclusive perks & ranks'
+      - '&7'
+      - '&'
+      - '&#3dfba9▶ &fLink: &#3dfba9&nstore.rarsmp.net'
+  youtube:
+    hover: '&#ff0000Click to open link'
+    lines:
+      - '&'
+      - '&#ff0000&lYouTube Media Rank'
+      - '&7'
+      - '&fMeet the requirements and apply'
+      - '&fthrough our Discord ticket system'
+      - '&7'
+      - '&'
+      - '&#ff0000▶ &fLink: &#ff0000&ndiscord.gg/rarsmp'
+  tiktok:
+    hover: '&#fe2c55Click to open link'
+    lines:
+      - '&'
+      - '&#fe2c55&lTikTok Media Rank'
+      - '&7'
+      - '&fMeet the requirements and apply'
+      - '&fthrough our Discord ticket system'
+      - '&7'
+      - '&'
+      - '&#fe2c55▶ &fLink: &#fe2c55&ndiscord.gg/rarsmp'
+  links-tiktok:
+    hover: '&#fe2c55Click to open link'
+    lines:
+      - '&'
+      - '&#fe2c55&lTikTok'
+      - '&7'
+      - '&fFollow our official RarSMP TikTok'
+      - '&ffor clips, updates, and highlights'
+      - '&7'
+      - '&'
+      - '&#fe2c55▶ &fLink: &#fe2c55&ntiktok.com/@rarsmp'
+  twitch:
+    hover: '&#9146ffClick to open link'
+    lines:
+      - '&'
+      - '&#9146ff&lTwitch Media Rank'
+      - '&7'
+      - '&fMeet the requirements and apply'
+      - '&fthrough our Discord ticket system'
+      - '&7'
+      - '&'
+      - '&#9146ff▶ &fLink: &#9146ff&ndiscord.gg/rarsmp'

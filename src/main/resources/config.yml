@@ -1,0 +1,56 @@
+# RarUtils — plugin settings and feature toggles
+
+debug: false
+
+# Off-thread work pool for file I/O, database access, and heavy lookups.
+# Keeps the main server thread free for ticks, blocks, and player actions.
+async:
+  thread-pool-size: 0
+  save-debounce-ms: 2000
+
+features:
+  discord: true
+  store: true
+  media: true
+  links: true
+  rules: true
+  gamemode: true
+  teleport: true
+  creative: true
+  spectator: true
+  survival: true
+  staffhistory: true
+  invsee: true
+  alts: true
+  commandblocker: true
+  commandcooldown: true
+  settings: true
+  colortest: true
+  clientjoin: true
+  deathmessages: true
+  vanish: true
+  chatfilter: true
+  adminsettings: true
+  staffchat: true
+  staffsettings: true
+  devsettings: true
+  devmode: true
+  combat: true
+  clearlag: true
+  rtp: true
+  spawn: true
+  warps: true
+  homes: true
+  tpa: true
+  economy: true
+  nametags: true
+  crates: true
+  punish: true
+  spawners: true
+  shardshop: true
+  social: true
+  crossserver: true
+  security: true
+  gtp: true
+  otp: true
+  ping: true

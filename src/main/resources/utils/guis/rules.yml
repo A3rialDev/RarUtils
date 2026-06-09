@@ -1,0 +1,108 @@
+# RarUtils — rules GUI
+# Colors: legacy (&7) and hex (&#2ba9fb or #2ba9fb)
+
+sounds:
+  ui-click: UI_BUTTON_CLICK
+  volume: 1.0
+  pitch: 1.2
+
+rules-gui:
+  title: '&8Rules'
+  size: 27
+  click-command: discord
+  close-on-click: false
+  items:
+    client:
+      slot: 10
+      material: LIGHT_BLUE_SHULKER_BOX
+      name: '&#29a1f6&lClient Rules'
+      lore:
+        - '&7'
+        - '&#29a1f6Information:'
+        - '&fThese rules must be followed'
+        - '&for you will be punished'
+        - '&7'
+        - '&#29a1f6Rules:'
+        - '&#29a1f6✦ &fDo not use any cheat clients or unfair mods'
+        - '&#29a1f6✦ &fNo movement mods'
+        - '&#29a1f6✦ &fNo health indicators or any sort of it'
+        - '&#29a1f6✦ &fAny types of auto place fast place is permitted'
+        - '&#29a1f6✦ &fNo irl trading or gambling'
+        - '&#29a1f6✦ &fNo seed cracking'
+        - '&#29a1f6✦ &fmacros or tweaks dissalowed'
+        - '&#29a1f6✦ &fNo using bug methods'
+        - '&7'
+        - '&fReport something or ask something: &#29a1f6(discord.gg/rarsmp)'
+    chat:
+      slot: 12
+      material: LIME_SHULKER_BOX
+      name: '&#55f629&lChat Rules'
+      lore:
+        - '&7'
+        - '&#55f629Information:'
+        - '&fThese rules must be followed'
+        - '&for you will be punished'
+        - '&7'
+        - '&#55f629Rules:'
+        - '&#55f629✦ &fNo spam or flooding chat'
+        - '&#55f629✦ &fNo advertising other servers'
+        - '&#55f629✦ &fNo hate speech or harassment'
+        - '&#55f629✦ &fNo inappropriate language'
+        - '&#55f629✦ &fNo impersonating staff or players'
+        - '&#55f629✦ &fEnglish only in global chat'
+        - '&#55f629✦ &fNo sharing personal information'
+        - '&7'
+        - '&fReport something or ask something: &#55f629(discord.gg/rarsmp)'
+    voice:
+      slot: 14
+      material: PINK_SHULKER_BOX
+      name: '&#f629a1&lVoice Chat Rules'
+      lore:
+        - '&7'
+        - '&#f629a1Information:'
+        - '&fThese rules must be followed'
+        - '&for you will be punished'
+        - '&7'
+        - '&#f629a1Rules:'
+        - '&#f629a1✦ &fNo soundboards or earrape'
+        - '&#f629a1✦ &fNo playing music without consent'
+        - '&#f629a1✦ &fNo screaming or excessive noise'
+        - '&#f629a1✦ &fUse push-to-talk when possible'
+        - '&#f629a1✦ &fNo voice changers to annoy others'
+        - '&#f629a1✦ &fRespect others in voice channels'
+        - '&7'
+        - '&fReport something or ask something: &#f629a1(discord.gg/rarsmp)'
+    general:
+      slot: 16
+      material: ORANGE_SHULKER_BOX
+      name: '&#f69a29&lGeneral Rules'
+      lore:
+        - '&7'
+        - '&#f69a29Information:'
+        - '&fThese rules must be followed'
+        - '&for you will be punished'
+        - '&7'
+        - '&#f69a29Rules:'
+        - '&#f69a29✦ &fBe respectful to all players'
+        - '&#f69a29✦ &fNo griefing or stealing'
+        - '&#f69a29✦ &fNo exploiting bugs — report them'
+        - '&#f69a29✦ &fFollow staff instructions'
+        - '&#f69a29✦ &fNo alt abuse or ban evasion'
+        - '&#f69a29✦ &fKeep builds appropriate'
+        - '&#f69a29✦ &fNo lag machines or intentional lag'
+        - '&7'
+        - '&fReport something or ask something: &#f69a29(discord.gg/rarsmp)'
+    close:
+      slot: 18
+      material: BARRIER
+      action: close
+      name: '&#9b2335&lClose'
+      lore:
+        - '&8Close'
+        - '&7'
+        - '&#9b2335Information'
+        - '&fClick to close this rules menu'
+        - '&fYou can press Escape to close'
+        - '&fReopen with &7/rules &fanytime'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to close'

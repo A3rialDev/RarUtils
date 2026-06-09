@@ -1,0 +1,122 @@
+# RarUtils — gamemode and teleport commands
+# Use {prefix} in messages — emoji is part of prefix, not each message
+
+gamemode:
+  prefix: '&#55f629&lGAMEMODE &#888888▶'
+  sounds:
+    command: ENTITY_EXPERIENCE_ORB_PICKUP
+    volume: 1.0
+    pitch: 1.2
+  permissions:
+    creative:
+      - rarutils.gamemode
+      - rarutils.creative
+    spectator:
+      - rarutils.gamemode
+      - rarutils.spectator
+    survival:
+      - rarutils.gamemode
+  messages:
+    creative: '{prefix} &fYou are now in &aCreative'
+    survival: '{prefix} &fYou are now in &aSurvival'
+    spectator: '{prefix} &fYou are now in &aSpectator'
+  creative-grant:
+    prefix: '&#f69a29&lCREATIVE &#888888▶'
+    granted-self: '{prefix} &fYou are now in &aCreative'
+    granted-other: '{prefix} &fSet &a{player} &fto Creative'
+    received: '{prefix} &fYou were set to &aCreative &fby &a{sender}'
+  spectator-grant:
+    prefix: '&#9146ff&lSPECTATOR &#888888▶'
+    granted-self: '{prefix} &fYou are now in &aSpectator'
+    granted-other: '{prefix} &fSet &a{player} &fto Spectator'
+    received: '{prefix} &fYou were set to &aSpectator &fby &a{sender}'
+  survival-grant:
+    prefix: '&#55f629&lSURVIVAL &#888888▶'
+    granted-self: '{prefix} &fYou are now in &aSurvival'
+    granted-other: '{prefix} &fSet &a{player} &fto Survival'
+    received: '{prefix} &fYou were set to &aSurvival &fby &a{sender}'
+
+teleport:
+  prefix: '&#2ba9fb&lTELEPORT &#888888▶'
+  sounds:
+    command: ENTITY_EXPERIENCE_ORB_PICKUP
+    volume: 1.0
+    pitch: 1.2
+  messages:
+    to-player: '{prefix} &fTeleported to &a{player}'
+    player-to-player: '{prefix} &fTeleported &a{player} &fto &a{destination}'
+    player-to-player-target: '{prefix} &fYou were teleported to &a{destination}'
+    to-coords: '{prefix} &fTeleported to &a{x}&7, &a{y}&7, &a{z}'
+    to-coords-world: '{prefix} &fTeleported to &a{x}&7, &a{y}&7, &a{z} &fin &a{world}'
+    player-not-found: '{prefix} &cPlayer not found.'
+    multiple-players: '{prefix} &cMultiple players match that name.'
+    no-permission-others: '{prefix} &cYou do not have permission to teleport other players.'
+    invalid-coords: '{prefix} &cInvalid coordinates.'
+    invalid-world: '{prefix} &cInvalid world. Use nether or end.'
+    usage: '{prefix} &fUsage: &7/tp &a<player> &8| &7/tp &a<player> <player> &8| &7/tp &a<x> <y> <z> [nether|end]'
+  worlds:
+    nether: world_nether
+    end: world_the_end
+
+ping:
+  prefix: '&#55ffff&lPING &#888888▶'
+  sounds:
+    command: ENTITY_EXPERIENCE_ORB_PICKUP
+    volume: 1.0
+    pitch: 1.2
+  thresholds:
+    good: 80
+    medium: 150
+  colors:
+    good: '&#55ff55'
+    medium: '&#ffff55'
+    bad: '&#ff5555'
+  messages:
+    self: '{prefix} &fYour ping: {ping}'
+    other: '{prefix} &a{player}''s &fping: {ping}'
+    player-not-found: '{prefix} &cPlayer not found.'
+    multiple-players: '{prefix} &cMultiple players match that name.'
+    no-permission-others: '{prefix} &cYou do not have permission to check other players'' ping.'
+
+gtp:
+  prefix: '&#55ffaa&lGTP &#888888▶'
+  sounds:
+    command: ENTITY_EXPERIENCE_ORB_PICKUP
+    volume: 1.0
+    pitch: 1.2
+  messages:
+    success: '{prefix} &fYou teleported to &a{player}'
+    success-offline: '{prefix} &fYou teleported to &a{player}''s &flast location'
+    notify-target: '{prefix} &a{sender} &fteleported to you'
+    player-not-found: '{prefix} &cPlayer not found.'
+    multiple-players: '{prefix} &cMultiple players match that name.'
+    world-not-loaded: '{prefix} &cTheir world is not loaded.'
+    self-teleport: '{prefix} &cYou cannot teleport to yourself.'
+    usage: '{prefix} &fUsage: &7/gtp &a<player>'
+
+otp:
+  prefix: '&#ffaa55&lOTP &#888888▶'
+  sounds:
+    command: ENTITY_EXPERIENCE_ORB_PICKUP
+    volume: 1.0
+    pitch: 1.2
+  messages:
+    to-player: '{prefix} &fTeleported to &a{player}'
+    to-player-offline: '{prefix} &fTeleported to &a{player}''s &flast location'
+    player-to-player: '{prefix} &fTeleported &a{player} &fto &a{destination}'
+    player-to-player-offline: '{prefix} &fTeleported &a{player} &fto &a{destination}''s &flast location'
+    player-to-player-target: '{prefix} &fYou were teleported to &a{destination}'
+    player-to-player-target-offline: '{prefix} &fYou were teleported to &a{destination}''s &flast location'
+    to-coords: '{prefix} &fTeleported to &a{x}&7, &a{y}&7, &a{z}'
+    to-coords-world: '{prefix} &fTeleported to &a{x}&7, &a{y}&7, &a{z} &fin &a{world}'
+    player-not-found: '{prefix} &cPlayer not found.'
+    source-not-online: '{prefix} &cSource player must be online.'
+    multiple-players: '{prefix} &cMultiple players match that name.'
+    world-not-loaded: '{prefix} &cTheir world is not loaded.'
+    no-permission-others: '{prefix} &cYou do not have permission to teleport other players.'
+    invalid-coords: '{prefix} &cInvalid coordinates.'
+    invalid-world: '{prefix} &cInvalid world. Use nether or end.'
+    usage: '{prefix} &fUsage: &7/otp &a<player> &8| &7/otp &a<player> <player> &8| &7/otp &a<x> <y> <z> [world]'
+  worlds:
+    nether: world_nether
+    end: world_the_end

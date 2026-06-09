@@ -1,0 +1,56 @@
+messages:
+  prefix: '&#E8B923&lCRATES &#888888▶ &r'
+  created: '&#55FF55Created crate &#FFFFFF{name}&#55FF55.'
+  removed: '&#FF5555Removed crate &#FFFFFF{name}&#FF5555.'
+  exists: '&#FF5555Crate &#FFFFFF{name} &#FF5555already exists.'
+  not-found: '&#FF5555Crate &#FFFFFF{name} &#FF5555was not found.'
+  set-prompt: '&#AAAAAAHit or right-click the block to set for crate &#FFFFFF{name}&#AAAAAA.'
+  set-success: '&#55FF55Set crate block for &#FFFFFF{name}&#55FF55.'
+  open-empty: '&#FF5555This crate has no rewards configured.'
+  no-key: '&#FF5555You don''t have a key for &#FFFFFF{name}&#FF5555.'
+  not-enough-keys: '&#FF5555You don''t have enough keys for &#FFFFFF{name}&#FF5555.'
+  not-enough-money: '&#FF5555You need &#FFFFFF{price} &#FF5555for this key use.'
+  purchase-success: '&#55FF55Succesfully bought item &#FFFFFF{item}&#55FF55 from &#FFFFFF{name}&#55FF55.'
+  purchase-success-actionbar: '&#55FF55Succesfully bought &#FFFFFF{item}&#55FF55.'
+  keys-count: '&#AAAAAAYou have &#FFFFFF{amount} &#AAAAAAkey(s) for &#FFFFFF{name}&#AAAAAA.'
+  keyall-sender: '&#55FF55Gave &#FFFFFF{amount} &#55FF55key(s) of &#FFFFFF{name} &#55FF55to all online players.'
+  keyall-receive: '&#55FF55&lKEYALL &#888888▶ &#AAAAAAYou have received &#FFFFFF{amount} &#AAAAAA{name} key(s).'
+  keyhistory-usage: '&#FF5555Usage: /keyhistory <player>'
+  keybalance-usage: '&#FF5555Usage: /keybalance <player>'
+  keybalance-header: '&#AAAAAAKey balances for &#FFFFFF{name}&#AAAAAA:'
+  keybalance-line: '&#888888- &#FFFFFF{crate}: &#55FF55{amount}'
+  keybalance-empty: '&#FF5555No keys recorded for this player.'
+  takeaway-prompt: '&#AAAAAAFrom which crates do you want to take &#FFFFFF{name} &#AAAAAAkeys? Type crate name(s) separated by spaces, or &#FFFFFFall&#AAAAAA.'
+  takeaway-crate-invalid: '&#FF5555No valid crates were provided.'
+  takeaway-amount-prompt: '&#AAAAAAHow many keys do you wish to subtract? Type a number or &#FFFFFFall&#AAAAAA.'
+  takeaway-success: '&#55FF55Removed &#FFFFFF{amount} &#55FF55key(s) from &#FFFFFF{name} &#55FF55for crate &#FFFFFF{crate}&#55FF55.'
+  takeaway-notify: '&#FF5555An admin removed &#FFFFFF{amount} &#FF5555key(s) from your &#FFFFFF{crate} &#FF5555crate.'
+  takeaway-success-multi: '&#55FF55Removed &#FFFFFF{amount} &#55FF55key(s) from &#FFFFFF{name}&#55FF55 for crate(s): &#FFFFFF{crates}&#55FF55.'
+  takeaway-notify-multi: '&#FF5555An admin removed &#FFFFFF{amount} &#FF5555key(s) from your crate(s): &#FFFFFF{crates}&#FF5555.'
+  takekeys-usage: '&#FF5555Usage: /takekeys <crate> <amount>'
+  takekeys-no-target: '&#FF5555Run /keybalance <player> or /keyhistory <player> first.'
+  takekeys-crate-not-found: '&#FF5555Crate &#FFFFFF{crate} &#FF5555was not found.'
+  takekeys-success: '&#55FF55Removed &#FFFFFF{amount} &#55FF55key(s) from &#FFFFFF{name}&#55FF55 for crate &#FFFFFF{crate}&#55FF55.'
+  takekeys-notify: '&#FF5555An admin removed &#FFFFFF{amount} &#FF5555key(s) from your &#FFFFFF{crate}&#FF5555 crate.'
+  amount-number: '&#FF5555Amount must be a number.'
+  amount-positive: '&#FF5555Amount must be greater than 0.'
+
+settings:
+  default-key-price: 1000.0
+  click-sound: UI_BUTTON_CLICK
+  title-keyall: '&#55FF55&lKEYALL'
+  subtitle-keyall: '&#AAAAAAYou have received {amount} {key}'
+  gui:
+    size: 27
+    filler-material: PURPLE_STAINED_GLASS_PANE
+    filler-name: '&#E8B923&lCHOOSE 1 ITEM'
+    blocked-slots: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26]
+
+# Automatic keyall for all online players on a timer.
+# PlaceholderAPI: %rarutils_keyall_timer%  (example: 12m 34s)
+# Also: %rarutils_keyall_seconds%, %rarutils_keyall_enabled%
+scheduled-keyall:
+  enabled: false
+  interval-minutes: 60
+  crate: vote
+  amount: 1

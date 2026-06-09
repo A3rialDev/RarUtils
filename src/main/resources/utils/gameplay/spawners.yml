@@ -1,0 +1,230 @@
+# RarUtils — stacked spawner storage system
+
+prefix: '&#FF8800&lSPAWNERS &#888888▶'
+accent: '&#FF8800'
+
+sounds:
+  volume: 1.0
+  pitch: 1.0
+  gui-click:
+    sound: BLOCK_WOODEN_BUTTON_CLICK_OFF
+    volume: 0.7
+    pitch: 0.7
+  success:
+    sound: BLOCK_NOTE_BLOCK_BELL
+  fail:
+    sound: ENTITY_VILLAGER_NO
+  xp-claim:
+    sound: ENTITY_EXPERIENCE_ORB_PICKUP
+    pitch: 1.4
+  stacked:
+    sound: ENTITY_EXPERIENCE_ORB_PICKUP
+    pitch: 1.2
+  break-denied:
+    sound: ENTITY_VILLAGER_NO
+    pitch: 0.6
+
+messages:
+  no-silk-touch:
+    delivery: BOTH
+    message: '{prefix} &#FF5555You can only break this with a silk touch pickaxe.'
+  stacked:
+    delivery: BOTH
+    message: '{prefix} &#AAAAAANow &#FF8800{count} &#AAAAAAspawners stacked inside.'
+  xp-claimed:
+    delivery: ACTIONBAR
+    message: '{prefix} &#55FF55+{xp} XP'
+  sold:
+    delivery: BOTH
+    message: '{prefix} &#AAAAAASold storage for &#55FF55{amount}'
+  dropped:
+    delivery: BOTH
+    message: '{prefix} &#AAAAAADropped all stored items.'
+  economy-disabled:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Economy is disabled.'
+  nothing-to-sell:
+    delivery: ACTIONBAR
+    message: '{prefix} &#FF5555No items to sell.'
+  no-xp-to-claim:
+    delivery: ACTIONBAR
+    message: '{prefix} &#FF5555No XP to claim.'
+  player-only:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Only players can use this command.'
+  no-permission:
+    delivery: CHAT
+    message: '{prefix} &#FF5555You do not have permission.'
+  command-usage:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAUsage: &#FF8800/spawners give &#FFFFFF<type> [amount]'
+  give-usage:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAUsage: &#FF8800/spawners give &#FFFFFF<type> [amount]'
+  give-invalid:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Unknown spawner type. Available: &#FFFFFF{types}'
+  give-success:
+    delivery: BOTH
+    message: '{prefix} &#AAAAAAGave &#FFFFFF{amount}x {type} &#AAAAAAspawner.'
+
+settings:
+  generation-interval-ticks: 200
+  max-storage-stacks: 54
+  storage-slots-per-page: 45
+
+entity-heads:
+  IRON_GOLEM:
+    material: PLAYER_HEAD
+    texture: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvOWQwOTAxNWNlY2QzZWY2NWQ3ZjVhOGY4NjQzN2E3ZWE4Y2QzNGFiNjJhN2Q2ZDg1MGY5YTE3ODdhNjI3YWZhOSJ9fX0=
+  ZOMBIE: ZOMBIE_HEAD
+  SKELETON: SKELETON_SKULL
+  SPIDER: SPIDER_EYE
+  CREEPER: CREEPER_HEAD
+  BLAZE: BLAZE_ROD
+  MAGMA_CUBE: MAGMA_CREAM
+  PIGLIN: GOLD_INGOT
+  COW: LEATHER
+  PIG: PORKCHOP
+  CHICKEN: FEATHER
+  SHEEP: WHITE_WOOL
+
+gui:
+  filler:
+    enabled: true
+    material: GRAY_STAINED_GLASS_PANE
+  main:
+    title: '&8{type} Spawner &7x{count}'
+    size: 27
+    slots:
+      storage: 11
+      viewer: 13
+      xp: 15
+    items:
+      storage:
+        material: CHEST
+        name: '&#FF8800&lStorage'
+        lore:
+          - '&8Spawner Storage'
+          - '&#AAAAAA'
+          - '&#FF8800Information:'
+          - '&#FFFFFF{stacks} stacks &#AAAAAA({items} items)'
+          - '&#AAAAAA'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open storage'
+      viewer:
+        material: PLAYER_HEAD
+        name: '&#FF8800&l{type}'
+        lore:
+          - '&8Spawner Viewer'
+          - '&#AAAAAA'
+          - '&#FF8800Information:'
+          - '&#FF8800Fill: &#FFFFFF{percent}%'
+          - '&#FF8800Stacks: &#FFFFFF{stacks}'
+          - '&#FF8800Stored XP: &#FFFFFF{xp}'
+      xp:
+        material: EXPERIENCE_BOTTLE
+        name: '&#55FF55&lClaim XP'
+        lore:
+          - '&8Spawner XP'
+          - '&#AAAAAA'
+          - '&#55FF55Information:'
+          - '&#FFFFFFStored: {xp} XP'
+          - '&#AAAAAA'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to claim'
+  storage:
+    title: '&8{type} Storage &7({page}/{pages})'
+    size: 54
+    content-slots-per-page: 45
+    close-slot: 45
+    prev-slot: 48
+    sell-slot: 49
+    next-slot: 50
+    drop-all-slot: 53
+    items:
+      close:
+        material: BARRIER
+        name: '&#FF5555&lClose'
+        lore:
+          - '&8Spawner Storage'
+          - '&#AAAAAA'
+          - '&#FF5555Information:'
+          - '&#FFFFFFReturn to the spawner menu'
+          - '&#AAAAAA'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to go back'
+      prev:
+        material: ARROW
+        name: '&#FF8800&lPrevious Page'
+        lore:
+          - '&8Spawner Storage'
+          - '&#AAAAAA'
+          - '&#FF8800Information:'
+          - '&#FFFFFFGo to the previous page'
+          - '&#AAAAAA'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to go back'
+      next:
+        material: ARROW
+        name: '&#FF8800&lNext Page'
+        lore:
+          - '&8Spawner Storage'
+          - '&#AAAAAA'
+          - '&#FF8800Information:'
+          - '&#FFFFFFGo to the next page'
+          - '&#AAAAAA'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to continue'
+      sell:
+        material: GOLD_INGOT
+        name: '&#FFD700&lSell All'
+        lore:
+          - '&8Sell Storage'
+          - '&#AAAAAA'
+          - '&#FF8800Information:'
+          - '&#FFFFFFValue: &#55FF55{amount}'
+          - '&#AAAAAA'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to sell everything'
+      drop-all:
+        material: DROPPER
+        name: '&#FF5555&lDrop All'
+        lore:
+          - '&8Drop Storage'
+          - '&#AAAAAA'
+          - '&#FF5555Information:'
+          - '&#FFFFFFDrop every stored item'
+          - '&#FFFFFFon the ground near you'
+          - '&#AAAAAA'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to drop everything'
+
+confirmation:
+  title: '&#888888Confirm Sell'
+  confirm-slot: 15
+  cancel-slot: 11
+  display-slot: 13
+  confirm:
+    material: LIME_STAINED_GLASS_PANE
+    name: '&#55FF55&lConfirm'
+    lore:
+      - '&8Sell Storage'
+      - '&#AAAAAA'
+      - '&#55FF55Information:'
+      - '&#FFFFFFSell everything in storage'
+      - '&#FFFFFFfor &#55FF55{amount}'
+      - '&#AAAAAA'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to confirm'
+  cancel:
+    material: RED_STAINED_GLASS_PANE
+    name: '&#FF5555&lCancel'
+    lore:
+      - '&8Sell Storage'
+      - '&#AAAAAA'
+      - '&#FF5555Information:'
+      - '&#FFFFFFReturn without selling'
+      - '&#AAAAAA'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to cancel'
+  display:
+    material: GOLD_INGOT
+    name: '&#FFD700&lSell Storage'
+    lore:
+      - '&8Sell Storage'
+      - '&#AAAAAA'
+      - '&#FF8800Information:'
+      - '&#FF8800Items: &#FFFFFF{items}'
+      - '&#FF8800Total: &#55FF55{amount}'

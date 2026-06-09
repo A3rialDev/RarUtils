@@ -1,0 +1,43 @@
+# Punishment Presets
+# Each preset defines the default action when /punish <player> <preset> is used.
+#
+# type     - Action to apply: BAN, MUTE, WARN, or KICK
+# duration - Default duration: e.g. 1h, 6h, 1d, 7d, 30d, perm
+#            Ignored for WARN and KICK (they are always instant/no duration).
+#
+# Staff can override the duration per-punish:
+#   /punish <player> Hacks         uses default (perm ban)
+#   /punish <player> Hacks 7d      still a ban, but 7 days instead
+
+presets:
+  Blacklist:
+    type: BLACKLIST
+    duration: perm   # always permanent, duration override is ignored for BLACKLIST
+
+  Hacks:
+    type: BAN
+    duration: perm
+
+  Unprofessionalism:
+    type: WARN
+    duration: perm
+
+  Cussing:
+    type: MUTE
+    duration: 1d
+
+  Advertising:
+    type: MUTE
+    duration: 7d
+
+  Griefing:
+    type: BAN
+    duration: perm
+
+  Spamming:
+    type: MUTE
+    duration: 1h
+
+  Toxic:
+    type: MUTE
+    duration: 6h

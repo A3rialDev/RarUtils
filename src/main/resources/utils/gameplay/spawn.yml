@@ -1,0 +1,177 @@
+# RarUtils — /spawn teleport GUI
+
+prefix: '&#20e3b2&lSPAWN &#888888▶'
+
+sounds:
+  volume: 1.0
+  pitch: 1.2
+  gui-click:
+    sound: BLOCK_WOODEN_BUTTON_CLICK_OFF
+    volume: 0.7
+    pitch: 0.7
+  countdown-tick: BLOCK_NOTE_BLOCK_PLING
+  teleport-success: ENTITY_ENDERMAN_TELEPORT
+  teleport-cancel: ENTITY_VILLAGER_NO
+  already-teleporting: ENTITY_VILLAGER_NO
+
+messages:
+  countdown:
+    delivery: ACTIONBAR
+    message: '{prefix} &7Teleporting in &#20e3b2{seconds}&#20e3b2s'
+  cancel-moved:
+    delivery: BOTH
+    message: '{prefix} &cTeleport cancelled. You moved.'
+  success:
+    delivery: BOTH
+    message: '{prefix} &7Successfully teleported to spawn'
+  already-teleporting:
+    delivery: CHAT
+    message: '{prefix} &cYou are already teleporting.'
+  cooldown:
+    delivery: BOTH
+    message: '{prefix} &cPlease wait &f{seconds}s &cbefore using spawn again'
+  falling:
+    delivery: BOTH
+    message: '{prefix} &cYou cannot teleport while falling.'
+  spawn-full:
+    delivery: BOTH
+    message: '{prefix} &cThat spawn area is full.'
+  spawn-not-found:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Spawn &#FFFFFF{spawn} &#FF5555does not exist.'
+  usage-spawn:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAUsage: &#20e3b2/spawn &#888888[spawn|gui on|gui off]'
+  gui-usage:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAUsage: &#20e3b2/spawn gui &#FFFFFF<on|off>'
+  gui-enabled:
+    delivery: BOTH
+    message: '{prefix} &#55FF55Spawn GUI enabled. &#AAAAAA/spawn &#FFFFFFwill open the menu.'
+  gui-disabled:
+    delivery: BOTH
+    message: '{prefix} &#FF5555Spawn GUI disabled. &#AAAAAA/spawn &#FFFFFFwill teleport directly.'
+  gui-status-on:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAASpawn GUI is &#55FF55enabled&#AAAAAA. Use &#20e3b2/spawn gui off &#AAAAAAto disable.'
+  gui-status-off:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAASpawn GUI is &#FF5555disabled&#AAAAAA. Use &#20e3b2/spawn gui on &#AAAAAAto enable.'
+  player-only:
+    delivery: CHAT
+    message: '{prefix} &cOnly players can use this command.'
+  no-permission:
+    delivery: CHAT
+    message: '{prefix} &cYou do not have permission to use this.'
+
+teleport:
+  countdown: 5
+  cooldown: 10
+  open-gui-on-command: false
+
+gui:
+  title: '&8Spawn &7({page}/{pages})'
+  size: 54
+  live-update-interval-ticks: 10
+  settings-slots:
+    - 10
+  pages:
+    - '1'
+    - '2'
+
+  controls:
+    previous-page:
+      slot: 48
+      material: ARROW
+      name: '&#20e3b2&lPrevious Page'
+      lore:
+        - '&8Spawn Selector'
+        - '&7'
+        - '&#20e3b2Information:'
+        - '&#EFEF22&#FFFFFFGo to the previous page'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to go back'
+    random-spawn:
+      slot: 49
+      material: LIGHT_BLUE_GLAZED_TERRACOTTA
+      name: '&#20e3b2&lRandom Spawn'
+      lore:
+        - '&8Random Teleport'
+        - '&7'
+        - '&#20e3b2Information:'
+        - '&#EFEF22&#FFFFFFTeleport to a random'
+        - '&#EFEF22&#FFFFFFavailable spawn area.'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to teleport'
+    next-page:
+      slot: 50
+      material: ARROW
+      name: '&#20e3b2&lNext Page'
+      lore:
+        - '&8Spawn Selector'
+        - '&7'
+        - '&#20e3b2Information:'
+        - '&#EFEF22&#FFFFFFGo to the next page'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to continue'
+
+points:
+  '1':
+    enabled: true
+    max-players: 100
+    location:
+      world: world
+      x: 0.5
+      y: 64.0
+      z: 0.5
+      yaw: 0.0
+      pitch: 0.0
+    enabled-item:
+      material: BEACON
+      name: '&#20e3b2&lSpawn 1'
+      lore:
+        - '&8Spawn Selector'
+        - '&7'
+        - '&#20e3b2Information:'
+        - '&#EFEF22&#FFFFFFTeleport to spawn area 1.'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to teleport'
+    full-item:
+      material: REDSTONE_BLOCK
+      name: '&#FF5555&lSpawn 1'
+      lore:
+        - '&8Spawn Selector'
+        - '&7'
+        - '&#FF5555Information:'
+        - '&#EFEF22&#FFFFFFThis spawn area is full.'
+
+  '2':
+    enabled: true
+    max-players: 100
+    location:
+      world: world
+      x: 50.5
+      y: 64.0
+      z: 50.5
+      yaw: 90.0
+      pitch: 0.0
+    enabled-item:
+      material: BEACON
+      name: '&#20e3b2&lSpawn 2'
+      lore:
+        - '&8Spawn selector'
+        - '&8({players}/{max_players})'
+        - '&7'
+        - '&#20e3b2Information:'
+        - '&#EFEF22&#FFFFFFTeleport to spawn area 2.'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to teleport'
+    full-item:
+      material: REDSTONE_BLOCK
+      name: '&#FF5555&lSpawn 2'
+      lore:
+        - '&8Spawn selector'
+        - '&8({players}/{max_players})'
+        - '&7'
+        - '&#FF5555Information:'
+        - '&#EFEF22&#FFFFFFThis spawn area is full.'

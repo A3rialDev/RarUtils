@@ -1,0 +1,105 @@
+# RarUtils — /staffsettings GUI for staff preferences
+
+prefix: '&#2ba9fb&lSTAFF &#888888▶'
+
+sounds:
+  ui-click: UI_BUTTON_CLICK
+  page-turn: ITEM_BOOK_PAGE_TURN
+  volume: 1.0
+  pitch: 1.2
+
+messages:
+  vanish-see-enabled:
+    delivery: ACTIONBAR
+    message: '{prefix} &aVanish visibility &aenabled'
+  vanish-see-disabled:
+    delivery: ACTIONBAR
+    message: '{prefix} &cVanish visibility &cdisabled'
+
+gui:
+  title: '&8Staff Settings &7({page}/{pages})'
+  size: 54
+  settings-slots:
+    - 10
+  pages:
+    - vanish-see
+
+  controls:
+    previous-page:
+      slot: 45
+      material: ARROW
+      name: '&#2ba9fb&lPrevious Page'
+      lore:
+        - '&8Navigation'
+        - '&7'
+        - '&#2ba9fbInformation:'
+        - '&fGo to the previous page'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to go back'
+    information:
+      slot: 49
+      material: BOOK
+      name: '&#2ba9fb&lInformation'
+      lore:
+        - '&8Information'
+        - '&7'
+        - '&#2ba9fbInformation:'
+        - '&fStaff-only preferences'
+        - '&fClick the dye below each setting'
+    next-page:
+      slot: 53
+      material: ARROW
+      name: '&#2ba9fb&lNext Page'
+      lore:
+        - '&8Navigation'
+        - '&7'
+        - '&#2ba9fbInformation:'
+        - '&fGo to the next page'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to continue'
+
+settings:
+  vanish-see:
+    status-offset: 9
+    enabled:
+      material: ENDER_EYE
+      name: '&#2ba9fb&lVanish Visibility'
+      lore:
+        - '&8Staff Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#EFEF22 &fYou can see vanished staff'
+        - '&#EFEF22 &fDisable with the dye below.'
+        - '&7'
+        - '&#55FF55▶ &fStatus: &#55FF55Enabled'
+    disabled:
+      material: ENDER_EYE
+      name: '&#2ba9fb&lVanish Visibility'
+      lore:
+        - '&8Staff Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#EFEF22 &fVanished staff are hidden from you'
+        - '&#EFEF22 &fEnable with the dye below.'
+        - '&7'
+        - '&#FF0055▶ &fStatus: &#FF0055Disabled'
+    status-on:
+      material: LIME_DYE
+      name: '&#55FF55&lEnabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#55FF55Information:'
+        - '&fYou see vanished players'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
+    status-off:
+      material: GRAY_DYE
+      name: '&#888888&lDisabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&8Information:'
+        - '&fVanished players stay hidden'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'

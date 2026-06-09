@@ -1,0 +1,126 @@
+# RarUtils — staff history GUI and logging
+
+prefix: '&#5b8def&lSTAFF HISTORY &#888888▶'
+
+sounds:
+  ui-click: UI_BUTTON_CLICK
+  page-turn: ITEM_BOOK_PAGE_TURN
+  volume: 1.0
+  pitch: 1.2
+
+gui:
+  size: 54
+  content-slots: 45
+  title: '&8Staff history: {user} {page}/{pages}'
+  colors:
+    positive: '55f629'
+    negative: 'aa0e0e'
+    world: '2ba9fb'
+    event: 'f69a29'
+    control: '5b8def'
+  controls:
+    previous-page:
+      slot: 45
+      material: ARROW
+      name: '&#5b8def&lPrevious Page'
+      lore:
+        - '&8Navigation'
+        - '&7'
+        - '&#5b8defInformation'
+        - '&fGo to the previous page'
+        - '&fView older staff actions'
+        - '&7'
+        - '&7&#5b8def&o# &r&#5b8def&lPrevious &r&#5b8defpage'
+      disabled-lore:
+        - '&8Navigation'
+        - '&7'
+        - '&#5b8defInformation'
+        - '&fGo to the previous page'
+        - '&fView older staff actions'
+        - '&7'
+        - '&7You are on the first page'
+    search:
+      slot: 48
+      material: OAK_SIGN
+      name: '&#5b8def&lSearch'
+      lore:
+        - '&8Search'
+        - '&7'
+        - '&#5b8defInformation'
+        - '&fSearch by command name'
+        - '&fCurrent: &7{search}'
+        - '&7'
+        - '&7&#5b8def&o# &r&#5b8def&lClick &r&#5b8defto search'
+    refresh:
+      slot: 49
+      material: EMERALD
+      name: '&#5b8def&lRefresh'
+      lore:
+        - '&8Refresh'
+        - '&7'
+        - '&#5b8defInformation'
+        - '&fReload the latest history'
+        - '&fShows the newest staff actions'
+        - '&7'
+        - '&7&#5b8def&o# &r&#5b8def&lRefresh &r&#5b8defhistory'
+    sort:
+      slot: 50
+      material: HOPPER
+      name: '&#5b8def&lSort'
+      lore:
+        - '&8Sort'
+        - '&7'
+        - '&#5b8defInformation'
+        - '&fChange how entries are sorted'
+        - '&fCurrent: &7{sort}'
+        - '&7'
+        - '&7&#5b8def&o# &r&#5b8def&lClick &r&#5b8defto cycle'
+    filter:
+      slot: 47
+      material: COMPASS
+      name: '&#5b8def&lFilter'
+      lore:
+        - '&8Filter'
+        - '&7'
+        - '&#5b8defInformation'
+        - '&fShow only a specific category'
+        - '&fCurrent: &7{filter}'
+        - '&7'
+        - '&7&#5b8def&o# &r&#5b8def&lClick &r&#5b8defto cycle'
+    next-page:
+      slot: 53
+      material: ARROW
+      name: '&#5b8def&lNext Page'
+      lore:
+        - '&8Navigation'
+        - '&7'
+        - '&#5b8defInformation'
+        - '&fGo to the next page'
+        - '&fView newer staff actions'
+        - '&7'
+        - '&7&#5b8def&o# &r&#5b8def&lNext &r&#5b8defpage'
+      disabled-lore:
+        - '&8Navigation'
+        - '&7'
+        - '&#5b8defInformation'
+        - '&fGo to the next page'
+        - '&fView newer staff actions'
+        - '&7'
+        - '&7You are on the last page'
+  entry-lore:
+    - '&8{category}'
+    - '&7'
+    - '&#{color}Information'
+    - '&f{detail}'
+    - '&f{actor}'
+    - '&fDate: &7{date}'
+    - '&fWhen: &7{time}'
+    - '&7'
+    - '&#{color}{command}'
+
+messages:
+  no-permission: '{prefix} &cYou do not have permission.'
+  player-not-found: '{prefix} &cPlayer not found.'
+  multiple-players: '{prefix} &cMultiple players match that name.'
+  usage: '{prefix} &fUsage: &7/staffhistory &a<player>'
+  no-history: '{prefix} &fNo history found for &a{player}'

@@ -1,0 +1,21 @@
+# RarUtils — /devmode live server stats overlay
+
+prefix: '&#a855f7&lDEV MODE &#888888▶'
+
+sounds:
+  enabled: UI_BUTTON_CLICK
+  disabled: UI_BUTTON_CLICK
+  volume: 1.0
+  pitch: 1.2
+
+messages:
+  enabled:
+    delivery: CHAT
+    message: '{prefix} &aDev overlay &aenabled'
+  disabled:
+    delivery: CHAT
+    message: '{prefix} &cDev overlay &cdisabled'
+
+display:
+  interval-ticks: 20
+  format: '&#a855f7TPS &f{tps} &#888888▶ &#a855f7PLAYERS &f{players}&7/&f{max_players} &#888888▶ &#a855f7RAM &f{ram_used}&7MB&7/&f{ram_max}&7MB &#888888▶ &#a855f7ENTITIES &f{entities} &#888888▶ &#a855f7WORLD &f{world} &#888888▶ &#a855f7PING &f{ping}&7ms &#888888▶ &#a855f7MODE &f{gamemode}'

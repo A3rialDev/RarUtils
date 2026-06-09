@@ -1,0 +1,117 @@
+# RarUtils — unknown command messages and command blocker
+# Group names must match LuckPerms group names (primary + inherited groups)
+
+unknown-command:
+  enabled: true
+  delivery: BOTH
+  prefix: '&#aa0e0e&lERROR &#888888▶'
+  message: '{prefix} &cSorry, this command doesn''t exist'
+  sound: ENTITY_VILLAGER_NO
+  volume: 1.0
+  pitch: 1.0
+
+command-blocker:
+  enabled: true
+  delivery: BOTH
+  bypass-permission: rarutils.commandblocker.bypass
+  prefix: '&#ff5555&lERROR &#888888▶'
+  message: '{prefix} &fYou cannot use this command'
+  sound: ENTITY_VILLAGER_NO
+  volume: 1.0
+  pitch: 1.0
+
+# Always allowed for every player (basic vanilla + public plugin commands)
+always-allowed:
+  - help
+  - ?
+  - list
+  - me
+  - msg
+  - tell
+  - w
+  - whisper
+  - reply
+  - r
+  - findplayer
+  - whereami
+  - block
+  - bblock
+  - ignore
+  - unblock
+  - unignore
+  - spawn
+  - afk
+  - shards
+  - home
+  - tpa
+  - tpaccept
+  - tpdeny
+  - rules
+  - discord
+  - store
+  - media
+  - links
+  - settings
+  - tpauto
+
+# LuckPerms groups — players get commands from every group they inherit
+groups:
+  default:
+    commands:
+      - help
+      - spawn
+      - afk
+      - shards
+      - home
+      - tpa
+      - tpaccept
+      - tpdeny
+      - rules
+      - discord
+      - store
+      - media
+      - links
+      - settings
+      - tpauto
+      - msg
+      - tell
+      - w
+      - whisper
+      - reply
+      - r
+      - findplayer
+      - whereami
+      - block
+      - bblock
+      - ignore
+      - unblock
+      - unignore
+  staff:
+    commands:
+      - tp
+      - gmc
+      - gms
+      - gmsp
+      - creative
+      - spectator
+      - survival
+      - staffhistory
+      - invsee
+      - invrollback
+      - alts
+      - vanish
+      - chathistory
+      - chatmonitor
+      - staffchat
+      - adminchat
+      - staffsettings
+      - devsettings
+      - devmode
+      - admin
+      - adminsettings
+      - hadmin
+      - setafk
+      - unsetafk
+  admin:
+    commands:
+      - '*'

@@ -1,0 +1,24 @@
+# RarUtils — plugin-wide errors, usage, and system messages
+# Feature-specific messages stay in their own YAML files.
+
+prefix: '&#2ba9fb&lRARUTILS &#888888▶'
+
+messages:
+  no-permission:
+    delivery: CHAT
+    message: '{prefix} &cYou do not have permission.'
+  players-only:
+    delivery: CHAT
+    message: '{prefix} &cThis command can only be used by players.'
+  reload-usage:
+    delivery: CHAT
+    message: '{prefix} &cUsage: /rarutils <reload|move|state>'
+  reload-success:
+    delivery: CHAT
+    message: '{prefix} &aRarUtils configs reloaded.'
+  rarutils-usage:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAUsage: &#55aaff/rarutils &#FFFFFF<reload|move|state>'
+  move-usage:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAUsage: &#55aaff/rarutils move &#FFFFFF<server>'

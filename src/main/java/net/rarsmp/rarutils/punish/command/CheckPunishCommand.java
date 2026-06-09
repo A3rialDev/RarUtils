@@ -1,0 +1,77 @@
+package net.rarsmp.rarutils.punish.command;
+
+import net.rarsmp.rarutils.RarUtils;
+import net.rarsmp.rarutils.punish.Punishment;
+import net.rarsmp.rarutils.punish.PunishType;
+import net.rarsmp.rarutils.util.ChatUtils;
+import org.bukkit.Bukkit;
+import org.bukkit.OfflinePlayer;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandExecutor;
+import org.bukkit.command.CommandSender;
+import org.bukkit.command.TabCompleter;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Handles /checkban and /checkmute.
+ * The {@code type} constructor argument (BAN or MUTE) determines which check is performed.
+ */
+public class CheckPunishCommand implements CommandExecutor, TabCompleter {
+
+    private final RarUtils   plugin;
+    private final PunishType type;
+
+    public CheckPunishCommand(RarUtils plugin, PunishType type) {
+        this.plugin = plugin;
+        this.type   = type;
+    }
+
+    @Override
+    public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
+        if (!sender.hasPermission("rarutils.punish.use")) {
+            sender.sendMessage(plugin.getPunishMessageService().getComponent("no-permission"));
+            return true;
+        }
+        if (args.length == 0) {
+            sender.sendMessage(ChatUtils.colorize("&7Usage: /" + label + " <player>"));
+            return true;
+        }
+
+        @SuppressWarnings("deprecation")
+        OfflinePlayer target = Bukkit.getOfflinePlayer(args[0]);
+        String name = target.getName() != null ? target.getName() : args[0];
+
+        Punishment p = plugin.getPunishmentManager()
+                .getActivePunishment(target.getUniqueId(), type);
+
+        boolean isBan = type == PunishType.BAN;
+        if (p == null) {
+            sender.sendMessage(plugin.getPunishMessageService()
+                    .getComponent(isBan ? "check.ban-not" : "check.mute-not", "player", name));
+        } else {
+            String expires = p.isPermanent()
+                    ? plugin.getPunishMessageService().get("duration.permanent")
+                    : Punishment.formatDuration(p.getRemainingMs());
+            sender.sendMessage(plugin.getPunishMessageService().getComponent(
+                    isBan ? "check.ban-active" : "check.mute-active",
+                    "player",  name,
+                    "reason",  p.getReason(),
+                    "expires", expires,
+                    "id",      p.getId()));
+        }
+        return true;
+    }
+
+    @Override
+    public List<String> onTabComplete(CommandSender sender, Command cmd, String alias, String[] args) {
+        if (args.length != 1) return List.of();
+        String lower = args[0].toLowerCase();
+        List<String> out = new ArrayList<>();
+        Bukkit.getOnlinePlayers().forEach(p -> {
+            if (p.getName().toLowerCase().startsWith(lower)) out.add(p.getName());
+        });
+        return out;
+    }
+}

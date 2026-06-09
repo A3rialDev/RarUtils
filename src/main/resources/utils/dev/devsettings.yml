@@ -1,0 +1,239 @@
+# RarUtils — /devsettings GUI for developer tools
+
+prefix: '&#a855f7&lDEV &#888888▶'
+
+sounds:
+  ui-click: UI_BUTTON_CLICK
+  volume: 1.0
+  pitch: 1.2
+
+messages:
+  verbose-logging-enabled:
+    delivery: ACTIONBAR
+    message: '{prefix} &#55FF55Verbose logging &#55FF55enabled'
+  verbose-logging-disabled:
+    delivery: ACTIONBAR
+    message: '{prefix} &#FF5555Verbose logging &#FF5555disabled'
+  command-debug-enabled:
+    delivery: ACTIONBAR
+    message: '{prefix} &#55FF55Command debug &#55FF55enabled'
+  command-debug-disabled:
+    delivery: ACTIONBAR
+    message: '{prefix} &#FF5555Command debug &#FF5555disabled'
+  feature-debug-enabled:
+    delivery: ACTIONBAR
+    message: '{prefix} &#55FF55Feature debug &#55FF55enabled'
+  feature-debug-disabled:
+    delivery: ACTIONBAR
+    message: '{prefix} &#FF5555Feature debug &#FF5555disabled'
+  security-bypass-enabled:
+    delivery: ACTIONBAR
+    message: '{prefix} &#55FF55Security bypass &#55FF55enabled'
+  security-bypass-disabled:
+    delivery: ACTIONBAR
+    message: '{prefix} &#FF5555Security bypass &#FF5555disabled'
+
+gui:
+  title: '&8Dev Settings'
+  size: 54
+  settings-order:
+    - verbose-logging
+    - command-debug
+    - feature-debug
+    - security-bypass
+
+  controls:
+    information:
+      slot: 40
+      material: BOOK
+      name: '&#a855f7&lInformation'
+      lore:
+        - '&8Dev Settings'
+        - '&7'
+        - '&fDeveloper-only preferences'
+        - '&fClick the dye below each setting'
+
+settings:
+  verbose-logging:
+    slot: 10
+    status-offset: 9
+    enabled:
+      material: WRITABLE_BOOK
+      name: '&#a855f7&lVerbose Logging'
+      lore:
+        - '&8Dev Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFExtra console logs for your actions'
+        - '&#FFFFFFDisable with the dye below'
+        - '&7'
+        - '&#55FF55▶ &fStatus: &#55FF55Enabled'
+    disabled:
+      material: WRITABLE_BOOK
+      name: '&#a855f7&lVerbose Logging'
+      lore:
+        - '&8Dev Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFEnable detailed console logging'
+        - '&#FFFFFFUse the dye below to turn on'
+        - '&7'
+        - '&#FF5555▶ &fStatus: &#FF5555Disabled'
+    status-on:
+      material: LIME_DYE
+      name: '&#55FF55&lEnabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#55FF55Information:'
+        - '&fVerbose logging is active'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
+    status-off:
+      material: GRAY_DYE
+      name: '&#888888&lDisabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&8Information:'
+        - '&fVerbose logging is off'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
+
+  command-debug:
+    slot: 12
+    status-offset: 9
+    enabled:
+      material: COMMAND_BLOCK
+      name: '&#a855f7&lCommand Debug'
+      lore:
+        - '&8Dev Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFLog command blocker activity'
+        - '&#FFFFFFDisable with the dye below'
+        - '&7'
+        - '&#55FF55▶ &fStatus: &#55FF55Enabled'
+    disabled:
+      material: COMMAND_BLOCK
+      name: '&#a855f7&lCommand Debug'
+      lore:
+        - '&8Dev Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFSee command checks in console'
+        - '&#FFFFFFUse the dye below to turn on'
+        - '&7'
+        - '&#FF5555▶ &fStatus: &#FF5555Disabled'
+    status-on:
+      material: LIME_DYE
+      name: '&#55FF55&lEnabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#55FF55Information:'
+        - '&fCommand debug is active'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
+    status-off:
+      material: GRAY_DYE
+      name: '&#888888&lDisabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&8Information:'
+        - '&fCommand debug is off'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
+
+  feature-debug:
+    slot: 14
+    status-offset: 9
+    enabled:
+      material: REDSTONE
+      name: '&#a855f7&lFeature Debug'
+      lore:
+        - '&8Dev Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFLog feature events to console'
+        - '&#FFFFFFDisable with the dye below'
+        - '&7'
+        - '&#55FF55▶ &fStatus: &#55FF55Enabled'
+    disabled:
+      material: REDSTONE
+      name: '&#a855f7&lFeature Debug'
+      lore:
+        - '&8Dev Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFTrack feature hooks in console'
+        - '&#FFFFFFUse the dye below to turn on'
+        - '&7'
+        - '&#FF5555▶ &fStatus: &#FF5555Disabled'
+    status-on:
+      material: LIME_DYE
+      name: '&#55FF55&lEnabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#55FF55Information:'
+        - '&fFeature debug is active'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
+    status-off:
+      material: GRAY_DYE
+      name: '&#888888&lDisabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&8Information:'
+        - '&fFeature debug is off'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
+
+  security-bypass:
+    slot: 16
+    status-offset: 9
+    enabled:
+      material: SHIELD
+      name: '&#FF8800&lSecurity Bypass'
+      lore:
+        - '&8Security'
+        - '&7'
+        - '&#FF8800Information:'
+        - '&#FFFFFFBypass anti-xray and anti-freecam'
+        - '&#FFFFFFTurn off to test as a normal player'
+        - '&7'
+        - '&#55FF55▶ &fStatus: &#55FF55Enabled'
+    disabled:
+      material: SHIELD
+      name: '&#FF8800&lSecurity Bypass'
+      lore:
+        - '&8Security'
+        - '&7'
+        - '&#FF8800Information:'
+        - '&#FFFFFFYou are subject to security features'
+        - '&#FFFFFFOP no longer auto-bypasses for you'
+        - '&7'
+        - '&#FF5555▶ &fStatus: &#FF5555Disabled'
+    status-on:
+      material: LIME_DYE
+      name: '&#55FF55&lEnabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#55FF55Information:'
+        - '&fSecurity bypass is active'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
+    status-off:
+      material: GRAY_DYE
+      name: '&#888888&lDisabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&8Information:'
+        - '&fSecurity bypass is off'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'

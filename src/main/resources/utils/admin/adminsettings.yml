@@ -1,0 +1,134 @@
+# RarUtils — /admin settings GUI for staff preferences
+
+prefix: '&#FF0000&lADMIN &#888888▶'
+
+sounds:
+  ui-click: UI_BUTTON_CLICK
+  volume: 1.0
+  pitch: 1.2
+
+messages:
+  punishment-bypass-enabled:
+    delivery: ACTIONBAR
+    message: '{prefix} &#55FF55Punishment bypass &#55FF55enabled'
+  punishment-bypass-disabled:
+    delivery: ACTIONBAR
+    message: '{prefix} &#FF5555Punishment bypass &#FF5555disabled'
+  mute-bypass-enabled:
+    delivery: ACTIONBAR
+    message: '{prefix} &#55FF55Mute bypass &#55FF55enabled'
+  mute-bypass-disabled:
+    delivery: ACTIONBAR
+    message: '{prefix} &#FF5555Mute bypass &#FF5555disabled'
+
+gui:
+  title: '&8Admin Settings'
+  size: 45
+  settings-order:
+    - punishment-bypass
+    - mute-bypass
+
+  controls:
+    information:
+      slot: 40
+      material: BOOK
+      name: '&#ff5555&lInformation'
+      lore:
+        - '&8Information'
+        - '&7'
+        - '&#ff5555Information:'
+        - '&fAdmin-only preferences'
+        - '&fClick the dye below each setting'
+
+settings:
+  punishment-bypass:
+    slot: 11
+    status-offset: 9
+    enabled:
+      material: SHIELD
+      name: '&#ff5555&lPunishment Bypass'
+      lore:
+        - '&8Admin Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#EFEF22 &fYou are immune to punishments'
+        - '&#EFEF22 &fDisable with the dye below to test punishments.'
+        - '&7'
+        - '&#55FF55▶ &fStatus: &#55FF55Enabled'
+    disabled:
+      material: SHIELD
+      name: '&#ff5555&lPunishment Bypass'
+      lore:
+        - '&8Admin Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#EFEF22 &fPunishments can apply to you'
+        - '&#EFEF22 &fEnable with the dye below to become immune.'
+        - '&7'
+        - '&#FF0055▶ &fStatus: &#FF0055Disabled'
+    status-on:
+      material: LIME_DYE
+      name: '&#55FF55&lEnabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#55FF55Information:'
+        - '&fYou bypass bans, mutes, kicks, and warns'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
+    status-off:
+      material: GRAY_DYE
+      name: '&#888888&lDisabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&8Information:'
+        - '&fYou can be punished normally'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
+
+  mute-bypass:
+    slot: 13
+    status-offset: 9
+    enabled:
+      material: BELL
+      name: '&#ff5555&lMute Bypass'
+      lore:
+        - '&8Admin Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#EFEF22 &fChat mutes do not apply to you'
+        - '&#EFEF22 &fDisable with the dye below.'
+        - '&7'
+        - '&#55FF55▶ &fStatus: &#55FF55Enabled'
+    disabled:
+      material: BELL
+      name: '&#ff5555&lMute Bypass'
+      lore:
+        - '&8Admin Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#EFEF22 &fChat mutes apply to you normally'
+        - '&#EFEF22 &fEnable with the dye below.'
+        - '&7'
+        - '&#FF0055▶ &fStatus: &#FF0055Disabled'
+    status-on:
+      material: LIME_DYE
+      name: '&#55FF55&lEnabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#55FF55Information:'
+        - '&fYou ignore chat mutes'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
+    status-off:
+      material: GRAY_DYE
+      name: '&#888888&lDisabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&8Information:'
+        - '&fChat mutes apply to you'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'

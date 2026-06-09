@@ -1,0 +1,104 @@
+package net.rarsmp.rarutils.service;
+
+
+
+import net.kyori.adventure.text.Component;
+
+import net.rarsmp.rarutils.RarUtils;
+
+import net.rarsmp.rarutils.util.SoundUtil;
+
+import net.rarsmp.rarutils.util.TextUtil;
+
+import org.bukkit.configuration.file.FileConfiguration;
+
+import org.bukkit.entity.Player;
+
+
+
+import java.util.List;
+
+
+
+public final class LinkService {
+
+
+
+    private final RarUtils plugin;
+
+
+
+    public LinkService(RarUtils plugin) {
+
+        this.plugin = plugin;
+
+    }
+
+
+
+    public void sendDiscord(Player player) {
+
+        sendLink(player, "discord");
+
+    }
+
+
+
+    public void sendStore(Player player) {
+
+        sendLink(player, "store");
+
+    }
+
+
+
+    public void sendLink(Player player, String type) {
+
+        FileConfiguration guis = plugin.getLinksConfig();
+
+
+
+        SoundUtil.play(player, guis, "link");
+
+
+
+        Component actionBar = TextUtil.parse(guis.getString("chat-messages.actionbar.link-sent", "&7Link sent in chat"));
+
+        player.sendActionBar(actionBar);
+
+
+
+        String link = guis.getString("links." + type, "");
+
+        if (link.isBlank()) {
+
+            link = guis.getString("links.discord", "");
+
+        }
+
+        String urlOverride = guis.getString("links." + type + "-url", "");
+
+        String openUrl = urlOverride.isBlank() ? TextUtil.normalizeUrl(link) : TextUtil.normalizeUrl(urlOverride);
+
+        String clickAction = guis.getString("links.click-action", "open");
+
+        String hoverRaw = guis.getString("chat-messages." + type + ".hover", "&7Click to open link");
+
+        Component hover = TextUtil.parse(hoverRaw);
+
+
+
+        List<String> chatLines = guis.getStringList("chat-messages." + type + ".lines");
+
+        for (String line : chatLines) {
+
+            Component message = TextUtil.parseLinkLine(line, link, link, openUrl, hover, clickAction);
+
+            player.sendMessage(message);
+
+        }
+
+    }
+
+}
+

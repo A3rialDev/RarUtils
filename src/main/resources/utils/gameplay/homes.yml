@@ -1,0 +1,225 @@
+# RarUtils — homes GUI and teleport
+
+prefix: '&#55a3ff&lHOMES &#888888▶'
+accent: '&#55a3ff'
+
+sounds:
+  volume: 1.0
+  pitch: 1.2
+  gui-click:
+    sound: BLOCK_WOODEN_BUTTON_CLICK_OFF
+    volume: 0.7
+    pitch: 0.7
+  countdown-tick: BLOCK_NOTE_BLOCK_PLING
+  teleport-success: ENTITY_ENDERMAN_TELEPORT
+  teleport-cancel: ENTITY_VILLAGER_NO
+  success: BLOCK_NOTE_BLOCK_BELL
+  fail: ENTITY_VILLAGER_NO
+  chat-prompt: ENTITY_EXPERIENCE_ORB_PICKUP
+
+messages:
+  home-set:
+    delivery: BOTH
+    message: '{prefix} &7Home &f{name} &7has been set.'
+  home-deleted:
+    delivery: BOTH
+    message: '{prefix} &cHome &f{name} &7has been deleted.'
+  home-teleported:
+    delivery: BOTH
+    message: '{prefix} &7Teleporting to &f{name}&7...'
+  countdown:
+    delivery: ACTIONBAR
+    message: '{prefix} &7Teleporting in &#55a3ff{seconds}&#55a3ffs'
+  cancel-moved:
+    delivery: BOTH
+    message: '{prefix} &cTeleport cancelled. You moved.'
+  falling:
+    delivery: BOTH
+    message: '{prefix} &cYou cannot teleport while falling.'
+  already-teleporting:
+    delivery: CHAT
+    message: '{prefix} &cYou are already teleporting.'
+  max-homes:
+    delivery: BOTH
+    message: '{prefix} &cYou have reached your home limit.'
+  no-permission-slot:
+    delivery: BOTH
+    message: '{prefix} &cYou do not have permission for this home slot.'
+  blocked-world:
+    delivery: BOTH
+    message: '{prefix} &cYou cannot set homes in this world.'
+  enter-name:
+    delivery: BOTH
+    message: '{prefix} &7Type a new name in chat or &ccancel&7 to abort.'
+  renamed:
+    delivery: BOTH
+    message: '{prefix} &7Home renamed to &f{name}&7.'
+  home-not-found:
+    delivery: CHAT
+    message: '{prefix} &cHome not found.'
+  name-taken:
+    delivery: CHAT
+    message: '{prefix} &cA home named &f{name} &calready exists.'
+  player-only:
+    delivery: CHAT
+    message: '{prefix} &cOnly players can use this command.'
+  no-permission:
+    delivery: CHAT
+    message: '{prefix} &cYou do not have permission to use this.'
+  home-usage:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAUsage: &#55a3ff/home &#888888[slot | name]'
+  hadmin-usage:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAUsage: &#55a3ff/hadmin &#FFFFFF<player>'
+  hadmin-header:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAHomes for &#FFFFFF{player} &#888888({count})'
+  hadmin-entry-line: '&8{slot}. &f{name} &7— &a{world} &7@ &f{x}&7, &f{y}&7, &f{z}'
+  hadmin-empty:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAA{player} &#888888has no homes saved.'
+  hadmin-player-not-found:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Player not found.'
+  hadmin-multiple-players:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Multiple players match that name.'
+  hadmin-deleted:
+    delivery: BOTH
+    message: '{prefix} &cDeleted &f{name} &7from &#FFFFFF{player}&7''s homes.'
+  delhome-usage:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAUsage: &#55a3ff/delhome &#FFFFFF<name> &#888888| &#55a3ff/delhome &#FFFFFF<player> <name>'
+
+settings:
+  default-limit: 3
+  max-limit: 5
+  blocked-worlds:
+    - minigames
+    - spawn_world
+
+teleport:
+  countdown: 5
+
+gui:
+  title: '&8Homes'
+  admin-title: '&8Homes — {player}'
+  size: 45
+  slots: [11, 12, 13, 14, 15]
+  filler:
+    enabled: true
+    material: BLACK_STAINED_GLASS_PANE
+  controls:
+    information:
+      slot: 40
+      material: BOOK
+      name: '&#55a3ff&lInformation'
+      lore:
+        - '&8Your Homes'
+        - '&7'
+        - '&#55a3ffInformation:'
+        - '&#EFEF22&#FFFFFFManage up to 5 home slots.'
+        - '&#EFEF22&#FFFFFFClick a bed to set or use a home.'
+    admin-information:
+      slot: 40
+      material: WRITABLE_BOOK
+      name: '&#FFAA00&lAdmin View'
+      lore:
+        - '&8{player}''s Homes'
+        - '&7'
+        - '&#FFAA00Admin:'
+        - '&#EFEF22&#FFFFFFViewing this player''s home slots.'
+        - '&#EFEF22&#FFFFFFClick a bed to teleport there.'
+        - '&#EFEF22&#FFFFFFShift-click to delete a home.'
+  items:
+    unclaimed:
+      bed: GRAY_BED
+      dye: GRAY_DYE
+      name: '&#888888&lEmpty Slot'
+      lore:
+        - '&8Your Homes'
+        - '&7'
+        - '&#55a3ffInformation:'
+        - '&#EFEF22&#FFFFFFClick to set a home here.'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to set'
+    claimed:
+      bed: LIGHT_BLUE_BED
+      dye: LIGHT_BLUE_DYE
+      name: '&#55a3ff&l{name}'
+      lore:
+        - '&8Your Homes'
+        - '&7'
+        - '&#55a3ffInformation:'
+        - '&#EFEF22&#FFFFFFTeleport to this saved home.'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to teleport'
+    admin-claimed:
+      bed: ORANGE_BED
+      dye: ORANGE_DYE
+      name: '&#FFAA00&l{name}'
+      lore:
+        - '&8{player}''s Homes'
+        - '&7'
+        - '&#FFAA00Admin:'
+        - '&#EFEF22&#FFFFFF{world} &7@ &f{x}&7, &f{y}&7, &f{z}'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to teleport'
+        - '&#FF5555▶ &#FF5555&l&nShift-click&r &#FF5555to delete'
+    admin-unclaimed:
+      bed: GRAY_BED
+      dye: GRAY_DYE
+      name: '&#888888&lEmpty Slot'
+      lore:
+        - '&8{player}''s Homes'
+        - '&7'
+        - '&8This slot is empty.'
+    locked:
+      bed: RED_BED
+      dye: RED_DYE
+      name: '&#FF5555&lLocked Slot'
+      lore:
+        - '&8Your Homes'
+        - '&7'
+        - '&#FF5555Information:'
+        - '&#EFEF22&#FFFFFFYou need a higher rank'
+        - '&#EFEF22&#FFFFFFto unlock this slot.'
+
+confirmation:
+  title: '&8Confirm Action'
+  admin-title: '&8Delete {player}''s Home'
+  size: 27
+  filler:
+    enabled: false
+  display-item:
+    slot: 13
+    material: LIGHT_BLUE_BED
+    name: '&#55a3ff&l{name}'
+    lore:
+      - '&8Your Homes'
+      - '&7'
+      - '&#55a3ffInformation:'
+      - '&#EFEF22&#FFFFFFConfirm this home action.'
+  confirm:
+    slot: 11
+    material: LIME_STAINED_GLASS_PANE
+    name: '&#55FF55&lConfirm'
+    lore:
+      - '&8Your Homes'
+      - '&7'
+      - '&#55FF55Information:'
+      - '&#EFEF22&#FFFFFFApprove this action.'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to confirm'
+  cancel:
+    slot: 15
+    material: RED_STAINED_GLASS_PANE
+    name: '&#FF5555&lCancel'
+    lore:
+      - '&8Your Homes'
+      - '&7'
+      - '&#FF5555Information:'
+      - '&#EFEF22&#FFFFFFGo back without changes.'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to cancel'

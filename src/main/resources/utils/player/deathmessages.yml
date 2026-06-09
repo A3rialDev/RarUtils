@@ -1,0 +1,39 @@
+# RarUtils — custom death messages (nearby players + death screen only)
+# Placeholders: {prefix} {player} {cause} — {item} is appended as a hoverable item component when applicable
+
+enabled: true
+nearby-radius: 48.0
+
+prefix: '&#E11B34&lDEATH &#888888▶'
+
+# Chat + death screen layout
+death-message: '{prefix} &#E11B34{player} &#A0A0A0was defeated by &#69FF47{cause}'
+
+# Shown before the killer's item (vanilla-style named / enchanted gear)
+item-prefix: ' &#A0A0A0using '
+
+# Title + sound shown after the player respawns (click Respawn on death screen)
+death-screen:
+  enabled: true
+  # Forces doImmediateRespawn false on all worlds (stops instant respawn / skipped death screen)
+  disable-immediate-respawn: true
+  title: '&7You died'
+  subtitle: '&fYou received the starter kit'
+  fade-in-ticks: 10
+  stay-ticks: 60
+  fade-out-ticks: 20
+  sound-delay-ticks: 2
+
+sounds:
+  death:
+    sound: ENTITY_WOLF_DEATH
+    volume: 1.0
+    pitch: 1.0
+
+starter-kit:
+  enabled: true
+  helmet: CHAINMAIL_HELMET
+  chestplate: CHAINMAIL_CHESTPLATE
+  leggings: CHAINMAIL_LEGGINGS
+  boots: CHAINMAIL_BOOTS
+  sword: IRON_SWORD

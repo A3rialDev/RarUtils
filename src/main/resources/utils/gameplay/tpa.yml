@@ -1,0 +1,229 @@
+# RarUtils — TPA requests and confirm GUIs
+
+prefix: '&#b388ff&lTPA &#888888▶'
+
+sounds:
+  volume: 1.0
+  pitch: 1.2
+  gui-click:
+    sound: UI_BUTTON_CLICK
+    volume: 0.7
+    pitch: 1.0
+  confirm:
+    sound: ENTITY_EXPERIENCE_ORB_PICKUP
+    volume: 1.0
+    pitch: 1.2
+  deny:
+    sound: ENTITY_VILLAGER_NO
+  incoming-request:
+    sound: ENTITY_EXPERIENCE_ORB_PICKUP
+    pitch: 1.5
+  countdown-tick: BLOCK_NOTE_BLOCK_PLING
+  teleport-success: ENTITY_ENDERMAN_TELEPORT
+  teleport-cancel: ENTITY_VILLAGER_NO
+  expire: ENTITY_VILLAGER_NO
+
+messages:
+  request-sent:
+    delivery: BOTH
+    message: '{prefix} &7TPA request sent to &f{player}&7.'
+  request-sent-tpahere:
+    delivery: BOTH
+    message: '{prefix} &7TPA here request sent to &f{player}&7.'
+  request-received-tpa:
+    delivery: CHAT
+    message: '{prefix} &f{player} &7wants to teleport to you.'
+  request-received-tpahere:
+    delivery: CHAT
+    message: '{prefix} &f{player} &7wants you to teleport to them.'
+  request-click-hint:
+    delivery: CHAT
+    message: '&#b388ff[Click] &7to accept or type &#b388ff/tpaccept'
+  request-hover:
+    delivery: CHAT
+    message: '&#b388ffClick to accept the request'
+  request-accepted-sender:
+    delivery: BOTH
+    message: '{prefix} &f{player} &7accepted your request.'
+  request-accepted-receiver:
+    delivery: BOTH
+    message: '{prefix} &7You accepted &f{player}&7''s request.'
+  request-denied-receiver:
+    delivery: BOTH
+    message: '{prefix} &7You denied the request.'
+  request-cancelled-sender:
+    delivery: BOTH
+    message: '{prefix} &7Cancelled your request to &f{player}&7.'
+  request-cancelled-receiver:
+    delivery: BOTH
+    message: '{prefix} &f{player} &7cancelled their request.'
+  request-does-not-exist:
+    delivery: BOTH
+    message: '{prefix} &cThat request does not exist or expired.'
+  no-pending-requests:
+    delivery: CHAT
+    message: '{prefix} &cYou have no pending outgoing requests.'
+  already-has-request:
+    delivery: BOTH
+    message: '{prefix} &cYou already have a pending request to that player.'
+  player-not-found:
+    delivery: BOTH
+    message: '{prefix} &cThat player is not online.'
+  request-to-self:
+    delivery: BOTH
+    message: '{prefix} &cYou cannot send a request to yourself.'
+  on-cooldown:
+    delivery: BOTH
+    message: '{prefix} &cPlease wait before sending another request.'
+  you-in-combat:
+    delivery: BOTH
+    message: '{prefix} &cYou cannot use TPA while in combat.'
+  in-combat:
+    delivery: BOTH
+    message: '{prefix} &f{player} &cis in combat.'
+  teleport-countdown:
+    delivery: ACTIONBAR
+    message: '{prefix} &7Teleporting in &#b388ff{seconds}&#b388ffs'
+  teleport-cancelled-movement:
+    delivery: BOTH
+    message: '{prefix} &cTeleport cancelled. You moved.'
+  teleport-success:
+    delivery: BOTH
+    message: '{prefix} &7Teleport successful.'
+  falling:
+    delivery: BOTH
+    message: '{prefix} &cYou cannot teleport while falling.'
+  tpauto-enabled:
+    delivery: BOTH
+    message: '{prefix} &7Auto-accept TPA &aenabled&7.'
+  tpauto-disabled:
+    delivery: BOTH
+    message: '{prefix} &7Auto-accept TPA &cdisabled&7.'
+  player-only:
+    delivery: CHAT
+    message: '{prefix} &cOnly players can use this command.'
+  no-permission:
+    delivery: CHAT
+    message: '{prefix} &cYou do not have permission to use this.'
+  usage-tpa:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAARequest to teleport to a player: &#b388ff/tpa &#FFFFFF<player>'
+  usage-tpahere:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAARequest a player to come to you: &#b388ff/tpahere &#FFFFFF<player>'
+  usage-tpaccept:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAAccept a request: &#b388ff/tpaccept &#888888[player]'
+  usage-tpadeny:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAADeny a request: &#b388ff/tpadeny &#FFFFFF<player>'
+  usage-tpacancel:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAACancel your request: &#b388ff/tpacancel &#888888[player]'
+
+teleport:
+  countdown: 5
+  request-expire-seconds: 60
+  send-cooldown-seconds: 10
+
+gui:
+  confirm-send:
+    title: '&8Confirm Request'
+    rows: 3
+    cancel-button:
+      slot: 10
+      material: RED_STAINED_GLASS_PANE
+      display-name: '&#FF5555&lCancel'
+      lore:
+        - '&8TPA Request'
+        - '&7'
+        - '&#FF5555Information:'
+        - '&#EFEF22&#FFFFFFDecline this teleport request.'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to cancel'
+    confirm-button:
+      slot: 16
+      material: LIME_STAINED_GLASS_PANE
+      display-name: '&#55FF55&lConfirm'
+      lore:
+        - '&8TPA Request'
+        - '&7'
+        - '&#55FF55Information:'
+        - '&#EFEF22&#FFFFFFSend a teleport request.'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to confirm'
+    location-item:
+      slot: 12
+      display-name: '&#b388ff&lLocation'
+      lore:
+        - '&8TPA Request'
+        - '&7'
+        - '&#b388ffInformation:'
+        - '&#b388ff▸ &#AAAAAAWorld &#555555» &#FFFFFF{world}'
+    player-head-item:
+      slot: 13
+      display-name: '&#b388ff&lPlayer'
+      lore:
+        - '&8TPA Request'
+        - '&7'
+        - '&#b388ffInformation:'
+        - '&#b388ff▸ &#AAAAAATarget &#555555» &#FFFFFF{player}'
+    region-item:
+      slot: 14
+      material: FEATHER
+      display-name: '&#b388ff&lRegion'
+      lore:
+        - '&8TPA Request'
+        - '&7'
+        - '&#b388ffInformation:'
+        - '&#b388ff▸ &#AAAAAARegion &#555555» &#FFFFFF{region}'
+  confirm-accept:
+    title: '&8Accept Request'
+    rows: 3
+    cancel-button:
+      slot: 10
+      material: RED_STAINED_GLASS_PANE
+      display-name: '&#FF5555&lDeny'
+      lore:
+        - '&8TPA Request'
+        - '&7'
+        - '&#FF5555Information:'
+        - '&#EFEF22&#FFFFFFDecline this teleport request.'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to deny'
+    confirm-button:
+      slot: 16
+      material: LIME_STAINED_GLASS_PANE
+      display-name: '&#55FF55&lAccept'
+      lore:
+        - '&8TPA Request'
+        - '&7'
+        - '&#55FF55Information:'
+        - '&#EFEF22&#FFFFFFAccept and start teleport.'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to accept'
+    location-item:
+      slot: 12
+      display-name: '&#b388ff&lLocation'
+      lore:
+        - '&8TPA Request'
+        - '&7'
+        - '&#b388ffInformation:'
+        - '&#b388ff▸ &#AAAAAAWorld &#555555» &#FFFFFF{world}'
+    player-head-item:
+      slot: 13
+      display-name: '&#b388ff&lPlayer'
+      lore:
+        - '&8TPA Request'
+        - '&7'
+        - '&#b388ffInformation:'
+        - '&#b388ff▸ &#AAAAAAPlayer &#555555» &#FFFFFF{player}'
+    region-item:
+      slot: 14
+      material: FEATHER
+      display-name: '&#b388ff&lRegion'
+      lore:
+        - '&8TPA Request'
+        - '&7'
+        - '&#b388ffInformation:'
+        - '&#b388ff▸ &#AAAAAARegion &#555555» &#FFFFFF{region}'

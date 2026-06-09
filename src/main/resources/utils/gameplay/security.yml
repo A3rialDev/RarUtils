@@ -1,0 +1,182 @@
+# RarUtils — fake stashes, anti-xray, anti-freecam, lag limits, anti-dupe
+
+prefix: '&#FF4444&lSECURITY &#888888▶'
+
+messages:
+  no-permission:
+    delivery: CHAT
+    message: '{prefix} &#FF0000You do not have permission.'
+  player-only:
+    delivery: CHAT
+    message: '{prefix} &#FF0000Only players can use this command.'
+  stash-spawned:
+    delivery: BOTH
+    message: '{prefix} &#AAAAAASpawned stash.'
+  stash-failed:
+    delivery: BOTH
+    message: '{prefix} &#FF0000Could not spawn stash here.'
+  stash-usage:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAUsage: &#FF4444/spawnstash'
+  stash-unspawn-usage:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAUsage: &#FF4444/unspawnstash all'
+  stash-unspawned:
+    delivery: BOTH
+    message: '{prefix} &#AAAAAACleared &#FFFFFF{count} &#AAAAAAstash(es) nearby.'
+  stash-unspawn-none:
+    delivery: BOTH
+    message: '{prefix} &#AAAAAANo stashes found nearby.'
+  stash-list-header:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAActive fake stashes: &#FFFFFF{count}'
+  stash-list-entry:
+    delivery: CHAT
+    message: ' &#888888- &#FFFFFF#{id} &#AAAAAA{world} &#FFFFFF{x}&#AAAAAA, &#FFFFFF{y}&#AAAAAA, &#FFFFFF{z} &#AAAAAA(&#FF8800{spawners} spawners&#AAAAAA, &#FF8800{expiry} min left&#AAAAAA)'
+
+spawn-stash:
+  clear-radius: 48
+  min-interior-size: 3
+  max-interior-size: 5
+  min-spawners: 1
+  max-spawners: 4
+  min-floor-decor: 2
+  max-floor-decor: 6
+  min-containers: 1
+  max-containers: 3
+  min-wall-decor: 2
+  max-wall-decor: 6
+  min-frames: 2
+  max-frames: 8
+  expiry-minutes: 30
+  expiry-check-ticks: 200
+  max-stashes: 128
+  spawner-types:
+    - SKELETON
+    - ZOMBIE
+    - CAVE_SPIDER
+    - SPIDER
+  wall-materials:
+    - DEEPSLATE
+    - COBBLED_DEEPSLATE
+    - STONE
+    - TUFF
+    - SMOOTH_BASALT
+    - CALCITE
+  floor-materials:
+    - CHEST
+    - BARREL
+    - CRAFTING_TABLE
+    - FURNACE
+    - BLAST_FURNACE
+    - SMITHING_TABLE
+    - ANVIL
+    - AMETHYST_BLOCK
+    - BUDDING_AMETHYST
+    - GOLD_ORE
+    - DEEPSLATE_GOLD_ORE
+    - IRON_ORE
+    - DEEPSLATE_IRON_ORE
+    - LANTERN
+    - SOUL_LANTERN
+  wall-decor-materials:
+    - TORCH
+    - SOUL_TORCH
+    - LANTERN
+    - AMETHYST_CLUSTER
+    - GLOW_LICHEN
+  container-materials:
+    - CHEST
+    - BARREL
+  frame-items:
+    - AMETHYST_SHARD
+    - DIAMOND
+    - GOLD_INGOT
+    - IRON_INGOT
+    - BONE
+    - EMERALD
+    - COAL
+    - LAPIS_LAZULI
+  loot-items:
+    - DIAMOND:1-3
+    - GOLD_INGOT:2-12
+    - IRON_INGOT:4-24
+    - EMERALD:1-4
+    - AMETHYST_SHARD:4-16
+    - BONE:8-32
+    - ARROW:16-64
+    - COAL:16-48
+    - GOLDEN_APPLE:1-3
+    - ENCHANTED_GOLDEN_APPLE:1-1
+    - LAPIS_LAZULI:8-24
+    - REDSTONE:8-32
+
+anti-xray:
+  enabled: true
+  # How often queued block updates are applied (higher = less main-thread load)
+  apply-interval-ticks: 4
+  # Hard caps to protect TPS
+  max-block-updates-per-tick: 768
+  max-block-updates-per-player: 256
+  chunk-radius: 4
+  # Real ores/chests only appear within this many blocks (vanilla-like mining vision)
+  reveal-distance: 1.0
+  # Extra margin when rebuilding the work queue after small movements
+  reveal-pad-offset: 0.75
+  min-y: -64
+  max-y: 64
+  fake-ores:
+    enabled: true
+    # Only 1/sparse-step stone columns are candidates for fake ores (built once per chunk)
+    sparse-step: 3
+    # Chance stone/deepslate shows a fake ore when still within reveal distance (0.0 - 1.0)
+    density: 0.07
+    # Stone beyond reveal-distance always shows a fake ore to x-ray clients
+    beyond-reveal-always: true
+    materials:
+      - COAL_ORE
+      - DEEPSLATE_COAL_ORE
+      - IRON_ORE
+      - DEEPSLATE_IRON_ORE
+      - COPPER_ORE
+      - DEEPSLATE_COPPER_ORE
+      - GOLD_ORE
+      - DEEPSLATE_GOLD_ORE
+      - REDSTONE_ORE
+      - DEEPSLATE_REDSTONE_ORE
+      - LAPIS_ORE
+      - DEEPSLATE_LAPIS_ORE
+      - DIAMOND_ORE
+      - DEEPSLATE_DIAMOND_ORE
+      - EMERALD_ORE
+      - DEEPSLATE_EMERALD_ORE
+
+anti-seedcrack:
+  enabled: true
+  # Per-player salted fake ores so ore patterns cannot be used to recover the world seed
+
+anti-freecam:
+  enabled: true
+  # Only the chunk your body is standing in is visible (0). Freecam cannot scout other loaded chunks.
+  visit-radius: 0
+  sensitive-only: true
+
+redstone-limiter:
+  enabled: true
+  max-updates-per-chunk-per-second: 120
+
+entity-limiter:
+  enabled: true
+  max-entities-per-chunk: 48
+  max-items-per-chunk: 24
+  cleanup-interval-ticks: 200
+  # Stagger item cleanup across loaded chunks instead of scanning every chunk each run
+  cleanup-chunks-per-tick: 32
+
+anti-dupe:
+  enabled: true
+  close-inventory-on-quit: true
+  block-cursor-on-quit: true
+  sync-inventory-on-join-ticks: 2
+
+bypass-permission: rarutils.security.bypass

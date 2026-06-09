@@ -1,0 +1,20 @@
+# RarUtils — client join alerts for staff, admins, and devs
+
+prefix: '&#55FF47&lCLIENT &#A0A0A0▶'
+highlight: '&#55FF47'
+
+message:
+  delivery: CHAT
+  text: '{prefix} {highlight}{player}&#FFFFFF has joined with {highlight}{client}'
+
+# Staff / admin / dev permissions that receive join alerts
+notify-permissions:
+  - rarutils.staffhistory
+  - rarutils.admin
+  - rarutils.devsettings
+  - rarutils.clientjoin.notify
+
+# Delay in ticks before reading client brand (Paper sends it shortly after join)
+brand-delay-ticks: 5
+
+unknown-client: Unknown

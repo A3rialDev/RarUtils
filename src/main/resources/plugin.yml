@@ -1,0 +1,411 @@
+name: RarUtils
+version: '1.0.0'
+main: net.rarsmp.rarutils.RarUtils
+api-version: '1.21'
+description: Lightweight utility plugin for Discord, Store, Media, Rules, and staff tools.
+author: RarSMP
+softdepend: [LuckPerms, PacketEvents, PlaceholderAPI, WorldGuard]
+
+commands:
+  settings:
+    description: Open your personal settings.
+    usage: /settings
+  tpauto:
+    description: Toggle teleport request auto-accept.
+    usage: /tpauto
+  rarutils:
+    description: Reload RarUtils configs.
+    usage: /rarutils <reload|move|state>
+  vanish:
+    description: Toggle staff vanish.
+    usage: /vanish
+  ping:
+    description: Check your ping or another player's ping.
+    usage: /ping [player]
+  gtp:
+    description: Teleport to a player (supports offline).
+    usage: /gtp <player>
+  otp:
+    description: Teleport to a player or coordinates (supports offline).
+    usage: /otp <player|x y z>
+  rtp:
+    description: Open the random teleport GUI.
+    usage: /rtp [overworld|nether|end|spawn]
+    aliases: [wildtp]
+  spawn:
+    description: Teleport to spawn.
+    usage: /spawn [spawn|gui on|gui off]
+  afk:
+    description: Teleport to the AFK area.
+    usage: /afk [<spawn>|gui on|gui off]
+  setafk:
+    description: Set the AFK world or spawn point.
+    usage: /setafk <world|location <name>|<name>>
+  unsetafk:
+    description: Remove AFK world or spawn points.
+    usage: /unsetafk <all|world|spawn <name>|<name>>
+  shards:
+    description: Check your shard balance.
+    usage: /shards
+  setwarp:
+    description: Set a server warp at your location.
+    usage: /setwarp <name>
+  delwarp:
+    description: Delete a server warp.
+    usage: /delwarp <name>
+  warp:
+    description: Teleport to a warp.
+    usage: /warp <name>
+  warps:
+    description: List warps or open the warp menu.
+    usage: /warps
+  home:
+    description: Manage or teleport to homes.
+    usage: /home [slot|name]
+  hadmin:
+    description: View a player's homes.
+    usage: /hadmin <player>
+  homes:
+    description: Open the homes GUI.
+    usage: /homes
+  sethome:
+    description: Set a home at your location.
+    usage: /sethome [name]
+  delhome:
+    description: Delete a home.
+    usage: /delhome <name> | /delhome <player> <name>
+  tpa:
+    description: Request to teleport to a player.
+    usage: /tpa <player>
+  tpahere:
+    description: Request a player to teleport to you.
+    usage: /tpahere <player>
+  tpaccept:
+    description: Accept a teleport request.
+    usage: /tpaccept [player]
+  tpadeny:
+    description: Deny a teleport request.
+    usage: /tpadeny <player>
+  tpacancel:
+    description: Cancel an outgoing teleport request.
+    usage: /tpacancel [player]
+  sell:
+    description: Open the sell GUI.
+    usage: /sell
+  worth:
+    description: Check item sell prices.
+    usage: /worth
+  money:
+    description: Check your balance.
+    usage: /money
+    aliases: [balance, bal]
+  pay:
+    description: Pay another player.
+    usage: /pay <player> <amount>
+  eco:
+    description: Admin economy commands.
+    usage: /eco <set|give|take|balance> <player> [amount]
+  moneyhistory:
+    description: View a player's money transaction history.
+    usage: /moneyhistory <player>
+  punish:
+    description: Open punishment menu or punish players.
+    usage: /punish [player] [preset|type]
+  ban:
+    description: Ban a player.
+    usage: /ban <player> <reason> [duration]
+  mute:
+    description: Mute a player.
+    usage: /mute <player> <reason> [duration]
+  warn:
+    description: Warn a player.
+    usage: /warn <player> <reason>
+  kick:
+    description: Kick a player.
+    usage: /kick <player> <reason>
+  blacklist:
+    description: Blacklist a player.
+    usage: /blacklist <player> [reason]
+  unban:
+    description: Revoke an active ban.
+    usage: /unban <player>
+  unmute:
+    description: Revoke an active mute.
+    usage: /unmute <player>
+  checkban:
+    description: Check if a player is banned.
+    usage: /checkban <player>
+  checkmute:
+    description: Check if a player is muted.
+    usage: /checkmute <player>
+  punishments:
+    description: Manage punishments.
+    usage: /punishments
+  banhistory:
+    description: View ban history for a player.
+    usage: /banhistory <player>
+  mutehistory:
+    description: View mute history for a player.
+    usage: /mutehistory <player>
+  banlist:
+    description: View active bans.
+    usage: /banlist
+  kickall:
+    description: Kick all online players.
+    usage: /kickall [reason]
+  crates:
+    description: Manage and use crates.
+    usage: /crates
+  keyhistory:
+    description: View crate key history.
+    usage: /keyhistory <player>
+  keybalance:
+    description: View crate key balances.
+    usage: /keybalance <player>
+  takekeys:
+    description: Remove crate keys from a player.
+    usage: /takekeys <crate> <amount>
+  findplayer:
+    description: Find which server a player is on.
+    usage: /findplayer <player>
+  whereami:
+    description: Show the current server name.
+    usage: /whereami
+  msg:
+    description: Send a private message.
+    usage: /msg <player> <message>
+    aliases: [tell, w, whisper]
+  r:
+    description: Reply to the last private message.
+    usage: /r <message>
+    aliases: [reply]
+  block:
+    description: Block a player from messaging you.
+    usage: /block <player>
+    aliases: [bblock, ignore]
+  unblock:
+    description: Unblock a player.
+    usage: /unblock <player>
+    aliases: [unignore]
+  tpborder:
+    description: Teleport to the server border edge.
+    usage: /tpborder [north|east|south|west]
+  spawnstash:
+    description: Spawn a fake x-ray bait stash at your location.
+    usage: /spawnstash [list]
+  unspawnstash:
+    description: Remove fake stashes near you.
+    usage: /unspawnstash all
+  spawners:
+    description: Spawner admin commands.
+    usage: /spawners give <type> [amount]
+  invsee:
+    description: View and edit a player's inventory.
+    usage: /invsee <player>
+  invrollback:
+    description: Rollback a player's inventory from saved snapshots.
+    usage: /invrollback <player>
+  admin:
+    description: Admin tools.
+    usage: /admin settings
+  adminsettings:
+    description: Open admin settings.
+    usage: /adminsettings
+  staffsettings:
+    description: Open staff settings.
+    usage: /staffsettings
+  devsettings:
+    description: Open developer settings.
+    usage: /devsettings
+  staffchat:
+    description: Toggle staff chat mode.
+    usage: /staffchat
+  adminchat:
+    description: Toggle admin chat mode.
+    usage: /adminchat
+
+permissions:
+  rarutils.gamemode:
+    default: op
+  rarutils.teleport:
+    default: op
+  rarutils.teleport.others:
+    default: op
+  rarutils.creative:
+    default: op
+  rarutils.spectator:
+    default: op
+  rarutils.survival:
+    default: op
+  rarutils.gamemode.others:
+    default: op
+  rarutils.staffhistory:
+    default: op
+  rarutils.invsee:
+    default: op
+  rarutils.invrollback:
+    default: op
+  rarutils.alts:
+    default: op
+  rarutils.commandblocker.bypass:
+    default: op
+  rarutils.commandcooldown.bypass:
+    default: op
+  rarutils.reload:
+    default: op
+  rarutils.colortest:
+    default: op
+  rarutils.vanish:
+    default: op
+  rarutils.vanish.see:
+    default: op
+  rarutils.chathistory:
+    default: op
+  rarutils.chatmonitor:
+    default: op
+  rarutils.staffchat:
+    default: op
+  rarutils.adminchat:
+    default: op
+  rarutils.staffsettings:
+    default: op
+  rarutils.devsettings:
+    default: op
+  rarutils.devmode:
+    default: op
+  rarutils.admin:
+    default: op
+  rarutils.admin.settings:
+    default: op
+  rarutils.clientjoin.notify:
+    default: op
+  rarutils.combat.bypass:
+    default: op
+  rarutils.combat.cooldown.bypass:
+    default: op
+  rarutils.ping:
+    default: true
+  rarutils.ping.others:
+    default: op
+  rarutils.gtp:
+    default: op
+  rarutils.otp:
+    default: op
+  rarutils.otp.others:
+    default: op
+  rarutils.rtp:
+    default: true
+  rarutils.rtp.bypass.cooldown:
+    default: op
+  rarutils.spawn:
+    default: true
+  rarutils.spawn.bypass.cooldown:
+    default: op
+  rarutils.afk:
+    default: true
+  rarutils.afk.set:
+    default: op
+  rarutils.shards:
+    default: true
+  rarutils.warp:
+    default: true
+  rarutils.warp.set:
+    default: op
+  rarutils.warp.delete:
+    default: op
+  rarutils.warps:
+    default: true
+  rarutils.home:
+    default: true
+  rarutils.home.set:
+    default: true
+  rarutils.home.delete:
+    default: true
+  rarutils.homes:
+    default: true
+  rarutils.homes.limit.1:
+    default: false
+  rarutils.homes.limit.2:
+    default: false
+  rarutils.homes.limit.3:
+    default: true
+  rarutils.homes.limit.4:
+    default: false
+  rarutils.homes.limit.5:
+    default: op
+  rarutils.hadmin:
+    default: op
+  rarutils.tpa:
+    default: true
+  rarutils.tpahere:
+    default: true
+  rarutils.tpaccept:
+    default: true
+  rarutils.tpadeny:
+    default: true
+  rarutils.tpacancel:
+    default: true
+  rarutils.tpauto:
+    default: true
+  rarutils.sell:
+    default: true
+  rarutils.worth:
+    default: true
+  rarutils.money:
+    default: true
+  rarutils.pay:
+    default: true
+  rarutils.eco:
+    default: op
+  rarutils.eco.set:
+    default: op
+  rarutils.eco.give:
+    default: op
+  rarutils.eco.take:
+    default: op
+  rarutils.moneyhistory:
+    default: op
+  rarutils.nametags.groups.staff:
+    default: op
+  rarutils.nametags.groups.vip:
+    default: false
+  rarutils.punish.use:
+    default: op
+  rarutils.punish.bypass:
+    default: op
+  rarutils.punish.ban:
+    default: op
+  rarutils.punish.mute:
+    default: op
+  rarutils.punish.warn:
+    default: op
+  rarutils.punish.kick:
+    default: op
+  rarutils.punish.blacklist:
+    default: op
+  rarutils.punish.history:
+    default: op
+  rarutils.punish.kickall:
+    default: op
+  rarutils.crates.use:
+    default: true
+  rarutils.crates.admin:
+    default: op
+  rarutils.findplayer:
+    default: true
+  rarutils.whereami:
+    default: true
+  rarutils.msg:
+    default: true
+  rarutils.msg.block:
+    default: true
+  rarutils.tpborder:
+    default: op
+  rarutils.crossserver.join-notify:
+    default: op
+  rarutils.spawnstash:
+    default: op
+  rarutils.spawners.give:
+    default: op
+  rarutils.security.bypass:
+    default: op

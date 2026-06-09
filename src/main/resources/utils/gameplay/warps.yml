@@ -1,0 +1,93 @@
+# RarUtils — warps GUI and teleport
+
+prefix: '&#ffb347&lWARPS &#888888▶'
+accent: '&#ffb347'
+
+sounds:
+  volume: 1.0
+  pitch: 1.2
+  gui-click:
+    sound: BLOCK_WOODEN_BUTTON_CLICK_OFF
+    volume: 0.7
+    pitch: 0.7
+  countdown-tick: BLOCK_NOTE_BLOCK_PLING
+  teleport-success: ENTITY_ENDERMAN_TELEPORT
+  teleport-cancel: ENTITY_VILLAGER_NO
+  already-teleporting: ENTITY_VILLAGER_NO
+
+messages:
+  countdown:
+    delivery: ACTIONBAR
+    message: '{prefix} &#AAAAAATeleporting to &#ffb347{warp} &#AAAAAAin &#ffb347{seconds}&#ffb347s'
+  cancel-moved:
+    delivery: BOTH
+    message: '{prefix} &#FF5555Teleport cancelled. You moved.'
+  success:
+    delivery: BOTH
+    message: '{prefix} &#AAAAAASuccessfully warped to &#ffb347{warp}&#AAAAAA.'
+  already-teleporting:
+    delivery: CHAT
+    message: '{prefix} &#FF5555You are already teleporting.'
+  falling:
+    delivery: BOTH
+    message: '{prefix} &#FF5555You cannot warp while falling.'
+  warp-not-found:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Warp &#FFFFFF{warp} &#FF5555does not exist.'
+  warp-created:
+    delivery: BOTH
+    message: '{prefix} &#AAAAAAWarp &#ffb347{warp} &#AAAAAAhas been set.'
+  warp-deleted:
+    delivery: BOTH
+    message: '{prefix} &#AAAAAAWarp &#ffb347{warp} &#AAAAAAhas been deleted.'
+  no-warps:
+    delivery: CHAT
+    message: '{prefix} &#FF5555No warps are available.'
+  warp-list:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAADestinations: {destinations}'
+  usage-warp:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAUsage: &#ffb347/warp &#FFFFFF<name>'
+  usage-setwarp:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAUsage: &#ffb347/setwarp &#FFFFFF<name>'
+  usage-delwarp:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAUsage: &#ffb347/delwarp &#FFFFFF<name>'
+  invalid-name:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Invalid warp name. Use 1-32 letters, numbers, _ or -.'
+  world-missing:
+    delivery: CHAT
+    message: '{prefix} &#FF5555The world for warp &#FFFFFF{warp} &#FF5555is not loaded.'
+  player-only:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Only players can use this command.'
+  no-permission:
+    delivery: CHAT
+    message: '{prefix} &#FF5555You do not have permission to use this.'
+
+teleport:
+  countdown: 5
+
+gui:
+  enabled: false
+  title: '&8Warp Menu'
+  subtitle: '&8Warp Menu'
+  size: 27
+  warp-slots: [10, 11, 12, 13, 14, 15]
+  default-item:
+    material: ENDER_PEARL
+    name: '{color}&l{warp}'
+    lore:
+      - '&8Warp Menu'
+      - '&7'
+      - '{color}Information:'
+      - '&#EFEF22&#FFFFFFTeleport to this saved warp.'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to teleport'
+  fillers:
+    enabled: true
+    material: BLACK_STAINED_GLASS_PANE
+    name: ' '

@@ -1,0 +1,288 @@
+# RarUtils — chat filter, caps, and moderation tools
+
+prefix: '&#2ba9fb&lCHAT &#888888▶'
+
+sounds:
+  ui-click: UI_BUTTON_CLICK
+  page-turn: ITEM_BOOK_PAGE_TURN
+  volume: 1.0
+  pitch: 1.2
+
+spam:
+  cooldown-seconds: 1
+  delivery: CHAT
+  message: '{prefix} &#FFFFFFPlease wait &#2ba9fb{time}&#FFFFFF.'
+  warning-cooldown-seconds: 1
+
+warning:
+  delivery: CHAT
+  message: '{prefix} &#FF5555This word is against the rules.'
+  cooldown-message: '{prefix} &#FFFFFFPlease wait &#2ba9fb{time}&#FFFFFF.'
+  sound: ENTITY_VILLAGER_NO
+
+caps:
+  enabled: true
+  auto-capitalize-first: true
+  max-uppercase-ratio: 0.10
+  warn-all-caps: true
+  all-caps-warning:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Please refrain from using Caps lock.'
+    sound: ENTITY_VILLAGER_NO
+    volume: 1.0
+    pitch: 1.0
+    cooldown-seconds: 3
+  uppercase-ratio-threshold: 0.10
+  warning:
+    delivery: CHAT
+    message: '{prefix} &#2ba9fbPlease refrain from using Caps lock.'
+    sound: ENTITY_VILLAGER_NO
+    volume: 1.0
+    pitch: 1.0
+    cooldown-seconds: 3
+
+blocked-words:
+  - ass
+  - asshole
+  - bastard
+  - bitch
+  - crap
+  - damn
+  - dick
+  - fuck
+  - fucking
+  - hell
+  - idiot
+  - moron
+  - piss
+  - shit
+  - slut
+  - whore
+
+gui:
+  history:
+    title: '&8Chat history: {user} {page}/{pages}'
+    size: 54
+    content-slots: 45
+    item:
+      material: PAPER
+      name: '&#ff5555&lBlocked Word'
+      lore:
+        - '&8Violation'
+        - '&7'
+        - '&#ff5555Information'
+        - '&fWord: &c{word}'
+        - '&fMessage: &f{message}'
+        - '&fDate: &7{date}'
+        - '&fWhen: &7{time}'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to view'
+    controls:
+      previous-page:
+        slot: 45
+        material: ARROW
+        name: '&#2ba9fb&lPrevious Page'
+        lore:
+          - '&8Navigation'
+          - '&7'
+          - '&#2ba9fbInformation'
+          - '&fGo to the previous page'
+          - '&7'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to go back'
+        disabled-lore:
+          - '&8Navigation'
+          - '&7'
+          - '&#2ba9fbInformation'
+          - '&fYou are on the first page'
+      filter:
+        slot: 47
+        material: COMPASS
+        name: '&#2ba9fb&lFilter'
+        lore:
+          - '&8Filter'
+          - '&7'
+          - '&#2ba9fbInformation'
+          - '&fCurrent: &7{filter}'
+          - '&7'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to cycle'
+      search:
+        slot: 48
+        material: OAK_SIGN
+        name: '&#2ba9fb&lSearch'
+        lore:
+          - '&8Search'
+          - '&7'
+          - '&#2ba9fbInformation'
+          - '&fCurrent: &7{search}'
+          - '&7'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to search'
+      refresh:
+        slot: 49
+        material: EMERALD
+        name: '&#2ba9fb&lRefresh'
+        lore:
+          - '&8Refresh'
+          - '&7'
+          - '&#2ba9fbInformation'
+          - '&fReload the latest violations'
+          - '&7'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to refresh'
+      sort:
+        slot: 50
+        material: HOPPER
+        name: '&#2ba9fb&lSort'
+        lore:
+          - '&8Sort'
+          - '&7'
+          - '&#2ba9fbInformation'
+          - '&fCurrent: &7{sort}'
+          - '&7'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to cycle'
+      next-page:
+        slot: 53
+        material: ARROW
+        name: '&#2ba9fb&lNext Page'
+        lore:
+          - '&8Navigation'
+          - '&7'
+          - '&#2ba9fbInformation'
+          - '&fGo to the next page'
+          - '&7'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to continue'
+        disabled-lore:
+          - '&8Navigation'
+          - '&7'
+          - '&#2ba9fbInformation'
+          - '&fYou are on the last page'
+
+  monitor:
+    title: '&8Chat monitor {page}/{pages}'
+    size: 54
+    content-slots: 45
+    item:
+      material: PLAYER_HEAD
+      name: '&#ff5555&l{player}'
+      lore:
+        - '&8Violation'
+        - '&7'
+        - '&#ff5555Information'
+        - '&fPlayer: &c{player}'
+        - '&fWord: &c{word}'
+        - '&fMessage: &f{message}'
+        - '&fDate: &7{date}'
+        - '&fWhen: &7{time}'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to view'
+    controls:
+      previous-page:
+        slot: 45
+        material: ARROW
+        name: '&#2ba9fb&lPrevious Page'
+        lore:
+          - '&8Navigation'
+          - '&7'
+          - '&#2ba9fbInformation'
+          - '&fGo to the previous page'
+          - '&7'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to go back'
+        disabled-lore:
+          - '&8Navigation'
+          - '&7'
+          - '&#2ba9fbInformation'
+          - '&fYou are on the first page'
+      filter:
+        slot: 47
+        material: COMPASS
+        name: '&#2ba9fb&lFilter'
+        lore:
+          - '&8Filter'
+          - '&7'
+          - '&#2ba9fbInformation'
+          - '&fCurrent: &7{filter}'
+          - '&7'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to cycle'
+      search:
+        slot: 48
+        material: OAK_SIGN
+        name: '&#2ba9fb&lSearch'
+        lore:
+          - '&8Search'
+          - '&7'
+          - '&#2ba9fbInformation'
+          - '&fCurrent: &7{search}'
+          - '&7'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to search'
+      refresh:
+        slot: 49
+        material: EMERALD
+        name: '&#2ba9fb&lRefresh'
+        lore:
+          - '&8Refresh'
+          - '&7'
+          - '&#2ba9fbInformation'
+          - '&fReload the latest violations'
+          - '&7'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to refresh'
+      sort:
+        slot: 50
+        material: HOPPER
+        name: '&#2ba9fb&lSort'
+        lore:
+          - '&8Sort'
+          - '&7'
+          - '&#2ba9fbInformation'
+          - '&fCurrent: &7{sort}'
+          - '&7'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to cycle'
+      next-page:
+        slot: 53
+        material: ARROW
+        name: '&#2ba9fb&lNext Page'
+        lore:
+          - '&8Navigation'
+          - '&7'
+          - '&#2ba9fbInformation'
+          - '&fGo to the next page'
+          - '&7'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to continue'
+        disabled-lore:
+          - '&8Navigation'
+          - '&7'
+          - '&#2ba9fbInformation'
+          - '&fYou are on the last page'
+
+  detail:
+    title: '&8Violation #{id}'
+    size: 27
+    head-slot: 13
+    message-slot: 11
+    mute-slot: 15
+    close-slot: 22
+    close:
+      material: BARRIER
+      name: '&#9b2335&lClose'
+      lore:
+        - '&8Close'
+        - '&7'
+        - '&#9b2335Information'
+        - '&fClick to close this view'
+        - '&fYou can press Escape to close'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to close'
+    mute:
+      material: RED_DYE
+      name: '&#ff5555&lMute Player'
+      lore:
+        - '&8Punishment'
+        - '&7'
+        - '&fTarget: &c{player}'
+        - '&fWord: &c{word}'
+        - '&7'
+        - '&7Coming soon'
+
+messages:
+  player-not-found: '{prefix} &cPlayer not found.'
+  multiple-players: '{prefix} &cMultiple players match that name.'
+  usage-history: '{prefix} &fUsage: &7/chathistory &a<player>'
+  usage-monitor: '{prefix} &fUsage: &7/chatmonitor'
+  no-violations: '{prefix} &fNo violations found for &a{player}'

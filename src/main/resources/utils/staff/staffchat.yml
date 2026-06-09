@@ -1,0 +1,32 @@
+# RarUtils — /staffchat and /adminchat channel toggles
+
+staffchat:
+  prefix: '&#55f629&lSTAFF CHAT &#888888▶'
+  use-permission: rarutils.staffchat
+  view-permission: rarutils.staffchat
+  tag: '&#55f629&lSTAFF CHAT'
+  format: '{tag} {lp_prefix}{player} &7» &f{message}'
+  messages:
+    enabled:
+      delivery: ACTIONBAR
+      message: '{prefix} &aStaff chat &aenabled'
+    disabled:
+      delivery: ACTIONBAR
+      message: '{prefix} &cStaff chat &cdisabled'
+
+adminchat:
+  prefix: '&#ff5555&lADMIN CHAT &#888888▶'
+  use-permission: rarutils.adminchat
+  view-permission: rarutils.adminchat
+  tag: '&#ff5555&lADMIN CHAT'
+  format: '{tag} {lp_prefix}{player} &7» &f{message}'
+  messages:
+    enabled:
+      delivery: ACTIONBAR
+      message: '{prefix} &aAdmin chat &aenabled'
+    disabled:
+      delivery: ACTIONBAR
+      message: '{prefix} &cAdmin chat &cdisabled'
+
+messages:
+  no-permission: '{prefix} &cYou do not have permission.'

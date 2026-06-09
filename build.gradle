@@ -1,0 +1,49 @@
+plugins {
+    id 'java'
+    id 'com.gradleup.shadow' version '8.3.6'
+}
+
+group = 'net.rarsmp'
+version = '1.0.0'
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://repo.papermc.io/repository/maven-public/' }
+    maven { url = 'https://repo.lucko.me/' }
+    maven { url = 'https://maven.pvphub.me/tofaa' }
+    maven { url = 'https://repo.codemc.io/repository/maven-releases/' }
+    maven { url = 'https://jitpack.io' }
+    maven { url = 'https://repo.extendedclip.com/content/repositories/placeholderapi/' }
+}
+
+dependencies {
+    compileOnly 'io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT'
+    compileOnly 'net.luckperms:api:5.4'
+    compileOnly 'com.github.retrooper:packetevents-spigot:2.8.0'
+    compileOnly 'me.clip:placeholderapi:2.11.6'
+
+    implementation 'io.github.tofaa2:spigot:3.0.3-SNAPSHOT'
+    implementation 'com.github.ben-manes.caffeine:caffeine:3.2.0'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+shadowJar {
+    archiveFileName.set('RarUtils.jar')
+    mergeServiceFiles()
+}
+
+jar {
+    enabled = false
+}
+
+assemble.dependsOn shadowJar
+build.dependsOn shadowJar

@@ -1,0 +1,172 @@
+# RarUtils — economy, sell GUI, and payments
+
+prefix: '&#2bfb33&lMONEY &#888888▶'
+
+sounds:
+  sell-success: ENTITY_EXPERIENCE_ORB_PICKUP
+  worth-ui-click: UI_BUTTON_CLICK
+  worth-page-turn: ITEM_BOOK_PAGE_TURN
+  volume: 1.0
+  pitch: 1.2
+
+settings:
+  starting-balance: 1000.0
+  currency-symbol: '$'
+
+messages:
+  balance:
+    delivery: BOTH
+    message: '{prefix} &#AAAAAABalance: &#2bfb33{balance}'
+  pay-sent:
+    delivery: BOTH
+    message: '{prefix} &#AAAAAASent &#2bfb33{amount} &#AAAAAAto &#FFFFFF{player}&#AAAAAA.'
+  pay-received:
+    delivery: BOTH
+    message: '{prefix} &#AAAAAAReceived &#2bfb33{amount} &#AAAAAAfrom &#FFFFFF{player}&#AAAAAA.'
+  pay-insufficient:
+    delivery: BOTH
+    message: '{prefix} &#FF5555You do not have enough money.'
+  pay-self:
+    delivery: BOTH
+    message: '{prefix} &#FF5555You cannot pay yourself.'
+  pay-invalid-amount:
+    delivery: BOTH
+    message: '{prefix} &#FF5555Enter a valid amount greater than 0.'
+  pay-player-not-found:
+    delivery: BOTH
+    message: '{prefix} &#FF5555That player is not online.'
+  pay-usage:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAUsage: &#2bfb33/pay &#FFFFFF<player> <amount>'
+  sell-no-price:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Could not sell &#FFFFFF{item}&#FF5555 (no price set).'
+  sell-nothing:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAANo sellable items were placed in the menu.'
+  worth-no-price:
+    delivery: CHAT
+    message: '{prefix} &#FF5555{item} &#888888has no sell price.'
+  worth-search-prompt:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAType your search on the sign. Leave blank to clear.'
+  worth-empty-hand:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAHold an item or use &#2bfb33/worth &#AAAAAAto browse prices.'
+  player-only:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Only players can use this command.'
+  no-permission:
+    delivery: CHAT
+    message: '{prefix} &#FF5555You do not have permission to use this.'
+  eco-usage:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAUsage: &#2bfb33/eco &#FFFFFF<set|give|take|balance> <player> [amount]'
+  eco-set-usage:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAUsage: &#2bfb33/eco set &#FFFFFF<player> <amount>'
+  eco-give-usage:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAUsage: &#2bfb33/eco give &#FFFFFF<player> <amount>'
+  eco-take-usage:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAUsage: &#2bfb33/eco take &#FFFFFF<player> <amount>'
+  eco-invalid-amount:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Enter a valid amount.'
+  eco-player-not-found:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Player &#FFFFFF{player} &#FF5555was not found.'
+  eco-balance-other:
+    delivery: BOTH
+    message: '{prefix} &#FFFFFF{player}&#AAAAAA''s balance: &#2bfb33{balance}'
+  eco-set-success:
+    delivery: BOTH
+    message: '{prefix} &#AAAAAASet &#FFFFFF{player}&#AAAAAA''s balance to &#2bfb33{balance}&#AAAAAA.'
+  eco-give-success:
+    delivery: BOTH
+    message: '{prefix} &#AAAAAAGave &#2bfb33{amount} &#AAAAAAto &#FFFFFF{player}&#AAAAAA.'
+  eco-take-success:
+    delivery: BOTH
+    message: '{prefix} &#AAAAAARemoved &#2bfb33{amount} &#AAAAAAfrom &#FFFFFF{player}&#AAAAAA.'
+  eco-take-insufficient:
+    delivery: BOTH
+    message: '{prefix} &#FF5555{player} does not have enough money.'
+
+sell:
+  gui:
+    title: '&8Input item to sell'
+    size: 45
+  title:
+    main: '&#2bfb33{balance}'
+    fade-in-ticks: 10
+    stay-ticks: 40
+    fade-out-ticks: 20
+
+worth:
+  lore-line: '&#888888Worth: &#2bfb33{price}'
+  hold-message: '{prefix} &#AAAAAA{material} &#888888is worth &#2bfb33{price} &#888888each.'
+  gui:
+    size: 54
+    content-slots: 45
+    accent: '2bfb33'
+    title: '&#888888&8Item Worth &#2bfb33{page}/{pages}{search}'
+    entry-name: '&#{accent}&l{material}'
+    entry-lore:
+      - '&8Item Worth'
+      - '&#AAAAAA'
+      - '&#{accent}Worth: &#FFFFFF{price}'
+      - '&8Material: &#AAAAAA{material}'
+    controls:
+      previous-page:
+        slot: 45
+        material: ARROW
+        name: '&#2bfb33&lPrevious Page'
+        lore:
+          - '&8Navigation'
+          - '&#AAAAAA'
+          - '&#2bfb33Information'
+          - '&#FFFFFFGo to the previous page'
+        disabled-lore:
+          - '&8Navigation'
+          - '&#AAAAAAYou are on the first page'
+      search:
+        slot: 48
+        material: OAK_SIGN
+        name: '&#2bfb33&lSearch'
+        lore:
+          - '&8Search'
+          - '&#AAAAAA'
+          - '&#2bfb33Information'
+          - '&#FFFFFFSearch by item name on a sign'
+          - '&8Current: &#AAAAAA{search}'
+      refresh:
+        slot: 49
+        material: EMERALD
+        name: '&#2bfb33&lRefresh'
+        lore:
+          - '&8Refresh'
+          - '&#AAAAAA'
+          - '&#2bfb33Information'
+          - '&#FFFFFFReload sell prices'
+      sort:
+        slot: 50
+        material: HOPPER
+        name: '&#2bfb33&lSort'
+        lore:
+          - '&8Sort'
+          - '&#AAAAAA'
+          - '&#2bfb33Information'
+          - '&8Current: &#AAAAAA{sort}'
+      next-page:
+        slot: 53
+        material: ARROW
+        name: '&#2bfb33&lNext Page'
+        lore:
+          - '&8Navigation'
+          - '&#AAAAAA'
+          - '&#2bfb33Information'
+          - '&#FFFFFFGo to the next page'
+        disabled-lore:
+          - '&8Navigation'
+          - '&#AAAAAAYou are on the last page'

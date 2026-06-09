@@ -1,0 +1,7 @@
+.gradle/
+build/
+.idea/
+.claude/
+*.iml
+*.class
+.DS_Store

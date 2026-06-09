@@ -1,0 +1,35 @@
+# RarUtils — cross-server border and OP join notifications
+
+prefix: '&#ff8800&lNETWORK &#888888▶'
+
+messages:
+  joined-server:
+    delivery: ACTIONBAR
+    message: '&#ff8800YOU joined the &#ffffff{server} &#ff8800server'
+  transferring:
+    delivery: ACTIONBAR
+    message: '{prefix} &#AAAAAATransferring to &#ffffff{server}&#AAAAAA...'
+  border-blocked:
+    delivery: ACTIONBAR
+    message: '{prefix} &#FF5555Cross-server is not configured. You cannot leave this area.'
+  border-no-link:
+    delivery: ACTIONBAR
+    message: '{prefix} &#FF5555There is no linked server in this direction.'
+
+sounds:
+  success:
+    sound: BLOCK_NOTE_BLOCK_BELL
+  fail:
+    sound: ENTITY_VILLAGER_NO
+
+particles:
+  enabled: true
+  interval-ticks: 8
+  step: 3
+  y-step: 4
+  view-distance: 48
+  density: 1
+  color-r: 255
+  color-g: 136
+  color-b: 0
+  size: 1.0

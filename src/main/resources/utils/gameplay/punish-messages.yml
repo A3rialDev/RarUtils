@@ -1,0 +1,229 @@
+# ================================================================
+# Punishment Messages Configuration
+# ================================================================
+# Supports & colour codes and &#RRGGBB hex colours.
+# Placeholders are wrapped in {curly braces}.
+# ================================================================
+
+emoji: "⏭"
+prefix: "&#E22F2F&lPUNISH &#888888▶ &r"
+no-permission: "&#E22F2F&lERROR &8⏭ &r&#E22F2FYou lack permission."
+bypass: "{prefix}&f{player} &7is immune to punishments."
+player-not-found: "{prefix}&cPlayer &f{player} &cnot found."
+player-only: "{prefix}&#E22F2FThis command can only be run by a player."
+mute-issued-player: "&#E22F2FYou have been muted &7for &f{duration}&7. Reason: &f{reason}&7. Appeal with Identifier: &b{id}"
+
+# ----------------------------------------------------------------
+# Ban screen  shown on connection attempt while banned
+# ----------------------------------------------------------------
+ban-screen:
+  separator: "&8&m                                                            "
+  lines:
+    - ""
+    - "<center>&#E22F2F&lYOU HAVE BEEN BANNED"
+    - "<center>&7You cannot join this server."
+    - ""
+    - "<center-left>&7Account: &f{player}"
+    - "<center-left>&7Date: &f{date}"
+    - "<center-left>&7Reason: &e{reason}"
+    - "<center-left>&7Expires: &f{expires}"
+    - "<center-left>&7Identifier: &b{id}"
+    - ""
+    - "<center>&7Use the Identifier in a ticket when asked."
+    - "<center>&7Appeal: &fdiscord.gg/coldsmp"
+    - ""
+
+# ----------------------------------------------------------------
+# Blacklist screen  shown on connection attempt while blacklisted
+# ----------------------------------------------------------------
+blacklist-screen:
+  separator: "&8&m                                                            "
+  lines:
+    - ""
+    - "<center>&4&lYOU HAVE BEEN BLACKLISTED"
+    - "<center>&7FROM &f{server}"
+    - ""
+    - "<center-left>&7Account: &f{player}"
+    - "<center-left>&7Date: &f{date}"
+    - "<center-left>&7Reason: &#E22F2F{reason}"
+    - "<center-left>&7Identifier: &b{id}"
+    - ""
+    - "<center>&4This punishment cannot be appealed."
+    - ""
+
+# ----------------------------------------------------------------
+# Mute screen  shown when a muted player tries to chat
+# ----------------------------------------------------------------
+mute-screen:
+  separator: "&8&m                                                            "
+  lines:
+    - "{separator}"
+    - ""
+    - "              &6&lYOU ARE MUTED"
+    - "      &7You cannot send messages at this time."
+    - ""
+    - "{separator}"
+    - ""
+    - "  &7Account  &8  &f{player}"
+    - "  &7Date     &8  &f{date}"
+    - "  &7Reason   &8  &e{reason}"
+    - "  &7Expires  &8  &f{expires}"
+    - "  &7ID       &8  &b{id}"
+    - ""
+    - "{separator}"
+    - ""
+    - "  &7You may appeal at &fdiscord.gg/coldsmp"
+    - ""
+    - "{separator}"
+
+# ----------------------------------------------------------------
+# Mute action bar  shown every second to online muted players
+# ----------------------------------------------------------------
+mute-actionbar:
+  temporary: "&cMuted &8| &7{reason} &8| &fExpires in: &7{remaining}"
+  permanent: "&cMuted &8| &7{reason} &8| &cPermanent"
+
+# ----------------------------------------------------------------
+# Kick screen  shown when a player is kicked
+# ----------------------------------------------------------------
+kick-screen:
+  separator: "&8&m                                                            "
+  lines:
+    - "{separator}"
+    - ""
+    - "              &c&lYOU WERE KICKED"
+    - ""
+    - "{separator}"
+    - ""
+    - "  &7Reason  &8  &f{reason}"
+    - "  &7Staff   &8  &f{staff}"
+    - ""
+    - "{separator}"
+
+# ----------------------------------------------------------------
+# Kickall screen  shown to all players when /kickall is used
+# ----------------------------------------------------------------
+kickall-screen:
+  separator: "&8&m                                                            "
+  lines:
+    - "{separator}"
+    - ""
+    - "           &c&lSERVER MAINTENANCE"
+    - ""
+    - "{separator}"
+    - ""
+    - "  &7Reason  &8  &f{reason}"
+    - ""
+    - "{separator}"
+
+# ----------------------------------------------------------------
+# Staff broadcasts (visible to anyone with rarutils.punish.use)
+# ----------------------------------------------------------------
+broadcasts:
+  ban:     "{prefix}&f{player} &7was banned &f{duration} &7by &f{staff}&8. &7Reason: &f{reason} &8[{id}]"
+  mute:    "{prefix}&f{player} &7was muted &f{duration} &7by &f{staff}&8. &7Reason: &f{reason} &8[{id}]"
+  kick:    "{prefix}&f{player} &7was kicked by &f{staff}&8. &7Reason: &f{reason} &8[{id}]"
+  warn:    "{prefix}&f{player} &7was warned by &f{staff}&8. &7Reason: &f{reason} &8[{id}]"
+  kickall: "{prefix}&7All non-staff were kicked by &f{staff}&8. &7Reason: &f{reason}"
+  unban:   "{prefix}&f{player} &7was unbanned by &f{staff}&8."
+  unmute:  "{prefix}&f{player} &7was unmuted by &f{staff}&8."
+  warn-player: "{prefix}&eYou received a warning: &f{reason}"
+
+# ----------------------------------------------------------------
+# Duration display
+# ----------------------------------------------------------------
+duration:
+  permanent:  "Permanent"
+  perm-label: "permanently"
+  expired:    "Expired"
+
+# ----------------------------------------------------------------
+# /checkban and /checkmute
+# ----------------------------------------------------------------
+check:
+  ban-active:  "{prefix}&f{player} &7is &cbanned&8. &7Reason: &f{reason} &8| Expires: &f{expires} &8[{id}]"
+  ban-not:     "{prefix}&f{player} &7is &anot banned&8."
+  mute-active: "{prefix}&f{player} &7is &cmuted&8. &7Reason: &f{reason} &8| Expires: &f{expires} &8[{id}]"
+  mute-not:    "{prefix}&f{player} &7is &anot muted&8."
+
+# ----------------------------------------------------------------
+# /alts
+# ----------------------------------------------------------------
+alts:
+  header:        "{prefix}&7Alternate accounts for &f{player}&8:"
+  subheader:     "  &8IP: &b{ip} &8| &f{count} &7alt(s) found"
+  entry:         "  &8 &f{name} &8(&7{uuid}&8) &8- {banned}"
+  entry-banned:  "&cBanned"
+  entry-not-banned: "&aNot banned"
+  none:          "{prefix}&7No alt accounts found for &f{player}&8."
+  no-ip:         "{prefix}&7No IP data for &f{player}&8. Have they joined recently?"
+
+# ----------------------------------------------------------------
+# /punishments wave operations
+# ----------------------------------------------------------------
+wave:
+  unban-success:  "{prefix}&aUnban wave complete. &f{count} &aplayer(s) unbanned."
+  unmute-success: "{prefix}&aUnmute wave complete. &f{count} &aplayer(s) unmuted."
+  cancelled:      "{prefix}&7Wave cancelled."
+
+# ----------------------------------------------------------------
+# GUI titles
+# ----------------------------------------------------------------
+gui:
+  ban-history-title:       "&8Ban History &8- &f{player}"
+  mute-history-title:      "&8Mute History &8- &f{player}"
+  ban-list-title:          "&8Active Bans"
+  wave-confirm-unban-title:  "&8Confirm Unban Wave"
+  wave-confirm-unmute-title: "&8Confirm Unmute Wave"
+
+# ----------------------------------------------------------------
+# Sounds
+# All Minecraft sound names: https://minecraft.fandom.com/wiki/Sounds.json
+# ----------------------------------------------------------------
+sounds:
+  enabled: true
+
+  ban:
+    sound: ENTITY_WITHER_SPAWN
+    volume: 0.7
+    pitch: 1.0
+
+  mute:
+    sound: UI_BUTTON_CLICK
+    volume: 0.2
+    pitch: 1.2
+
+  kick:
+    sound: ENTITY_VILLAGER_NO
+    volume: 1.0
+    pitch: 1.0
+
+  warn:
+    sound: ENTITY_RAVAGER_ROAR
+    volume: 0.5
+    pitch: 1.3
+
+  unban:
+    sound: ENTITY_PLAYER_LEVELUP
+    volume: 0.8
+    pitch: 1.0
+
+  unmute:
+    sound: ENTITY_PLAYER_LEVELUP
+    volume: 0.8
+    pitch: 1.1
+
+  wave:
+    sound: ENTITY_PLAYER_LEVELUP
+    volume: 1.0
+    pitch: 1.0
+
+  gui-click:
+    sound: UI_BUTTON_CLICK
+    volume: 0.5
+    pitch: 1.0
+
+  gui-open:
+    sound: BLOCK_CHEST_OPEN
+    volume: 0.4
+    pitch: 1.2

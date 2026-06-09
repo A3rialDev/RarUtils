@@ -1,0 +1,23 @@
+# RarUtils — /vanish staff invisibility
+
+prefix: '&#9146ff&lVANISH &#888888▶'
+see-permission: rarutils.vanish.see
+use-permission: rarutils.vanish
+
+sounds:
+  toggle: ENTITY_ENDERMAN_TELEPORT
+  volume: 0.6
+  pitch: 1.4
+
+messages:
+  enabled:
+    delivery: ACTIONBAR
+    message: '{prefix} &aYou are now in vanish'
+  disabled:
+    delivery: ACTIONBAR
+    message: '{prefix} &cYou are no longer in vanish'
+
+# Shown to everyone except the vanished player (vanilla-style yellow)
+fake-messages:
+  quit: '&e{player} left the game'
+  join: '&e{player} joined the game'

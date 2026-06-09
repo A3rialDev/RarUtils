@@ -1,0 +1,205 @@
+# RarUtils — AFK shards and /afk teleports
+
+prefix: '&#b347ff&lSHARDS &#888888▶'
+accent: '&#b347ff'
+
+# Optional whole-world AFK zone. Set with /setafk world while standing in that world.
+# Shard earning normally uses WorldGuard regions instead (see worldguard.region-names).
+afk-world: ''
+
+# How shard earning detects the AFK area:
+#   world      - entire afk-world only
+#   worldguard - WorldGuard regions / flag only (recommended)
+#   both       - either the whole afk-world OR a matching WG region
+afk-zone:
+  mode: worldguard
+
+worldguard:
+  enabled: true
+  # Region IDs that count as AFK (default: afk). Example: /rg define afk
+  region-names:
+    - afk
+  # Custom flag for /rg flag <region> rarutils-afk allow
+  custom-flag: rarutils-afk
+  match-region-name: true
+  match-flag: true
+
+sounds:
+  volume: 1.0
+  pitch: 1.2
+  gui-click:
+    sound: BLOCK_WOODEN_BUTTON_CLICK_OFF
+    volume: 0.7
+    pitch: 0.7
+  countdown-tick: BLOCK_NOTE_BLOCK_PLING
+  teleport-success: ENTITY_ENDERMAN_TELEPORT
+  teleport-cancel: ENTITY_VILLAGER_NO
+  shard-received:
+    sound: ENTITY_EXPERIENCE_ORB_PICKUP
+    pitch: 1.4
+
+messages:
+  player-only:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Only players can use this command.'
+  no-permission:
+    delivery: CHAT
+    message: '{prefix} &#FF5555You do not have permission.'
+  no-permission-set:
+    delivery: CHAT
+    message: '{prefix} &#FF5555You do not have permission to set AFK locations.'
+  usage-afk:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAUsage: &#b347ff/afk &#888888[<spawn>|gui on|gui off]'
+  usage-setafk:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAUsage: &#b347ff/setafk &#FFFFFF<world|location <name>|<name>>'
+  usage-shards:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAYou have &#b347ff{shards} &#AAAAAAshard(s).'
+  invalid-name:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Invalid AFK spawn name.'
+  afk-not-found:
+    delivery: CHAT
+    message: '{prefix} &#FF5555AFK spawn &#FFFFFF{spawn} &#FF5555was not found.'
+  afk-world-not-set:
+    delivery: CHAT
+    message: '{prefix} &#FF5555No AFK world is configured. An admin must run &#FFFFFF/setafk world&#FF5555.'
+  afk-world-set:
+    delivery: BOTH
+    message: '{prefix} &#55FF55AFK world set to &#FFFFFF{world}&#55FF55.'
+  afk-spawn-set:
+    delivery: BOTH
+    message: '{prefix} &#55FF55AFK spawn &#FFFFFF{name} &#55FF55set in &#FFFFFF{world}&#55FF55.'
+  afk-spawn-set-region:
+    delivery: BOTH
+    message: '{prefix} &#55FF55AFK spawn &#FFFFFF{name} &#55FF55set in &#FFFFFF{world} &#888888(region &#FFFFFF{region}&#888888).'
+  afk-no-spawns:
+    delivery: CHAT
+    message: '{prefix} &#FF5555No AFK spawns are configured. An admin must run &#FFFFFF/setafk <name>&#FF5555.'
+  countdown:
+    delivery: ACTIONBAR
+    message: '{prefix} &#AAAAAATeleporting in &#b347ff{seconds}&#b347ffs'
+  cancel-moved:
+    delivery: BOTH
+    message: '{prefix} &#FF5555Teleport cancelled. You moved.'
+  falling:
+    delivery: BOTH
+    message: '{prefix} &#FF5555You cannot teleport while falling.'
+  already-teleporting:
+    delivery: CHAT
+    message: '{prefix} &#FF5555You are already teleporting.'
+  success-to-afk:
+    delivery: BOTH
+    message: '{prefix} &#AAAAAATeleported to AFK.'
+  success-from-afk:
+    delivery: BOTH
+    message: '{prefix} &#AAAAAALeft AFK area.'
+  gui-usage:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAUsage: &#b347ff/afk gui &#FFFFFF<on|off>'
+  gui-enabled:
+    delivery: BOTH
+    message: '{prefix} &#55FF55AFK GUI enabled.'
+  gui-disabled:
+    delivery: BOTH
+    message: '{prefix} &#FF5555AFK GUI disabled.'
+  gui-status-on:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAAFK GUI is &#55FF55enabled&#AAAAAA.'
+  gui-status-off:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAAFK GUI is &#FF5555disabled&#AAAAAA.'
+  shard-balance:
+    delivery: BOTH
+    message: '{prefix} &#AAAAAAYou have &#b347ff{shards} &#AAAAAAshard(s).'
+  shard-received:
+    delivery: ACTIONBAR
+    message: '{prefix} &#55FF55+1 Shard'
+
+rewards:
+  interval-seconds: 60
+  title: '&#b347ff&lAFK'
+  subtitle: '&fEarn shards afk'
+  countdown-actionbar: '&fNext shard: &#b347ff{seconds}s'
+
+teleport:
+  countdown: 5
+  open-gui-on-command: false
+
+gui:
+  title: '&8Afk &7({page}/{pages})'
+  size: 54
+  live-update-interval-ticks: 10
+  settings-slots:
+    - 10
+  pages:
+    - main
+  controls:
+    previous-page:
+      slot: 48
+      material: ARROW
+      name: '&#b347ff&lPrevious Page'
+      lore:
+        - '&8Afk selector'
+        - '&7'
+        - '&#b347ffInformation:'
+        - '&#EFEF22&#FFFFFFGo to the previous page'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to go back'
+    random-spawn:
+      slot: 49
+      material: PURPLE_GLAZED_TERRACOTTA
+      name: '&#b347ff&lRandom Afk'
+      lore:
+        - '&8Random teleport'
+        - '&7'
+        - '&#b347ffInformation:'
+        - '&#EFEF22&#FFFFFFTeleport to a random'
+        - '&#EFEF22&#FFFFFFavailable AFK area.'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to teleport'
+    next-page:
+      slot: 50
+      material: ARROW
+      name: '&#b347ff&lNext Page'
+      lore:
+        - '&8Afk selector'
+        - '&7'
+        - '&#b347ffInformation:'
+        - '&#EFEF22&#FFFFFFGo to the next page'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to continue'
+
+points:
+  main:
+    enabled: true
+    max-players: 100
+    location:
+      world: world
+      x: 0.5
+      y: 64.0
+      z: 0.5
+      yaw: 0.0
+      pitch: 0.0
+    enabled-item:
+      material: AMETHYST_BLOCK
+      name: '&#b347ff&lAfk Spawn'
+      lore:
+        - '&8Afk selector'
+        - '&8({players}/{max_players})'
+        - '&7'
+        - '&#b347ffInformation:'
+        - '&#EFEF22&#FFFFFFTeleport to this AFK area.'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to teleport'
+    full-item:
+      material: REDSTONE_BLOCK
+      name: '&#FF5555&lAfk Spawn'
+      lore:
+        - '&8Afk selector'
+        - '&8({players}/{max_players})'
+        - '&7'
+        - '&#FF5555Information:'
+        - '&#EFEF22&#FFFFFFThis AFK area is full.'

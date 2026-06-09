@@ -1,0 +1,139 @@
+# RarUtils — /settings GUI and player preferences
+# Global prefix is only a fallback — each setting should define its own prefix (CHAT, TELEPORT, etc.)
+
+prefix: '&#2ba9fb&lSETTINGS &#888888▶'
+
+sounds:
+  ui-click: UI_BUTTON_CLICK
+  page-turn: ITEM_BOOK_PAGE_TURN
+  volume: 1.0
+  pitch: 1.2
+
+messages:
+  teleport-request-enabled:
+    delivery: BOTH
+    message: '{prefix} &aTeleportation requests auto-accept &aenabled'
+  teleport-request-disabled:
+    delivery: BOTH
+    message: '{prefix} &cTeleportation requests auto-accept &cdisabled'
+
+gui:
+  title: '&8Settings &7({page}/{pages})'
+  size: 54
+  settings-slots:
+    - 10
+    - 11
+    - 12
+    - 13
+    - 14
+    - 15
+    - 16
+    - 19
+    - 20
+    - 21
+    - 22
+    - 23
+    - 24
+    - 25
+    - 28
+    - 29
+    - 30
+    - 31
+    - 32
+    - 33
+    - 34
+    - 37
+    - 38
+    - 39
+    - 40
+    - 41
+    - 42
+    - 43
+  pages:
+    - teleport-request
+
+  controls:
+    previous-page:
+      slot: 45
+      material: ARROW
+      name: '&#2ba9fb&lPrevious Page'
+      lore:
+        - '&8Navigation'
+        - '&7'
+        - '&#2ba9fbInformation:'
+        - '&fGo to the previous page'
+        - '&fView other settings'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to go back'
+    information:
+      slot: 49
+      material: BOOK
+      name: '&#2ba9fb&lInformation'
+      lore:
+        - '&8Information'
+        - '&7'
+        - '&#2ba9fbInformation:'
+        - '&fPersonalize your gameplay'
+        - '&fToggle features on or off'
+        - '&fClick the dye below each setting'
+    next-page:
+      slot: 53
+      material: ARROW
+      name: '&#2ba9fb&lNext Page'
+      lore:
+        - '&8Navigation'
+        - '&7'
+        - '&#2ba9fbInformation:'
+        - '&fGo to the next page'
+        - '&fView other settings'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to continue'
+
+settings:
+  teleport-request:
+    prefix: '&#FF5500&lTELEPORT &#888888▶'
+    status-offset: 9
+    enabled:
+      material: ENDER_EYE
+      name: '&#FF5500&lTeleportation Request'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#EFEF22 &fDont like this feature?'
+        - '&#EFEF22 &fDisable by clicking the dye below.'
+        - '&7'
+        - '&#55FF55▶ &fStatus: &#55FF55Enabled'
+    disabled:
+      material: ENDER_EYE
+      name: '&#FF5500&lTeleportation Request'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#EFEF22 &fWant this feature back?'
+        - '&#EFEF22 &fEnable it by clicking the dye below.'
+        - '&7'
+        - '&#FF0055▶ &fStatus: &#FF0055Disabled'
+    status-on:
+      material: LIME_DYE
+      name: '&#55FF55&lEnabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#55FF55Information:'
+        - '&fAuto-accept is &aenabled'
+        - '&fTPA requests are accepted'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
+    status-off:
+      material: GRAY_DYE
+      name: '&#888888&lDisabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&8Information:'
+        - '&fAuto-accept is &cdisabled'
+        - '&fYou must accept TPA manually'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'

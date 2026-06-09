@@ -1,0 +1,20 @@
+# RarUtils — automatic entity clear every hour
+
+prefix: '&#55f629&lCLEARLAG &#888888▶'
+
+schedule:
+  interval-seconds: 3600
+  warn-at-seconds: 60
+  countdown-from-seconds: 5
+
+messages:
+  warn-60: '{prefix} &fAll entities will be cleared in &a60 &fseconds.'
+  countdown: '{prefix} &fClearing entities in &c{seconds}&f...'
+  complete: '{prefix} &fCleared &a{count} &fentities.'
+
+worlds:
+  - all
+
+clear:
+  exclude-types:
+    - PLAYER

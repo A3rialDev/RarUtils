@@ -1,0 +1,83 @@
+# RarUtils — economy transaction history (admin GUI)
+
+prefix: '&#2bfb33&lMONEY HISTORY &#888888▶'
+
+messages:
+  usage:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAUsage: &#2bfb33/moneyhistory &#FFFFFF<player>'
+  player-only:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Only players can use this command.'
+  no-permission:
+    delivery: CHAT
+    message: '{prefix} &#FF5555You do not have permission to use this.'
+  player-not-found:
+    delivery: CHAT
+    message: '{prefix} &#FF5555That player could not be found.'
+
+sounds:
+  ui-click: UI_BUTTON_CLICK
+  page-turn: ITEM_BOOK_PAGE_TURN
+  volume: 1.0
+  pitch: 1.2
+
+gui:
+  size: 54
+  content-slots: 45
+  title: '&8Money history: {user} {page}/{pages}'
+  colors:
+    positive: '2bfb33'
+    negative: 'ff5555'
+    admin: 'f69a29'
+  entry-lore:
+    - '&8Transaction'
+    - '&7'
+    - '&#{color}Information'
+    - '&fType: &#{color}{type}'
+    - '&fAmount: &#{color}{amount}'
+    - '&fBalance: &#{color}{balance}'
+    - '&fBy: &7{actor}'
+    - '&fWhen: &7{time}'
+    - '&7'
+    - '&7{detail}'
+  controls:
+    previous-page:
+      slot: 45
+      material: ARROW
+      name: '&#2bfb33&lPrevious Page'
+      lore:
+        - '&8Navigation'
+        - '&7'
+        - '&#2bfb33Information'
+        - '&fView older transactions'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00for previous page'
+      disabled-lore:
+        - '&8Navigation'
+        - '&7You are on the first page'
+    refresh:
+      slot: 49
+      material: EMERALD
+      name: '&#2bfb33&lRefresh'
+      lore:
+        - '&8Refresh'
+        - '&7'
+        - '&#2bfb33Information'
+        - '&fReload the latest transactions'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to refresh'
+    next-page:
+      slot: 53
+      material: ARROW
+      name: '&#2bfb33&lNext Page'
+      lore:
+        - '&8Navigation'
+        - '&7'
+        - '&#2bfb33Information'
+        - '&fView newer transactions'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00for next page'
+      disabled-lore:
+        - '&8Navigation'
+        - '&7You are on the last page'

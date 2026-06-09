@@ -1,0 +1,33 @@
+# RarUtils — command cooldowns (same delay for every listed command)
+
+enabled: true
+cooldown-seconds: 3
+bypass-permission: rarutils.commandcooldown.bypass
+delivery: ACTIONBAR
+prefix: '&#aa0e0e&lERROR &#888888▶'
+message: '{prefix} &#FF5555Please wait &#FFFFFF{time} &#FF5555before using this again'
+sound: ENTITY_VILLAGER_NO
+volume: 1.0
+pitch: 1.0
+
+commands:
+  - gtp
+  - otp
+  - tp
+  - ping
+  - discord
+  - store
+  - media
+  - links
+  - rules
+  - vanish
+  - gmc
+  - gms
+  - gmsp
+  - creative
+  - spectator
+  - survival
+  - settings
+  - tpauto
+  - devmode
+  - devsettings

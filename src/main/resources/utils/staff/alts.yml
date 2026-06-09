@@ -1,0 +1,10 @@
+# RarUtils — alt account lookup
+
+prefix: '&#e67e22&lSTAFF &#888888▶'
+
+messages:
+  usage: '{prefix} &fUsage: &7/alts &a<player>'
+  header: '{prefix} &fLinked accounts for &a{player}'
+  no-alts: '{prefix} &fNo linked accounts found for &a{player}'
+  player-not-found: '{prefix} &cPlayer not found.'
+  multiple-players: '{prefix} &cMultiple players match that name.'

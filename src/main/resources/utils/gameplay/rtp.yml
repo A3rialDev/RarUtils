@@ -1,0 +1,175 @@
+# RarUtils — /rtp random teleport GUI
+
+prefix: '&#22ff5f&lRTP &#888888▶'
+
+sounds:
+  volume: 1.0
+  pitch: 1.0
+  countdown-tick:
+    sound: BLOCK_NOTE_BLOCK_PLING
+    volume: 0.8
+    pitch: 1.0
+  teleport-success:
+    sound: ENTITY_ENDERMAN_TELEPORT
+    volume: 1.0
+    pitch: 1.0
+  teleport-cancel:
+    sound: ENTITY_VILLAGER_NO
+    volume: 1.0
+    pitch: 1.0
+  already-teleporting:
+    sound: ENTITY_VILLAGER_NO
+    volume: 1.0
+    pitch: 1.0
+
+messages:
+  queued:
+    delivery: CHAT
+    message: '{prefix} &#22ff5fYou are in queue position &f#{position}'
+  countdown:
+    delivery: ACTIONBAR
+    message: '{prefix} &7Teleporting in &#22ff5f{seconds}&#22ff5fs'
+  cancel-moved:
+    delivery: BOTH
+    message: '{prefix} &cTeleport cancelled. You moved.'
+  success:
+    delivery: BOTH
+    message: '{prefix} &7You have successfully teleported'
+  already-teleporting:
+    delivery: CHAT
+    message: '{prefix} &cYou are already teleporting.'
+  cooldown:
+    delivery: BOTH
+    message: '{prefix} &cPlease wait &f{seconds}s &cbefore using RTP again'
+  falling:
+    delivery: BOTH
+    message: '{prefix} &cYou cannot RTP while falling.'
+  no-safe-location:
+    delivery: CHAT
+    message: '{prefix} &cNo safe location could be found. Try again.'
+  world-closed:
+    delivery: BOTH
+    message: '{prefix} &cThe &f{world} &cis currently closed.'
+  player-only:
+    delivery: CHAT
+    message: '{prefix} &cOnly players can use this command.'
+  no-permission:
+    delivery: CHAT
+    message: '{prefix} &cYou do not have permission to use this.'
+
+gui:
+  title: '&8Random Teleport'
+  size: 27
+  live-update-interval-ticks: 10
+
+  fillers:
+    enabled: false
+    material: GRAY_STAINED_GLASS_PANE
+    name: ' '
+
+  items:
+    overworld:
+      enabled: true
+      material: GRASS_BLOCK
+      slot: 11
+      name: '&#22ff5f&lOverworld'
+      lore:
+        - '&8Random Teleport'
+        - '&7'
+        - '&#22ff5fInformation:'
+        - '&#EFEF22&#FFFFFFTeleport to a random safe location'
+        - '&#EFEF22&#FFFFFFin the overworld.'
+        - '&7'
+        - '&#22ff5f▸ &#AAAAAAPlayers &#22ff5f» &#22ff5f{players}'
+        - '&#22ff5f▸ &#AAAAAAPing &#22ff5f» &#22ff5f{ping}ms'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to teleport'
+      radius: 5000
+      send-to:
+        type: WORLD
+        target: survival
+        world: world
+
+    nether:
+      enabled: true
+      restriction-to-enter: true
+      fallback-world: world
+      material: CRIMSON_NYLIUM
+      slot: 13
+      name: '&#FF6A00&lNether'
+      lore:
+        - '&8Random Teleport'
+        - '&7'
+        - '&#FF6A00Information:'
+        - '&#EFEF22&#FFFFFFTeleport to a random safe location'
+        - '&#EFEF22&#FFFFFFin the nether.'
+        - '&7'
+        - '&#FF6A00▸ &#AAAAAAPlayers &#FF6A00» &#FF6A00{players}'
+        - '&#FF6A00▸ &#AAAAAAPing &#FF6A00» &#FF6A00{ping}ms'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to teleport'
+      radius: 2000
+      send-to:
+        type: WORLD
+        target: survival
+        world: world_nether
+
+    end:
+      enabled: true
+      restriction-to-enter: true
+      fallback-world: world
+      material: END_STONE
+      slot: 15
+      name: '&#ffdd44&lEnd'
+      lore:
+        - '&8Random Teleport'
+        - '&7'
+        - '&#ffdd44Information:'
+        - '&#EFEF22&#FFFFFFTeleport to a random safe location'
+        - '&#EFEF22&#FFFFFFin the end.'
+        - '&7'
+        - '&#ffdd44▸ &#AAAAAAPlayers &#ffdd44» &#ffdd44{players}'
+        - '&#ffdd44▸ &#AAAAAAPing &#ffdd44» &#ffdd44{ping}ms'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to teleport'
+      radius: 3000
+      send-to:
+        type: WORLD
+        target: survival
+        world: world_the_end
+
+    spawn:
+      enabled: false
+      material: BEACON
+      slot: 22
+      name: '&#22ff5f&lSpawn'
+      lore:
+        - '&8Random Teleport'
+        - '&7'
+        - '&#22ff5fInformation:'
+        - '&#EFEF22&#FFFFFFTeleport to the server spawn.'
+        - '&7'
+        - '&#22ff5f▸ &#AAAAAAPlayers &#22ff5f» &#22ff5f{players}'
+        - '&#22ff5f▸ &#AAAAAAPing &#22ff5f» &#22ff5f{ping}ms'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to teleport'
+      mode: STATIC
+      radius: 0
+      static:
+        x: 0.5
+        y: 64.0
+        z: 0.5
+        yaw: 0.0
+        pitch: 0.0
+      send-to:
+        type: WORLD
+        target: survival
+        world: world
+
+teleport:
+  countdown: 5
+  cooldown: 30
+  max-tries: 40
+  queue:
+    max-concurrent: 1
+    min-interval-ms: 750

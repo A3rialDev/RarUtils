@@ -1,0 +1,97 @@
+# RarUtils — /invsee and /invrollback
+
+prefix: '&#55aaff&lINVSEE &#888888▶'
+
+sounds:
+  ui-click: UI_BUTTON_CLICK
+  page-turn: ITEM_BOOK_PAGE_TURN
+  success: BLOCK_NOTE_BLOCK_BELL
+  fail: ENTITY_VILLAGER_NO
+  volume: 1.0
+  pitch: 1.2
+
+messages:
+  no-permission:
+    delivery: CHAT
+    message: '{prefix} &#FF5555You do not have permission.'
+  player-only:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Only players can use this command.'
+  invsee-usage:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAUsage: &#55aaff/invsee &#FFFFFF<player>'
+  rollback-usage:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAUsage: &#55aaff/invrollback &#FFFFFF<player>'
+  player-not-found:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Player not found.'
+  multiple-players:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Multiple players match that name.'
+  target-offline:
+    delivery: CHAT
+    message: '{prefix} &#FF5555That player must be online to rollback.'
+  rollback-success:
+    delivery: BOTH
+    message: '{prefix} &#AAAAAARolled back &#FFFFFF{player} &#AAAAAAto snapshot &#FFFFFF#{id}&#AAAAAA.'
+  rollback-failed:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Could not rollback that snapshot.'
+
+snapshots:
+  max-per-player: 64
+
+invsee:
+  gui:
+    title: '&8{player} Inventory'
+    filler-material: GRAY_STAINED_GLASS_PANE
+
+rollback:
+  gui:
+    size: 54
+    content-slots: 45
+    title: '&8Rollback: {player} {page}/{pages}'
+    entry-material: CHEST
+    entry-name: '&#55aaff&lSnapshot &#ffffff#{id}'
+    entry-lore:
+      - '&8Inventory Snapshot'
+      - '&7'
+      - '&#55aaffInformation:'
+      - '&fReason: &#ffffff{reason}'
+      - '&fItems: &#ffffff{items}'
+      - '&fSaved: &#ffffff{date}'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to rollback'
+    controls:
+      previous-page:
+        slot: 45
+        material: ARROW
+        name: '&#55aaff&lPrevious Page'
+        lore:
+          - '&8Navigation'
+          - '&7'
+          - '&#55aaffInformation:'
+          - '&fGo to the previous page'
+      next-page:
+        slot: 53
+        material: ARROW
+        name: '&#55aaff&lNext Page'
+        lore:
+          - '&8Navigation'
+          - '&7'
+          - '&#55aaffInformation:'
+          - '&fGo to the next page'
+        disabled-lore:
+          - '&8Navigation'
+          - '&7'
+          - '&8You are on the last page'
+      refresh:
+        slot: 49
+        material: EMERALD
+        name: '&#55aaff&lRefresh'
+        lore:
+          - '&8Refresh'
+          - '&7'
+          - '&#55aaffInformation:'
+          - '&fReload saved snapshots'
