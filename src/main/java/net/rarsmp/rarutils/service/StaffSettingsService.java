@@ -2,18 +2,13 @@ package net.rarsmp.rarutils.service;
 
 import net.rarsmp.rarutils.RarUtils;
 import org.bukkit.configuration.file.FileConfiguration;
-import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 
-import java.io.File;
-import java.io.IOException;
 import java.util.UUID;
-import java.util.logging.Level;
 
 public final class StaffSettingsService {
 
     private final RarUtils plugin;
-    private File storageFile;
     private FileConfiguration storage;
 
     public StaffSettingsService(RarUtils plugin) {
@@ -22,23 +17,11 @@ public final class StaffSettingsService {
     }
 
     public void load() {
-        storageFile = new File(plugin.getDataFolder(), "staff-settings.yml");
-        if (!storageFile.exists()) {
-            storage = new YamlConfiguration();
-            return;
-        }
-        storage = YamlConfiguration.loadConfiguration(storageFile);
+        storage = plugin.getYamlBlobStore().loadYaml("staff-settings", "staff-settings.yml");
     }
 
     public void save() {
-        if (storageFile == null) {
-            storageFile = new File(plugin.getDataFolder(), "staff-settings.yml");
-        }
-        try {
-            storage.save(storageFile);
-        } catch (IOException exception) {
-            plugin.getLogger().log(Level.WARNING, "Could not save staff-settings.yml", exception);
-        }
+        plugin.getYamlBlobStore().saveYamlAsync("staff-settings", storage, "staff-settings");
     }
 
     public boolean isEnabled(Player player, String settingKey) {

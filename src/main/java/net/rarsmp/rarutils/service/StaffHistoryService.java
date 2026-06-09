@@ -29,19 +29,13 @@ public final class StaffHistoryService {
     private final RarUtils plugin;
     private final List<StaffHistoryEntry> entries = new ArrayList<>();
     private final AtomicLong nextId = new AtomicLong(1);
-    private File storageFile;
-
     public StaffHistoryService(RarUtils plugin) {
         this.plugin = plugin;
     }
 
     public void load() {
         entries.clear();
-        storageFile = new File(plugin.getDataFolder(), "staff-history.yml");
-        if (!storageFile.exists()) {
-            return;
-        }
-        FileConfiguration config = YamlConfiguration.loadConfiguration(storageFile);
+        FileConfiguration config = plugin.getYamlBlobStore().loadYaml("staff-history", "staff-history.yml");
         List<Map<?, ?>> rawEntries = config.getMapList("entries");
         long highestId = 0;
         for (Map<?, ?> raw : rawEntries) {
@@ -55,20 +49,13 @@ public final class StaffHistoryService {
     }
 
     public void save() {
-        if (storageFile == null) {
-            storageFile = new File(plugin.getDataFolder(), "staff-history.yml");
-        }
         FileConfiguration config = new YamlConfiguration();
         List<Map<String, Object>> serialized = new ArrayList<>(entries.size());
         for (StaffHistoryEntry entry : entries) {
             serialized.add(toMap(entry));
         }
         config.set("entries", serialized);
-        try {
-            config.save(storageFile);
-        } catch (IOException exception) {
-            plugin.getLogger().log(Level.WARNING, "Could not save staff history", exception);
-        }
+        plugin.getYamlBlobStore().saveYamlSync("staff-history", config);
     }
 
     public void logStaffAction(Player staff, Player target, String command, String detail, StaffHistoryType type, boolean positive) {

@@ -25,7 +25,7 @@ public final class RtpGuiListener implements Listener {
 
     @EventHandler
     public void onInventoryClick(InventoryClickEvent event) {
-        if (!(event.getInventory().getHolder() instanceof RtpHolder)) {
+        if (!(event.getInventory().getHolder() instanceof RtpHolder holder)) {
             return;
         }
         if (!(event.getWhoClicked() instanceof Player player)) {
@@ -42,21 +42,42 @@ public final class RtpGuiListener implements Listener {
             return;
         }
 
+        if (holder.view() == RtpHolder.View.OVERWORLD_REGIONS) {
+            handleRegionClick(player, event.getSlot());
+            return;
+        }
+
         RtpTargetWorld type = plugin.getRtpGuiService().typeForSlot(event.getSlot());
         if (type == null) {
             return;
         }
 
+        if (type == RtpTargetWorld.OVERWORLD && plugin.getRtpGuiService().shouldOpenOverworldCrossServerGui()) {
+            plugin.getRtpGuiService().markNavigating(player);
+            plugin.getRtpGuiService().openOverworldRegions(player);
+            return;
+        }
+
+        beginTeleport(player, type, null);
+    }
+
+    private void handleRegionClick(Player player, int slot) {
+        if (slot == plugin.getRtpGuiService().closeButtonSlot()) {
+            plugin.getRtpGuiService().markNavigating(player);
+            plugin.getRtpGuiService().openMain(player);
+            return;
+        }
+
+        String regionKey = plugin.getRtpGuiService().regionKeyForSlot(slot);
+        if (regionKey == null) {
+            return;
+        }
+        beginTeleport(player, RtpTargetWorld.OVERWORLD, regionKey);
+    }
+
+    private void beginTeleport(Player player, RtpTargetWorld type, String regionKey) {
         FileConfiguration config = plugin.getRtpConfig();
         if (!plugin.getRtpWorldToggleService().isEnabled(type)) {
-            int slot = event.getSlot();
-            ItemStack original = item.clone();
-            event.getView().getTopInventory().setItem(slot, new ItemStack(Material.BARRIER));
-            Bukkit.getScheduler().runTaskLater(plugin, () -> {
-                if (player.isOnline()) {
-                    event.getView().getTopInventory().setItem(slot, original);
-                }
-            }, 6L);
             MessageUtil.sendFeature(player, config, "world-closed", "{world}", type.prettyName());
             SoundUtil.play(player, config, "teleport-cancel");
             player.closeInventory();
@@ -70,14 +91,31 @@ public final class RtpGuiListener implements Listener {
             return;
         }
 
-        plugin.getRtpTeleportService().enqueueTeleport(player, type);
+        if (regionKey != null) {
+            plugin.getRtpTeleportService().enqueueRegionTeleport(player, regionKey);
+        } else {
+            plugin.getRtpTeleportService().enqueueTeleport(player, type);
+        }
         player.closeInventory();
     }
 
     @EventHandler
     public void onInventoryClose(InventoryCloseEvent event) {
-        if (event.getInventory().getHolder() instanceof RtpHolder && event.getPlayer() instanceof Player player) {
-            plugin.getRtpGuiService().stopTracking(player);
+        if (!(event.getInventory().getHolder() instanceof RtpHolder holder)) {
+            return;
+        }
+        if (!(event.getPlayer() instanceof Player player)) {
+            return;
+        }
+        if (plugin.getRtpGuiService().consumeNavigating(player)) {
+            return;
+        }
+        if (plugin.getRtpGuiService().consumeClosing(player)) {
+            return;
+        }
+        plugin.getRtpGuiService().stopTracking(player);
+        if (holder.view() == RtpHolder.View.OVERWORLD_REGIONS) {
+            Bukkit.getScheduler().runTask(plugin, () -> plugin.getRtpGuiService().openMain(player));
         }
     }
 }

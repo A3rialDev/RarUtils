@@ -188,16 +188,16 @@ public final class ChatHistoryGuiService {
     }
 
     private ItemStack buildConfiguredItem(ConfigurationSection section) {
-        Material material = Material.matchMaterial(section.getString("material", "BARRIER"));
+        Material material = Material.matchMaterial(section.getString("material", "SKULL_BANNER_PATTERN"));
         if (material == null) {
-            material = Material.BARRIER;
+            material = Material.SKULL_BANNER_PATTERN;
         }
         ItemStack stack = new ItemStack(material);
         ItemMeta meta = stack.getItemMeta();
         if (meta == null) {
             return stack;
         }
-        meta.displayName(TextUtil.parseGuiItemName(section.getString("name", "&cClose")));
+        meta.displayName(TextUtil.parseGuiItemName(section.getString("name", "&#FF0000&lClose")));
         List<String> loreLines = section.getStringList("lore");
         if (!loreLines.isEmpty()) {
             meta.lore(TextUtil.parseGuiLoreList(loreLines));

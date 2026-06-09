@@ -184,6 +184,19 @@ public final class CrossServerRepository {
         }
     }
 
+    public boolean hasPendingTransferSync(UUID uuid) {
+        try (PreparedStatement select = connection.prepareStatement(
+                "SELECT 1 FROM rarutils_pending_transfer WHERE uuid = ? LIMIT 1")) {
+            select.setString(1, uuid.toString());
+            try (ResultSet result = select.executeQuery()) {
+                return result.next();
+            }
+        } catch (Exception ex) {
+            plugin.getLogger().log(Level.SEVERE, "Failed to check pending transfer", ex);
+            return false;
+        }
+    }
+
     public CompletableFuture<Optional<PendingTransfer>> takePendingTransfer(UUID uuid) {
         return asyncExecutor.supplyAsync(() -> {
             try (PreparedStatement select = connection.prepareStatement(

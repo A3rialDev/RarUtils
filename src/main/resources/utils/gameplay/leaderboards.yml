@@ -1,0 +1,34 @@
+# RarUtils — /leaderboards top players GUI
+
+prefix: '&#FFD700&lLEADERBOARDS &#888888▶'
+
+sounds:
+  ui-click:
+    sound: BLOCK_WOODEN_BUTTON_CLICK_OFF
+    volume: 0.8
+    pitch: 0.9
+  page-turn:
+    sound: ITEM_BOOK_PAGE_TURN
+    volume: 0.8
+    pitch: 1.0
+
+messages:
+  player-only:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Only players can use this command.'
+
+gui:
+  title: '&8{category} &7({page}/{pages})'
+  prev-slot: 48
+  next-slot: 50
+  categories:
+    player-kills:
+      slot: 46
+    mob-kills:
+      slot: 47
+    deaths:
+      slot: 49
+    playtime:
+      slot: 51
+    blocks-broken:
+      slot: 52

@@ -12,8 +12,6 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
 
-import java.io.File;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -21,7 +19,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.logging.Level;
 
 public final class LastLocationService implements Listener {
 
@@ -35,8 +32,6 @@ public final class LastLocationService implements Listener {
     private final RarUtils plugin;
     private final Map<UUID, LocationRecord> byUuid = new ConcurrentHashMap<>();
     private final Map<String, UUID> nameIndex = new ConcurrentHashMap<>();
-    private File storageFile;
-
     public LastLocationService(RarUtils plugin) {
         this.plugin = plugin;
     }
@@ -93,11 +88,7 @@ public final class LastLocationService implements Listener {
     public void load() {
         byUuid.clear();
         nameIndex.clear();
-        storageFile = new File(plugin.getDataFolder(), "last-locations.yml");
-        if (!storageFile.exists()) {
-            return;
-        }
-        FileConfiguration config = YamlConfiguration.loadConfiguration(storageFile);
+        FileConfiguration config = plugin.getYamlBlobStore().loadYaml("last-locations", "last-locations.yml");
         for (Map<?, ?> raw : config.getMapList("entries")) {
             try {
                 UUID uuid = UUID.fromString(String.valueOf(raw.get("uuid")));
@@ -136,9 +127,6 @@ public final class LastLocationService implements Listener {
     }
 
     private void saveToFile() {
-        if (storageFile == null) {
-            storageFile = new File(plugin.getDataFolder(), "last-locations.yml");
-        }
         FileConfiguration config = new YamlConfiguration();
         List<Map<String, Object>> serialized = new ArrayList<>(byUuid.size());
         for (Map.Entry<UUID, LocationRecord> entry : byUuid.entrySet()) {
@@ -155,10 +143,6 @@ public final class LastLocationService implements Listener {
             serialized.add(map);
         }
         config.set("entries", serialized);
-        try {
-            config.save(storageFile);
-        } catch (IOException exception) {
-            plugin.getLogger().log(Level.WARNING, "Could not save last locations", exception);
-        }
+        plugin.getYamlBlobStore().saveYamlSync("last-locations", config);
     }
 }

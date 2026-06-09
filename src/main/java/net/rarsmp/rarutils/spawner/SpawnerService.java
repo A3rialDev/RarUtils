@@ -171,6 +171,36 @@ public final class SpawnerService {
         return Math.max(1, plugin.getSpawnersConfig().getInt("settings.storage-slots-per-page", 45));
     }
 
+    public int maxSpawnerCount() {
+        return Math.max(1, plugin.getSpawnersConfig().getInt("settings.max-spawner-count", 1000));
+    }
+
+    public int clearNearby(Player player) {
+        Location center = player.getLocation();
+        String worldName = center.getWorld().getName();
+        double radius = Math.max(1.0, plugin.getSpawnersConfig().getDouble("settings.clear-radius", 48));
+        double radiusSq = radius * radius;
+        int cleared = 0;
+        for (SpawnerData data : new ArrayList<>(repository.all())) {
+            Location loc = SpawnerLocationUtil.parse(data.getLocationKey(), center.getWorld());
+            if (loc == null || loc.getWorld() == null || !worldName.equals(loc.getWorld().getName())) {
+                continue;
+            }
+            if (center.distanceSquared(loc) > radiusSq) {
+                continue;
+            }
+            if (plugin.getSpawnStashService() != null
+                    && plugin.getSpawnStashService().getRepository().isProtectedBlock(
+                    worldName, loc.getBlockX(), loc.getBlockY(), loc.getBlockZ())) {
+                continue;
+            }
+            loc.getBlock().setType(Material.AIR);
+            repository.remove(loc);
+            cleared++;
+        }
+        return cleared;
+    }
+
     public void syncStoragePage(SpawnerData data, org.bukkit.inventory.Inventory inventory, int page) {
         int perPage = storageSlotsPerPage();
         List<ItemStack> storage = data.getStorage();

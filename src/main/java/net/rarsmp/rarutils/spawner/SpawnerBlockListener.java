@@ -1,14 +1,19 @@
 package net.rarsmp.rarutils.spawner;
 
 import net.rarsmp.rarutils.RarUtils;
+import net.rarsmp.rarutils.security.EntityLimiterListener;
 import net.rarsmp.rarutils.util.MessageUtil;
 import net.rarsmp.rarutils.util.SoundUtil;
+import org.bukkit.Chunk;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.block.CreatureSpawner;
 import org.bukkit.entity.EntityType;
+import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -19,8 +24,6 @@ import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.SpawnerSpawnEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
-import org.bukkit.block.BlockFace;
-import org.bukkit.entity.Item;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 
@@ -45,9 +48,7 @@ public final class SpawnerBlockListener implements Listener {
         }
 
         Location location = event.getClickedBlock().getLocation();
-        if (plugin.getSpawnStashService() != null
-                && plugin.getSpawnStashService().getRepository().isProtectedBlock(
-                location.getWorld().getName(), location.getBlockX(), location.getBlockY(), location.getBlockZ())) {
+        if (isProtectedStash(location)) {
             event.setCancelled(true);
             return;
         }
@@ -57,7 +58,10 @@ public final class SpawnerBlockListener implements Listener {
         ItemStack hand = player.getInventory().getItemInMainHand();
 
         if (hand.getType() == Material.SPAWNER) {
-            if (tryStackSpawner(player, hand, location, service, hand.getAmount())) {
+            int toTry = player.isSneaking() ? hand.getAmount() : 1;
+            int added = tryStackSpawner(player, hand, location, service, toTry);
+            if (added > 0) {
+                hand.setAmount(hand.getAmount() - added);
                 event.setCancelled(true);
             }
             return;
@@ -72,13 +76,22 @@ public final class SpawnerBlockListener implements Listener {
         plugin.getSpawnerGuiService().openMain(player, spawner);
     }
 
-
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onPlace(BlockPlaceEvent event) {
         Block block = event.getBlockPlaced();
         if (block.getType() != Material.SPAWNER) {
             return;
         }
+
+        Chunk chunk = block.getChunk();
+        EntityLimiterListener limiter = plugin.getEntityLimiterListener();
+        if (limiter != null && limiter.isEntityLimitReached(chunk)) {
+            event.setCancelled(true);
+            MessageUtil.sendFeature(event.getPlayer(), plugin.getSpawnersConfig(), "entity-limit");
+            SoundUtil.play(event.getPlayer(), plugin.getSpawnersConfig(), "fail");
+            return;
+        }
+
         EntityType type = SpawnerItems.readType(event.getItemInHand());
         if (type == null) {
             type = serviceType(block);
@@ -111,9 +124,7 @@ public final class SpawnerBlockListener implements Listener {
         if (block.getType() != Material.SPAWNER) {
             return;
         }
-        if (plugin.getSpawnStashService() != null
-                && plugin.getSpawnStashService().getRepository().isProtectedBlock(
-                block.getWorld().getName(), block.getX(), block.getY(), block.getZ())) {
+        if (isProtectedStash(block.getLocation())) {
             event.setCancelled(true);
             return;
         }
@@ -170,60 +181,93 @@ public final class SpawnerBlockListener implements Listener {
 
         Player player = event.getPlayer();
         Item entity = event.getItemDrop();
-        plugin.getServer().getScheduler().runTask(plugin, () -> {
-            if (!entity.isValid() || entity.isDead()) {
-                return;
-            }
-            Block spawner = findSpawnerNear(entity.getLocation());
-            if (spawner == null) {
-                return;
-            }
-            if (tryStackSpawner(player, stack, spawner.getLocation(), plugin.getSpawnerService(), stack.getAmount())) {
-                entity.remove();
-            }
-        });
+        for (long delay : new long[] {1L, 2L, 4L, 8L}) {
+            plugin.getServer().getScheduler().runTaskLater(plugin, () -> attemptDropStack(player, entity), delay);
+        }
+    }
+
+    private void attemptDropStack(Player player, Item entity) {
+        if (!entity.isValid() || entity.isDead()) {
+            return;
+        }
+        ItemStack stack = entity.getItemStack();
+        if (stack.getType() != Material.SPAWNER || stack.getAmount() <= 0) {
+            return;
+        }
+
+        Block spawner = findSpawnerNear(entity.getLocation());
+        if (spawner == null) {
+            return;
+        }
+        if (isProtectedStash(spawner.getLocation())) {
+            return;
+        }
+
+        int added = tryStackSpawner(player, stack, spawner.getLocation(), plugin.getSpawnerService(), stack.getAmount());
+        if (added <= 0) {
+            return;
+        }
+        if (stack.getAmount() <= added) {
+            entity.remove();
+        } else {
+            stack.setAmount(stack.getAmount() - added);
+            entity.setItemStack(stack);
+        }
     }
 
     private Block findSpawnerNear(Location location) {
-        Block at = location.getBlock();
-        if (at.getType() == Material.SPAWNER) {
-            return at;
+        World world = location.getWorld();
+        if (world == null) {
+            return null;
         }
-        Block below = at.getRelative(BlockFace.DOWN);
-        if (below.getType() == Material.SPAWNER) {
-            return below;
-        }
-        Block above = at.getRelative(BlockFace.UP);
-        if (above.getType() == Material.SPAWNER) {
-            return above;
+        int bx = location.getBlockX();
+        int by = location.getBlockY();
+        int bz = location.getBlockZ();
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = -1; dy <= 1; dy++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    Block block = world.getBlockAt(bx + dx, by + dy, bz + dz);
+                    if (block.getType() == Material.SPAWNER) {
+                        return block;
+                    }
+                }
+            }
         }
         return null;
     }
 
-    private boolean tryStackSpawner(Player player, ItemStack hand, Location location, SpawnerService service, int amount) {
+    private int tryStackSpawner(Player player, ItemStack hand, Location location, SpawnerService service, int amount) {
         if (hand.getAmount() <= 0 || amount <= 0) {
-            return false;
+            return 0;
         }
 
-        int toAdd = Math.min(amount, hand.getAmount());
         EntityType handType = SpawnerItems.readType(hand);
         if (handType == null) {
-            return false;
+            return 0;
         }
 
         SpawnerData existing = resolveOrRegister(service, location);
         if (existing == null) {
-            return false;
+            return 0;
         }
 
         if (handType != existing.getEntityType()) {
-            return false;
+            return 0;
         }
 
+        int max = service.maxSpawnerCount();
+        int space = max - existing.getCount();
+        if (space <= 0) {
+            MessageUtil.sendFeature(player, plugin.getSpawnersConfig(), "max-stacked",
+                    "{max}", String.valueOf(max));
+            SoundUtil.play(player, plugin.getSpawnersConfig(), "fail");
+            return 0;
+        }
+
+        int toAdd = Math.min(amount, Math.min(hand.getAmount(), space));
         existing.addCount(toAdd);
-        hand.setAmount(hand.getAmount() - toAdd);
         notifyStacked(player, existing.getCount());
-        return true;
+        return toAdd;
     }
 
     private SpawnerData resolveOrRegister(SpawnerService service, Location location) {
@@ -242,6 +286,12 @@ public final class SpawnerBlockListener implements Listener {
         MessageUtil.sendFeature(player, plugin.getSpawnersConfig(), "stacked",
                 "{count}", String.valueOf(count));
         SoundUtil.play(player, plugin.getSpawnersConfig(), "stacked");
+    }
+
+    private boolean isProtectedStash(Location location) {
+        return plugin.getSpawnStashService() != null
+                && plugin.getSpawnStashService().getRepository().isProtectedBlock(
+                location.getWorld().getName(), location.getBlockX(), location.getBlockY(), location.getBlockZ());
     }
 
     private EntityType serviceType(Block block) {

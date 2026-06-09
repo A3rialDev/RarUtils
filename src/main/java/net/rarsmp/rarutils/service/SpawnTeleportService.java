@@ -43,7 +43,7 @@ public final class SpawnTeleportService {
 
     public void teleportToPoint(Player player, String pointId) {
         FileConfiguration config = plugin.getSpawnConfig();
-        if (activeTeleports.containsKey(player.getUniqueId())) {
+        if (plugin.getTeleportLockService().isTeleporting(player)) {
             MessageUtil.sendFeature(player, config, "already-teleporting");
             SoundUtil.play(player, config, "already-teleporting");
             return;

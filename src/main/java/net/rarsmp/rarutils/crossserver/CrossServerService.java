@@ -50,7 +50,8 @@ public final class CrossServerService {
     }
 
     public boolean isBorderEnabled() {
-        return plugin.getDatabaseService().getConfig().getBoolean("cross-server.border.enabled", false);
+        ConfigurationSection border = plugin.getBorderConfig();
+        return border != null && border.getBoolean("enabled", false);
     }
 
     public boolean isCrossServerConfigured() {
@@ -73,26 +74,11 @@ public final class CrossServerService {
     }
 
     public String resolveDisplayName(String serverId) {
-        if (serverId == null || serverId.isBlank()) {
-            return "Unknown";
-        }
-        ConfigurationSection servers = plugin.getDatabaseService().getConfig().getConfigurationSection("cross-server.servers");
-        if (servers != null) {
-            ConfigurationSection section = servers.getConfigurationSection(serverId);
-            if (section != null) {
-                String display = section.getString("display-name");
-                if (display != null && !display.isBlank()) {
-                    return display;
-                }
-            }
-        }
-        return plugin.getPlayerPresenceService() != null
-                ? plugin.getPlayerPresenceService().resolveDisplayName(serverId)
-                : serverId;
+        return plugin.getServerDisplayNameService().resolve(serverId);
     }
 
     public BorderSettings borderSettings() {
-        ConfigurationSection section = plugin.getDatabaseService().getConfig().getConfigurationSection("cross-server.border");
+        ConfigurationSection section = plugin.getBorderConfig();
         if (section == null) {
             return BorderSettings.disabled();
         }
@@ -193,6 +179,11 @@ public final class CrossServerService {
             player.sendMessage("Cross-server proxy channel is not registered.");
             return;
         }
+        CrossServerSessionService sessions = plugin.getCrossServerSessionService();
+        if (sessions != null) {
+            sessions.markAllowedTransfer(player.getUniqueId());
+            sessions.markMovingTo(player.getUniqueId(), server);
+        }
         ByteArrayDataOutput out = ByteStreams.newDataOutput();
         out.writeUTF("Connect");
         out.writeUTF(server);
@@ -234,6 +225,10 @@ public final class CrossServerService {
             return;
         }
         repository.heartbeat(serverId, resolveDisplayName(serverId));
+        CrossServerSessionService sessions = plugin.getCrossServerSessionService();
+        if (sessions != null) {
+            sessions.refreshOnlineSessions();
+        }
     }
 
     private static double clamp(double value, double min, double max) {

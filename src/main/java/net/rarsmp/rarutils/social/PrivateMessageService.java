@@ -7,8 +7,6 @@ import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 
-import java.io.File;
-import java.io.IOException;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Map;
@@ -19,22 +17,17 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class PrivateMessageService {
 
     private final RarUtils plugin;
-    private final File file;
     private final Map<UUID, Set<UUID>> blocks = new ConcurrentHashMap<>();
     private final Map<UUID, UUID> lastPartner = new ConcurrentHashMap<>();
 
     public PrivateMessageService(RarUtils plugin) {
         this.plugin = plugin;
-        this.file = new File(plugin.getDataFolder(), "data/player-blocks.yml");
         load();
     }
 
     public void load() {
         blocks.clear();
-        if (!file.exists()) {
-            return;
-        }
-        FileConfiguration config = YamlConfiguration.loadConfiguration(file);
+        FileConfiguration config = plugin.getYamlBlobStore().loadYaml("player-blocks", "data/player-blocks.yml");
         var blocksSection = config.getConfigurationSection("blocks");
         if (blocksSection == null) {
             return;
@@ -60,19 +53,11 @@ public final class PrivateMessageService {
     }
 
     public void save() {
-        File parent = file.getParentFile();
-        if (parent != null && !parent.exists()) {
-            parent.mkdirs();
-        }
         FileConfiguration config = new YamlConfiguration();
         for (Map.Entry<UUID, Set<UUID>> entry : blocks.entrySet()) {
             config.set("blocks." + entry.getKey(), entry.getValue().stream().map(UUID::toString).toList());
         }
-        try {
-            config.save(file);
-        } catch (IOException ex) {
-            plugin.getLogger().warning("Failed to save player blocks: " + ex.getMessage());
-        }
+        plugin.getYamlBlobStore().saveYamlSync("player-blocks", config);
     }
 
     public void shutdown() {

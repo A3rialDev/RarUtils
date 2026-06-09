@@ -3,6 +3,7 @@ package net.rarsmp.rarutils.command;
 import net.rarsmp.rarutils.RarUtils;
 import net.rarsmp.rarutils.crossserver.CrossServerRepository;
 import net.rarsmp.rarutils.crossserver.CrossServerMessages;
+import net.rarsmp.rarutils.service.RedisService;
 import net.rarsmp.rarutils.util.PluginMessages;
 import net.rarsmp.rarutils.util.TextUtil;
 import org.bukkit.Bukkit;
@@ -43,6 +44,7 @@ public final class RarUtilsReloadCommand implements CommandExecutor, TabComplete
             case "reload" -> handleReload(sender);
             case "move" -> handleMove(sender, args);
             case "state" -> handleState(sender);
+            case "crossserver" -> handleCrossServer(sender, args);
             default -> {
                 PluginMessages.send(plugin, sender, "rarutils-usage");
                 yield true;
@@ -114,13 +116,70 @@ public final class RarUtilsReloadCommand implements CommandExecutor, TabComplete
         return true;
     }
 
+    private boolean handleCrossServer(CommandSender sender, String[] args) {
+        if (!sender.hasPermission("rarutils.crossserver.toggle") && !sender.hasPermission("rarutils.reload")) {
+            PluginMessages.send(plugin, sender, "no-permission");
+            return true;
+        }
+        if (args.length < 2) {
+            sender.sendMessage(TextUtil.parse(plugin.getMessagesConfig().getString("prefix", "")
+                    + " &cUsage: /rarutils crossserver <on|off|status>"));
+            return true;
+        }
+
+        return switch (args[1].toLowerCase(Locale.ROOT)) {
+            case "on", "enable", "true" -> setCrossServer(sender, true);
+            case "off", "disable", "false" -> setCrossServer(sender, false);
+            case "status" -> {
+                sendCrossServerStatus(sender);
+                yield true;
+            }
+            default -> {
+                sender.sendMessage(TextUtil.parse(plugin.getMessagesConfig().getString("prefix", "")
+                        + " &cUsage: /rarutils crossserver <on|off|status>"));
+                yield true;
+            }
+        };
+    }
+
+    private boolean setCrossServer(CommandSender sender, boolean enabled) {
+        try {
+            plugin.getDatabaseService().setCrossServerEnabled(enabled);
+            plugin.restartCrossServerServices();
+            String state = enabled ? "&#55FF55enabled" : "&#FF5555disabled";
+            sender.sendMessage(TextUtil.parse(plugin.getMessagesConfig().getString("prefix", "")
+                    + " &7Cross-server is now " + state + "&7."));
+            return true;
+        } catch (Exception ex) {
+            sender.sendMessage(TextUtil.parse(plugin.getMessagesConfig().getString("prefix", "")
+                    + " &cFailed to update cross-server setting: &f" + ex.getMessage()));
+            return true;
+        }
+    }
+
+    private void sendCrossServerStatus(CommandSender sender) {
+        boolean feature = plugin.getFeatureManager().isEnabled("crossserver");
+        boolean config = plugin.getDatabaseService().getConfig().getBoolean("cross-server.enabled", false);
+        boolean active = plugin.getDatabaseService().isCrossServerEnabled();
+        RedisService redis = plugin.getRedisService();
+        boolean redisUp = redis != null && redis.isConnected();
+        String serverName = plugin.getDatabaseService().getServerName();
+
+        sender.sendMessage(TextUtil.parse(plugin.getMessagesConfig().getString("prefix", "") + " &7Cross-server status:"));
+        sender.sendMessage(TextUtil.parse(" &8- &7Feature flag: " + (feature ? "&#55FF55on" : "&#FF5555off")));
+        sender.sendMessage(TextUtil.parse(" &8- &7database.yml: " + (config ? "&#55FF55enabled" : "&#FF5555disabled")));
+        sender.sendMessage(TextUtil.parse(" &8- &7Effective: " + (active ? "&#55FF55active" : "&#FF5555inactive")));
+        sender.sendMessage(TextUtil.parse(" &8- &7Redis: " + (redisUp ? "&#55FF55connected" : "&#FF5555offline/fallback")));
+        sender.sendMessage(TextUtil.parse(" &8- &7Server name: &f" + (serverName == null || serverName.isBlank() ? "not set" : serverName)));
+    }
+
     @Override
     public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String alias, @NotNull String[] args) {
         if (!sender.hasPermission("rarutils.reload")) {
             return Collections.emptyList();
         }
         if (args.length == 1) {
-            return filter(List.of("reload", "move", "state"), args[0]);
+            return filter(List.of("reload", "move", "state", "crossserver"), args[0]);
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("move")) {
             List<String> servers = new ArrayList<>(plugin.getProxyServerNames());
@@ -128,6 +187,9 @@ public final class RarUtilsReloadCommand implements CommandExecutor, TabComplete
                 servers.add(plugin.getCrossServerService().currentServerName());
             }
             return filter(servers.stream().distinct().toList(), args[1]);
+        }
+        if (args.length == 2 && args[0].equalsIgnoreCase("crossserver")) {
+            return filter(List.of("on", "off", "status"), args[1]);
         }
         return Collections.emptyList();
     }

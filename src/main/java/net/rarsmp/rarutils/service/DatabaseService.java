@@ -3,12 +3,17 @@ package net.rarsmp.rarutils.service;
 import net.rarsmp.rarutils.RarUtils;
 import net.rarsmp.rarutils.util.ConfigLoader;
 import net.rarsmp.rarutils.util.Debug;
-import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.configuration.file.YamlConfiguration;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.logging.Level;
 
 public final class DatabaseService {
 
     private final RarUtils plugin;
+    private File databaseFile;
     private FileConfiguration databaseConfig;
     private String type;
 
@@ -17,6 +22,7 @@ public final class DatabaseService {
     }
 
     public void reload() {
+        databaseFile = new File(plugin.getDataFolder(), "database.yml");
         databaseConfig = ConfigLoader.load(plugin, "database.yml");
         type = databaseConfig.getString("TYPE", "SQLITE").toUpperCase();
         Debug.log(plugin, "Database type set to " + type);
@@ -45,18 +51,33 @@ public final class DatabaseService {
     }
 
     public boolean isCrossServerEnabled() {
+        if (!plugin.getFeatureManager().isEnabled("crossserver")) {
+            return false;
+        }
         return databaseConfig.getBoolean("cross-server.enabled", false);
+    }
+
+    public void setCrossServerEnabled(boolean enabled) throws IOException {
+        databaseConfig.set("cross-server.enabled", enabled);
+        if (databaseFile == null) {
+            databaseFile = new File(plugin.getDataFolder(), "database.yml");
+        }
+        if (databaseConfig instanceof YamlConfiguration yaml) {
+            yaml.save(databaseFile);
+        } else {
+            YamlConfiguration yaml = new YamlConfiguration();
+            yaml.set("TYPE", databaseConfig.getString("TYPE", "SQLITE"));
+            yaml.set("mysql", databaseConfig.getConfigurationSection("mysql"));
+            yaml.set("sqlite", databaseConfig.getConfigurationSection("sqlite"));
+            yaml.set("redis", databaseConfig.getConfigurationSection("redis"));
+            yaml.set("cross-server", databaseConfig.getConfigurationSection("cross-server"));
+            yaml.save(databaseFile);
+            databaseConfig = yaml;
+        }
     }
 
     public String getServerName() {
         return databaseConfig.getString("cross-server.server-name", "");
     }
 
-    public ConfigurationSection getRtpRegions() {
-        return databaseConfig.getConfigurationSection("cross-server.rtp.regions");
-    }
-
-    public ConfigurationSection getSpawnServers() {
-        return databaseConfig.getConfigurationSection("cross-server.spawn.servers");
-    }
 }

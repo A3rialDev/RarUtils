@@ -24,7 +24,7 @@ public final class WarpTeleportService {
 
     public void beginTeleport(Player player, Warp warp) {
         FileConfiguration config = plugin.getWarpsConfig();
-        if (activeTeleports.containsKey(player.getUniqueId())) {
+        if (plugin.getTeleportLockService().isTeleporting(player)) {
             MessageUtil.sendFeature(player, config, "already-teleporting");
             SoundUtil.play(player, config, "already-teleporting");
             return;

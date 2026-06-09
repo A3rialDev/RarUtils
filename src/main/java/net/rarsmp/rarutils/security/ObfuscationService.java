@@ -301,7 +301,7 @@ public final class ObfuscationService {
             if (reveal) {
                 display = block.getBlockData();
             } else if (sensitive) {
-                display = disguisedBlock(player, block, fakeOres, antiSeedcrack);
+                display = maskStone(block.getWorld(), block.getY());
             } else if (fakeOresEnabled && stoneCandidate && beyondRevealAlways && blockDistSq > revealDistanceSq) {
                 display = fakeOreData(player, x, y, z, fakeOres, antiSeedcrack);
             } else if (fakeOresEnabled && stoneCandidate && fakeChance > 0

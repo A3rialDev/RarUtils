@@ -16,7 +16,6 @@ import java.util.stream.Collectors;
 public class PunishmentManager {
 
     private final RarUtils plugin;
-    private File dataFile;
     private FileConfiguration dataConfig;
 
     private final Map<String, Punishment> byId = new LinkedHashMap<>();
@@ -31,12 +30,7 @@ public class PunishmentManager {
     }
 
     private void load() {
-        dataFile = new File(plugin.getDataFolder(), "data/punishments.yml");
-        if (!dataFile.exists()) {
-            dataFile.getParentFile().mkdirs();
-            try { dataFile.createNewFile(); } catch (IOException e) { e.printStackTrace(); }
-        }
-        dataConfig = YamlConfiguration.loadConfiguration(dataFile);
+        dataConfig = plugin.getYamlBlobStore().loadYaml("punishments", "data/punishments.yml");
 
         byId.clear();
         byPlayer.clear();
@@ -90,7 +84,7 @@ public class PunishmentManager {
             dataConfig.set(path + ".active",      p.isActive());
             dataConfig.set(path + ".notes",       p.getNotes());
         }
-        try { dataConfig.save(dataFile); } catch (IOException e) { e.printStackTrace(); }
+        plugin.getYamlBlobStore().saveYamlSync("punishments", dataConfig);
     }
 
     public void saveAsync() {

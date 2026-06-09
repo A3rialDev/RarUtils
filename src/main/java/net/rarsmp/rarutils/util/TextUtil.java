@@ -56,10 +56,21 @@ public final class TextUtil {
         return result;
     }
 
+    public static Component parseGuiLoreLine(String input, int lineIndex) {
+        if (lineIndex == 0) {
+            return parseGuiLore(input);
+        }
+        if (input == null || input.isEmpty() || input.equals("&")) {
+            return Component.empty();
+        }
+        String normalized = normalizeGuiClickLabel(input);
+        return LEGACY.deserialize(toLegacy(normalized)).decoration(TextDecoration.ITALIC, false);
+    }
+
     public static List<Component> parseGuiLoreList(List<String> lines) {
         List<Component> result = new ArrayList<>(lines.size());
-        for (String line : lines) {
-            result.add(parseGuiLore(line));
+        for (int i = 0; i < lines.size(); i++) {
+            result.add(parseGuiLoreLine(lines.get(i), i));
         }
         return result;
     }
@@ -80,7 +91,11 @@ public final class TextUtil {
             if (label.isEmpty() || label.indexOf('&') >= 0 || label.indexOf('{') >= 0) {
                 return input;
             }
-            if (label.toLowerCase(java.util.Locale.ROOT).contains("afk")) {
+            String lower = label.toLowerCase(java.util.Locale.ROOT);
+            if (lower.contains("information") || lower.contains("status") || lower.endsWith(":")) {
+                return input;
+            }
+            if (lower.contains("afk")) {
                 return prefix + label;
             }
             return prefix + toTinyCaps(label);

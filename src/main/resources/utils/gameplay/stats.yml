@@ -1,0 +1,58 @@
+# RarUtils — /stats player statistics GUI
+
+prefix: '&#2BA9FB&lSTATS &#888888▶'
+
+sounds:
+  ui-click:
+    sound: BLOCK_WOODEN_BUTTON_CLICK_OFF
+    volume: 0.8
+    pitch: 0.9
+
+messages:
+  player-only:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Only players can use this command.'
+  no-permission:
+    delivery: CHAT
+    message: '{prefix} &#FF5555You cannot view other players'' stats.'
+  player-not-found:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Player not found.'
+  multiple-players:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Multiple players match that name.'
+
+gui:
+  title: '&8Stats — {player}'
+  size: 45
+  head-slot: 15
+  leaderboard-slot: 40
+  stats:
+    player-kills:
+      slot: 11
+      material: DIAMOND_SWORD
+      name: Player Kills
+    deaths:
+      slot: 12
+      material: SKELETON_SKULL
+      name: Deaths
+    kd-ratio:
+      slot: 13
+      material: NETHERITE_SWORD
+      name: K/D Ratio
+    mob-kills:
+      slot: 20
+      material: ZOMBIE_HEAD
+      name: Mob Kills
+    playtime:
+      slot: 21
+      material: CLOCK
+      name: Playtime
+    blocks-broken:
+      slot: 22
+      material: IRON_PICKAXE
+      name: Blocks Broken
+    balance:
+      slot: 29
+      material: EMERALD
+      name: Balance

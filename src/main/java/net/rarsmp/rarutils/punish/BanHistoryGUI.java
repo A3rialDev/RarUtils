@@ -184,7 +184,7 @@ public class BanHistoryGUI {
                 page > 0 ? "&f◀ Back Page" : "&8◀ Back Page",
                 page > 0 ? "&7Go to page &f" + page : "&8Already on first page"));
 
-        inv.setItem(SLOT_CLOSE, makeItem(Material.BARRIER, "&#E22F2F&lReturn",
+        inv.setItem(SLOT_CLOSE, makeItem(Material.SKULL_BANNER_PATTERN, "&#FF0000&lClose",
                 "&7Back to previous menu"));
 
         inv.setItem(SLOT_NEXT, makeItem(Material.ARROW,

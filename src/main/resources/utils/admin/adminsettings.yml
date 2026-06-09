@@ -27,6 +27,7 @@ gui:
   size: 54
   settings-slots:
     - 10
+    - 11
   pages:
     - punishment-bypass
     - mute-bypass
@@ -35,33 +36,36 @@ gui:
     previous-page:
       slot: 45
       material: ARROW
-      name: '&#ff5555&lPrevious Page'
+      name: '&#FF0000&lPrevious Page'
       lore:
         - '&8Navigation'
         - '&7'
-        - '&#ff5555Information:'
+        - '&#FF0000Information:'
         - '&fGo to the previous page'
+        - '&fView other settings'
         - '&7'
         - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to go back'
     information:
       slot: 49
       material: BOOK
-      name: '&#ff5555&lInformation'
+      name: '&#FF0000&lInformation'
       lore:
-        - '&8Information'
+        - '&8Admin Settings'
         - '&7'
-        - '&#ff5555Information:'
+        - '&#FF0000Information:'
         - '&fAdmin-only preferences'
+        - '&fToggle features on or off'
         - '&fClick the dye below each setting'
     next-page:
       slot: 53
       material: ARROW
-      name: '&#ff5555&lNext Page'
+      name: '&#FF0000&lNext Page'
       lore:
         - '&8Navigation'
         - '&7'
-        - '&#ff5555Information:'
+        - '&#FF0000Information:'
         - '&fGo to the next page'
+        - '&fView other settings'
         - '&7'
         - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to continue'
 
@@ -70,24 +74,24 @@ settings:
     status-offset: 9
     enabled:
       material: SHIELD
-      name: '&#ff5555&lPunishment Bypass'
+      name: '&#FF0000&lPunishment Bypass'
       lore:
         - '&8Admin Settings'
         - '&7'
         - '&#FFFF00Information:'
-        - '&#EFEF22 &fYou are immune to punishments'
-        - '&#EFEF22 &fDisable with the dye below to test punishments.'
+        - '&#FFFFFFYou are immune to punishments'
+        - '&#FFFFFFDisable with the dye below'
         - '&7'
         - '&#55FF55▶ &fStatus: &#55FF55Enabled'
     disabled:
       material: SHIELD
-      name: '&#ff5555&lPunishment Bypass'
+      name: '&#FF0000&lPunishment Bypass'
       lore:
         - '&8Admin Settings'
         - '&7'
         - '&#FFFF00Information:'
-        - '&#EFEF22 &fPunishments can apply to you'
-        - '&#EFEF22 &fEnable with the dye below to become immune.'
+        - '&#FFFFFFPunishments can apply to you'
+        - '&#FFFFFFEnable with the dye below to become immune'
         - '&7'
         - '&#FF0055▶ &fStatus: &#FF0055Disabled'
     status-on:
@@ -106,7 +110,7 @@ settings:
       lore:
         - '&8Status'
         - '&7'
-        - '&8Information:'
+        - '&#888888Information:'
         - '&fYou can be punished normally'
         - '&7'
         - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
@@ -115,24 +119,24 @@ settings:
     status-offset: 9
     enabled:
       material: BELL
-      name: '&#ff5555&lMute Bypass'
+      name: '&#FF0000&lMute Bypass'
       lore:
         - '&8Admin Settings'
         - '&7'
         - '&#FFFF00Information:'
-        - '&#EFEF22 &fChat mutes do not apply to you'
-        - '&#EFEF22 &fDisable with the dye below.'
+        - '&#FFFFFFChat mutes do not apply to you'
+        - '&#FFFFFFDisable with the dye below'
         - '&7'
         - '&#55FF55▶ &fStatus: &#55FF55Enabled'
     disabled:
       material: BELL
-      name: '&#ff5555&lMute Bypass'
+      name: '&#FF0000&lMute Bypass'
       lore:
         - '&8Admin Settings'
         - '&7'
         - '&#FFFF00Information:'
-        - '&#EFEF22 &fChat mutes apply to you normally'
-        - '&#EFEF22 &fEnable with the dye below.'
+        - '&#FFFFFFChat mutes apply to you normally'
+        - '&#FFFFFFEnable with the dye below'
         - '&7'
         - '&#FF0055▶ &fStatus: &#FF0055Disabled'
     status-on:
@@ -151,7 +155,7 @@ settings:
       lore:
         - '&8Status'
         - '&7'
-        - '&8Information:'
+        - '&#888888Information:'
         - '&fChat mutes apply to you'
         - '&7'
         - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'

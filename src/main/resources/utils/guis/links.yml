@@ -137,13 +137,13 @@ ranks-gui:
   items:
     back:
       slot: 18
-      material: BARRIER
+      material: SKULL_BANNER_PATTERN
       action: back
-      name: '&#9b2335&lClose'
+      name: '&#FF0000&lClose'
       lore:
         - '&8Close'
         - '&7'
-        - '&#9b2335Information'
+        - '&#FF0000Information:'
         - '&fClick to return to the store menu'
         - '&fYou can press Escape to go back'
         - '&fBrowse and purchase ranks anytime'

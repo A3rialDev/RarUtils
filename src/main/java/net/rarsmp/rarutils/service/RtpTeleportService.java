@@ -1,6 +1,7 @@
 package net.rarsmp.rarutils.service;
 
 import net.rarsmp.rarutils.RarUtils;
+import net.rarsmp.rarutils.crossserver.CrossServerRtpService;
 import net.rarsmp.rarutils.rtp.RtpRegionSettings;
 import net.rarsmp.rarutils.rtp.RtpTargetWorld;
 import net.rarsmp.rarutils.util.MessageUtil;
@@ -26,7 +27,10 @@ import java.util.concurrent.ThreadLocalRandom;
 
 public final class RtpTeleportService {
 
-    public record TeleportRequest(UUID playerId, RtpTargetWorld targetWorld) {
+    public record TeleportRequest(UUID playerId, RtpTargetWorld targetWorld, String regionKey) {
+        public TeleportRequest(UUID playerId, RtpTargetWorld targetWorld) {
+            this(playerId, targetWorld, null);
+        }
     }
 
     private record CoordinateAttempt(int x, int z) {
@@ -48,8 +52,16 @@ public final class RtpTeleportService {
     }
 
     public void enqueueTeleport(Player player, RtpTargetWorld type) {
+        enqueue(player, type, null);
+    }
+
+    public void enqueueRegionTeleport(Player player, String regionKey) {
+        enqueue(player, RtpTargetWorld.OVERWORLD, regionKey);
+    }
+
+    private void enqueue(Player player, RtpTargetWorld type, String regionKey) {
         FileConfiguration config = plugin.getRtpConfig();
-        if (activeTeleports.containsKey(player.getUniqueId()) || isQueued(player.getUniqueId())) {
+        if (plugin.getTeleportLockService().isTeleporting(player)) {
             MessageUtil.sendFeature(player, config, "already-teleporting");
             SoundUtil.play(player, config, "already-teleporting");
             return;
@@ -68,11 +80,11 @@ public final class RtpTeleportService {
         int maxConcurrent = Math.max(1, config.getInt("teleport.queue.max-concurrent", 1));
         boolean systemBusy = activeTeleports.size() >= maxConcurrent || !queue.isEmpty();
         if (!systemBusy) {
-            startTeleport(player, type);
+            startTeleport(player, type, regionKey);
             return;
         }
 
-        TeleportRequest request = new TeleportRequest(player.getUniqueId(), type);
+        TeleportRequest request = new TeleportRequest(player.getUniqueId(), type, regionKey);
         queue.add(request);
         int position = activeTeleports.size() + queue.size();
         if (position >= 2) {
@@ -94,6 +106,11 @@ public final class RtpTeleportService {
     }
 
     public void cancelTeleport(Player player, boolean moved) {
+        CrossServerRtpService crossRtp = plugin.getCrossServerRtpService();
+        if (crossRtp != null && crossRtp.isTeleporting(player)) {
+            crossRtp.cancelTeleport(player, moved);
+            return;
+        }
         ActiveTeleport active = activeTeleports.remove(player.getUniqueId());
         if (active != null) {
             active.cancelTasks();
@@ -105,14 +122,35 @@ public final class RtpTeleportService {
     }
 
     public boolean isTeleporting(Player player) {
+        CrossServerRtpService crossRtp = plugin.getCrossServerRtpService();
+        if (crossRtp != null && crossRtp.isTeleporting(player)) {
+            return true;
+        }
         return activeTeleports.containsKey(player.getUniqueId());
     }
 
     public void handleMove(Player player, Location to) {
+        CrossServerRtpService crossRtp = plugin.getCrossServerRtpService();
+        if (crossRtp != null) {
+            crossRtp.handleMove(player, to);
+        }
         ActiveTeleport active = activeTeleports.get(player.getUniqueId());
         if (active != null && active.hasMoved(to)) {
             cancelTeleport(player, true);
         }
+    }
+
+    public boolean isQueued(UUID playerId) {
+        for (TeleportRequest req : queue) {
+            if (req.playerId().equals(playerId)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean isBusy(Player player) {
+        return plugin.getTeleportLockService().isTeleporting(player);
     }
 
     private void processQueue() {
@@ -133,36 +171,47 @@ public final class RtpTeleportService {
             if (player == null || !player.isOnline()) {
                 continue;
             }
-            if (activeTeleports.containsKey(player.getUniqueId())) {
+            if (isBusy(player)) {
                 queue.add(request);
                 break;
             }
-            startTeleport(player, request.targetWorld());
+            startTeleport(player, request.targetWorld(), request.regionKey());
             lastStartMs = now;
             break;
         }
     }
 
-    private void startTeleport(Player player, RtpTargetWorld type) {
-        RtpRegionSettings region = RtpRegionSettings.fromConfig(plugin.getRtpConfig(), type);
-        if (region.isCrossServerEnabled()) {
-            if (!plugin.getDatabaseService().isCrossServerEnabled()) {
-                player.sendMessage("Cross-server RTP is disabled in database.yml.");
+    private void startTeleport(Player player, RtpTargetWorld type, String regionKey) {
+        RtpRegionSettings region = resolveRegion(type, regionKey);
+        if (region == null) {
+            MessageUtil.sendFeature(player, plugin.getRtpConfig(), "no-safe-location");
+            return;
+        }
+
+        if (region.isServerRtp() && plugin.getDatabaseService().isCrossServerEnabled()) {
+            CrossServerRtpService crossRtp = plugin.getCrossServerRtpService();
+            if (crossRtp != null) {
+                crossRtp.startCrossServerRtp(player, region, regionKey != null ? regionKey : type.configKey());
                 return;
             }
-            player.sendMessage("Cross-server RTP is not connected on this build.");
-            return;
         }
 
         Location startLoc = player.getLocation().clone();
         int countdownSeconds = Math.max(1, plugin.getRtpConfig().getInt("teleport.countdown", 5));
         ActiveTeleport active = new ActiveTeleport(player.getUniqueId(), startLoc, countdownSeconds);
         activeTeleports.put(player.getUniqueId(), active);
-        active.beginCountdown(() -> generateAndTeleport(player, type));
+        active.beginCountdown(() -> generateAndTeleport(player, region, type));
     }
 
-    private void generateAndTeleport(Player player, RtpTargetWorld type) {
-        RtpRegionSettings region = RtpRegionSettings.fromConfig(plugin.getRtpConfig(), type);
+    private RtpRegionSettings resolveRegion(RtpTargetWorld type, String regionKey) {
+        FileConfiguration config = plugin.getRtpConfig();
+        if (regionKey != null) {
+            return RtpRegionSettings.fromRegionConfig(config, regionKey);
+        }
+        return RtpRegionSettings.fromConfig(config, type);
+    }
+
+    private void generateAndTeleport(Player player, RtpRegionSettings region, RtpTargetWorld type) {
         if (region.isStaticMode()) {
             plugin.getAsyncExecutor().sync(() -> finishTeleport(player, region.toStaticLocation()));
             return;
@@ -266,15 +315,6 @@ public final class RtpTeleportService {
             return false;
         }
         return belowMat.isSolid();
-    }
-
-    private boolean isQueued(UUID playerId) {
-        for (TeleportRequest req : queue) {
-            if (req.playerId().equals(playerId)) {
-                return true;
-            }
-        }
-        return false;
     }
 
     private int indexOfRequest(TeleportRequest target) {

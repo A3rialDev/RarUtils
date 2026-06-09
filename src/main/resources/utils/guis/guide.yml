@@ -1,0 +1,198 @@
+# RarUtils — /guide server guide menu
+
+prefix: '&#55AAFF&lGUIDE &#888888▶'
+
+sounds:
+  ui-click:
+    sound: BLOCK_WOODEN_BUTTON_CLICK_OFF
+    volume: 0.8
+    pitch: 0.9
+  page-turn:
+    sound: ITEM_BOOK_PAGE_TURN
+    volume: 0.8
+    pitch: 1.0
+
+messages:
+  player-only:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Only players can use this command.'
+
+gui:
+  title: '&8Server Guide &7({page}/{pages})'
+  size: 45
+  filler: BLACK_STAINED_GLASS_PANE
+  page-slots: [11, 12, 13, 14, 15, 20, 21, 22, 23, 24]
+  prev-slot: 39
+  next-slot: 41
+  pages:
+    '1':
+      - emerald
+      - chest
+      - compass
+      - book
+      - repeater
+      - lime_wool
+      - paper
+      - enchanted_book
+      - social
+      - amethyst
+    '2':
+      - helmet
+      - gold
+      - stats
+      - leaderboards
+  items:
+    emerald:
+      material: EMERALD
+      command: money
+      name: '&#55FF55&lEconomy'
+      lore:
+        - '&8Guide'
+        - '&7'
+        - '&#55AAFFInformation:'
+        - '&#FFFFFFCheck your balance with &#55FF55/money'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open'
+    chest:
+      material: CHEST
+      command: shop
+      name: '&#FF8900&lShop'
+      lore:
+        - '&8Guide'
+        - '&7'
+        - '&#55AAFFInformation:'
+        - '&#FFFFFFBuy items with money'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open'
+    compass:
+      material: COMPASS
+      command: rtp
+      name: '&#22FF5F&lRandom Teleport'
+      lore:
+        - '&8Guide'
+        - '&7'
+        - '&#55AAFFInformation:'
+        - '&#FFFFFFTeleport to a random location'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open'
+    book:
+      material: BOOK
+      command: rules
+      name: '&#2BA9FB&lRules'
+      lore:
+        - '&8Guide'
+        - '&7'
+        - '&#55AAFFInformation:'
+        - '&#FFFFFFRead the server rules'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open'
+    repeater:
+      material: REPEATER
+      command: spawn
+      name: '&#FF8900&lSpawn'
+      lore:
+        - '&8Guide'
+        - '&7'
+        - '&#55AAFFInformation:'
+        - '&#FFFFFFReturn to the main spawn'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open'
+    lime_wool:
+      material: LIME_WOOL
+      command: homes
+      name: '&#55FF55&lHomes'
+      lore:
+        - '&8Guide'
+        - '&7'
+        - '&#55AAFFInformation:'
+        - '&#FFFFFFSet and manage personal homes'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open'
+    paper:
+      material: PAPER
+      command: settings
+      name: '&#55AAFF&lSettings'
+      lore:
+        - '&8Guide'
+        - '&7'
+        - '&#55AAFFInformation:'
+        - '&#FFFFFFPersonal player preferences'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open'
+    enchanted_book:
+      material: ENCHANTED_BOOK
+      command: warps
+      name: '&#B347FF&lWarps'
+      lore:
+        - '&8Guide'
+        - '&7'
+        - '&#55AAFFInformation:'
+        - '&#FFFFFFTeleport to server warps'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open'
+    social:
+      material: LIGHT_BLUE_CONCRETE
+      command: links
+      name: '&#55AAFF&lSocials'
+      lore:
+        - '&8Guide'
+        - '&7'
+        - '&#55AAFFInformation:'
+        - '&#FFFFFFDiscord, store & community links'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open'
+    amethyst:
+      material: AMETHYST_CLUSTER
+      command: coinflip
+      name: '&#C77DFF&lCoinflip'
+      lore:
+        - '&8Guide'
+        - '&7'
+        - '&#55AAFFInformation:'
+        - '&#FFFFFFGamble money against other players'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open'
+    helmet:
+      material: NETHERITE_HELMET
+      command: worth
+      name: '&#AAAAAA&lWorth'
+      lore:
+        - '&8Guide'
+        - '&7'
+        - '&#55AAFFInformation:'
+        - '&#FFFFFFCheck item sell prices'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open'
+    gold:
+      material: GOLD_INGOT
+      command: pay
+      name: '&#FFD700&lPay'
+      lore:
+        - '&8Guide'
+        - '&7'
+        - '&#55AAFFInformation:'
+        - '&#FFFFFFSend money to another player'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open'
+    stats:
+      material: PLAYER_HEAD
+      command: stats
+      name: '&#2BA9FB&lYour Stats'
+      lore:
+        - '&8Guide'
+        - '&7'
+        - '&#55AAFFInformation:'
+        - '&#FFFFFFView your kills, deaths & more'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open'
+    leaderboards:
+      material: GOLDEN_SWORD
+      command: leaderboards
+      name: '&#FFD700&lLeaderboards'
+      lore:
+        - '&8Guide'
+        - '&7'
+        - '&#55AAFFInformation:'
+        - '&#FFFFFFTop players across the server'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open'

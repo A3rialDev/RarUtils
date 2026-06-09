@@ -2,6 +2,11 @@ package net.rarsmp.rarutils.util;
 
 import net.rarsmp.rarutils.chatfilter.ChatHistoryHolder;
 import net.rarsmp.rarutils.chatfilter.ChatMonitorHolder;
+import net.rarsmp.rarutils.coinflip.CoinflipHolder;
+import net.rarsmp.rarutils.guide.GuideHolder;
+import net.rarsmp.rarutils.shop.ShopHolder;
+import net.rarsmp.rarutils.stats.LeaderboardHolder;
+import net.rarsmp.rarutils.stats.StatsHolder;
 import net.rarsmp.rarutils.gui.GuiHolder;
 import net.rarsmp.rarutils.settings.AdminSettingsHolder;
 import net.rarsmp.rarutils.settings.DevSettingsHolder;
@@ -56,7 +61,10 @@ public final class GuiUtil {
                 || holder instanceof SpawnerHolder
                 || holder instanceof WarpHolder
                 || holder instanceof HomeHolder
-                || holder instanceof TpaGuiHolder;
+                || holder instanceof TpaGuiHolder
+                || holder instanceof ShopHolder
+                || holder instanceof GuideHolder
+                || holder instanceof CoinflipHolder;
     }
 
     public static boolean hasPluginGuiOpen(Player player) {
@@ -84,7 +92,11 @@ public final class GuiUtil {
                 || holder instanceof StaffHistoryHolder
                 || holder instanceof ChatHistoryHolder
                 || holder instanceof ChatMonitorHolder
-                || holder instanceof InvRollbackHolder;
+                || holder instanceof InvRollbackHolder
+                || holder instanceof ShopHolder
+                || holder instanceof GuideHolder
+                || holder instanceof StatsHolder
+                || holder instanceof LeaderboardHolder;
     }
 
     public static boolean allowsBottomInventoryInteraction(InventoryHolder holder) {
@@ -180,19 +192,25 @@ public final class GuiUtil {
             }
             return false;
         }
-        return shouldBlockDecorativeMenuInteraction(event, view);
+        return shouldBlockDecorativeMenuInteraction(event, view, holder);
     }
 
   /**
      * Block only the top menu and actions that would pull decorative GUI items into the player inventory.
      * Normal pick up, place, drag, hotbar keys, and offhand swap in the player inventory are allowed.
      */
-    private static boolean shouldBlockDecorativeMenuInteraction(InventoryClickEvent event, InventoryView view) {
+    private static boolean shouldBlockDecorativeMenuInteraction(InventoryClickEvent event, InventoryView view,
+                                                                InventoryHolder holder) {
         int topSize = view.getTopInventory().getSize();
         int rawSlot = event.getRawSlot();
 
         if (rawSlot >= 0 && rawSlot < topSize) {
             return true;
+        }
+
+        if (allowsBottomInventoryInteraction(holder)) {
+            return event.getAction() == InventoryAction.MOVE_TO_OTHER_INVENTORY
+                    && event.getClickedInventory() == view.getBottomInventory();
         }
 
         InventoryAction action = event.getAction();

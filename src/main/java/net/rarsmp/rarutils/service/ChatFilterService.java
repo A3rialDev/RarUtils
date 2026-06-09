@@ -31,8 +31,8 @@ public final class ChatFilterService {
     private final Map<UUID, Long> chatCooldowns = new ConcurrentHashMap<>();
     private final Map<UUID, Long> spamWarningCooldowns = new ConcurrentHashMap<>();
     private final Map<UUID, Long> capsWarningCooldowns = new ConcurrentHashMap<>();
+    private final Map<UUID, String> lastNormalizedMessages = new ConcurrentHashMap<>();
     private final List<ChatViolation> violations = new ArrayList<>();
-    private File storageFile;
     private int nextId = 1;
     private List<String> blockedWords = List.of();
     private List<Pattern> blockedPatterns = List.of();
@@ -55,13 +55,12 @@ public final class ChatFilterService {
     }
 
     public void loadStorage() {
-        storageFile = new File(plugin.getDataFolder(), "chat-violations.yml");
         violations.clear();
         nextId = 1;
-        if (!storageFile.exists()) {
+        YamlConfiguration yaml = plugin.getYamlBlobStore().loadYaml("chat-violations", "chat-violations.yml");
+        if (!yaml.isList("records") && yaml.getInt("next-id", 1) == 1) {
             return;
         }
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(storageFile);
         nextId = yaml.getInt("next-id", 1);
         for (Map<?, ?> raw : yaml.getMapList("records")) {
             ChatViolation violation = fromMap(raw);
@@ -77,9 +76,6 @@ public final class ChatFilterService {
     }
 
     private void saveStorage() {
-        if (storageFile == null) {
-            storageFile = new File(plugin.getDataFolder(), "chat-violations.yml");
-        }
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.set("next-id", nextId);
         List<Map<String, Object>> records = new ArrayList<>(violations.size());
@@ -87,11 +83,7 @@ public final class ChatFilterService {
             records.add(toMap(violation));
         }
         yaml.set("records", records);
-        try {
-            yaml.save(storageFile);
-        } catch (IOException exception) {
-            plugin.getLogger().log(Level.WARNING, "Could not save chat-violations.yml", exception);
-        }
+        plugin.getYamlBlobStore().saveYamlSync("chat-violations", yaml);
     }
 
     public Optional<String> findBlockedWord(String message) {
@@ -169,6 +161,66 @@ public final class ChatFilterService {
 
     public void markChatted(Player player) {
         chatCooldowns.put(player.getUniqueId(), System.currentTimeMillis());
+    }
+
+    public boolean isSimilarRepeat(Player player, String message) {
+        if (!plugin.getChatFilterConfig().getBoolean("similar-messages.enabled", true)) {
+            return false;
+        }
+        String normalized = normalizeSimilar(message);
+        if (normalized.length() < 4) {
+            return false;
+        }
+        String previous = lastNormalizedMessages.get(player.getUniqueId());
+        if (previous == null) {
+            return false;
+        }
+        if (normalized.equals(previous)) {
+            return true;
+        }
+        double threshold = plugin.getChatFilterConfig().getDouble("similar-messages.similarity-threshold", 0.82);
+        return similarity(normalized, previous) >= threshold;
+    }
+
+    public void rememberMessage(Player player, String message) {
+        lastNormalizedMessages.put(player.getUniqueId(), normalizeSimilar(message));
+    }
+
+    private static String normalizeSimilar(String message) {
+        return message.toLowerCase(Locale.ROOT).replaceAll("\\s+", " ").trim();
+    }
+
+    private static double similarity(String a, String b) {
+        if (a.isEmpty() || b.isEmpty()) {
+            return 0;
+        }
+        if (a.equals(b)) {
+            return 1;
+        }
+        if (a.contains(b) || b.contains(a)) {
+            return 0.9;
+        }
+        int max = Math.max(a.length(), b.length());
+        return 1.0 - ((double) levenshtein(a, b) / max);
+    }
+
+    private static int levenshtein(String a, String b) {
+        int[] costs = new int[b.length() + 1];
+        for (int j = 0; j < costs.length; j++) {
+            costs[j] = j;
+        }
+        for (int i = 1; i <= a.length(); i++) {
+            costs[0] = i;
+            int nw = i - 1;
+            for (int j = 1; j <= b.length(); j++) {
+                int cj = Math.min(
+                        1 + Math.min(costs[j], costs[j - 1]),
+                        a.charAt(i - 1) == b.charAt(j - 1) ? nw : nw + 1);
+                nw = costs[j];
+                costs[j] = cj;
+            }
+        }
+        return costs[b.length()];
     }
 
     public boolean canSendSpamWarning(Player player) {

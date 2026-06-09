@@ -8,6 +8,13 @@ sounds:
   volume: 1.0
   pitch: 1.2
 
+similar-messages:
+  enabled: true
+  delivery: BOTH
+  message: '{prefix} &#FF5555Please do not send repeated or similar messages.'
+  sound: ENTITY_VILLAGER_NO
+  similarity-threshold: 0.82
+
 spam:
   cooldown-seconds: 1
   delivery: CHAT
@@ -259,12 +266,12 @@ gui:
     mute-slot: 15
     close-slot: 22
     close:
-      material: BARRIER
-      name: '&#9b2335&lClose'
+      material: SKULL_BANNER_PATTERN
+      name: '&#FF0000&lClose'
       lore:
         - '&8Close'
         - '&7'
-        - '&#9b2335Information'
+        - '&#FF0000Information:'
         - '&fClick to close this view'
         - '&fYou can press Escape to close'
         - '&7'

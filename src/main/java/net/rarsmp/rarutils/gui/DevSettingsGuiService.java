@@ -33,9 +33,9 @@ public final class DevSettingsGuiService {
     public void open(Player player, int page) {
         FileConfiguration config = plugin.getDevSettingsConfig();
         int size = config.getInt("gui.size", 54);
-        List<String> pageSettings = config.getStringList("gui.pages");
-        int totalPages = Math.max(1, pageSettings.size());
+        int totalPages = SettingsGuiLayout.totalPages(config);
         int safePage = Math.max(0, Math.min(page, totalPages - 1));
+        List<String> pageSettings = SettingsGuiLayout.settingsOnPage(config, safePage);
 
         String titleRaw = config.getString("gui.title", "&8Dev Settings &7({page}/{pages})")
                 .replace("{page}", String.valueOf(safePage + 1))
@@ -47,27 +47,23 @@ public final class DevSettingsGuiService {
 
         applyFillers(inventory);
 
-        if (!pageSettings.isEmpty() && safePage < pageSettings.size()) {
-            putSetting(player, inventory, config, pageSettings.get(safePage), settingMainSlot(config));
+        for (int i = 0; i < pageSettings.size(); i++) {
+            int mainSlot = SettingsGuiLayout.mainSlotForIndex(config, i);
+            if (mainSlot >= 0) {
+                putSetting(player, inventory, config, pageSettings.get(i), mainSlot);
+            }
         }
 
         putControls(inventory, config, safePage, totalPages);
         player.openInventory(inventory);
     }
 
-    public String settingKeyForPage(int page) {
-        List<String> pages = plugin.getDevSettingsConfig().getStringList("gui.pages");
-        if (page < 0 || page >= pages.size()) {
-            return null;
-        }
-        return pages.get(page);
+    public String settingKeyForSlot(int page, int slot) {
+        return SettingsGuiLayout.settingKeyForSlot(plugin.getDevSettingsConfig(), page, slot);
     }
 
-    public int settingStatusSlot(String settingKey) {
-        ConfigurationSection section = plugin.getDevSettingsConfig().getConfigurationSection("settings." + settingKey);
-        int main = settingMainSlot(plugin.getDevSettingsConfig());
-        int offset = section != null ? section.getInt("status-offset", 9) : 9;
-        return main + offset;
+    public int settingStatusSlot(String settingKey, int mainSlot) {
+        return SettingsGuiLayout.statusSlotForSetting(plugin.getDevSettingsConfig(), settingKey, mainSlot);
     }
 
     private void putSetting(Player player, Inventory inventory, FileConfiguration config, String settingKey, int mainSlot) {
@@ -108,14 +104,6 @@ public final class DevSettingsGuiService {
         inventory.setItem(slot, buildItem(section));
     }
 
-    private int settingMainSlot(FileConfiguration config) {
-        List<Integer> slots = config.getIntegerList("gui.settings-slots");
-        if (slots.isEmpty()) {
-            return 10;
-        }
-        return slots.get(0);
-    }
-
     private ItemStack buildItem(ConfigurationSection section) {
         return buildItem(
                 section.getString("material", "PAPER"),
@@ -136,11 +124,7 @@ public final class DevSettingsGuiService {
         String display = name == null ? "" : name;
         meta.displayName(TextUtil.parseGuiItemName(display));
         if (loreLines != null && !loreLines.isEmpty()) {
-            List<Component> lore = new ArrayList<>(loreLines.size());
-            for (String line : loreLines) {
-                lore.add(TextUtil.parseGuiLore(line));
-            }
-            meta.lore(lore);
+            meta.lore(TextUtil.parseGuiLoreList(loreLines));
         }
         stack.setItemMeta(meta);
         return stack;

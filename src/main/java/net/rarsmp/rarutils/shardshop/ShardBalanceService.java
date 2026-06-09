@@ -16,19 +16,14 @@ public final class ShardBalanceService {
 
     private final RarUtils plugin;
     private final Map<UUID, Long> balances = new ConcurrentHashMap<>();
-    private File storageFile;
-
     public ShardBalanceService(RarUtils plugin) {
         this.plugin = plugin;
     }
 
     public void load() {
         balances.clear();
-        storageFile = new File(plugin.getDataFolder(), "data/shard-balances.yml");
-        if (!storageFile.exists()) {
-            return;
-        }
-        FileConfiguration config = YamlConfiguration.loadConfiguration(storageFile);
+        FileConfiguration config = plugin.getYamlBlobStore()
+                .loadYaml("shard-balances", "data/shard-balances.yml");
         for (String key : config.getKeys(false)) {
             try {
                 UUID uuid = UUID.fromString(key);
@@ -39,19 +34,11 @@ public final class ShardBalanceService {
     }
 
     public void save() {
-        if (storageFile == null) {
-            storageFile = new File(plugin.getDataFolder(), "data/shard-balances.yml");
-        }
         FileConfiguration config = new YamlConfiguration();
         for (Map.Entry<UUID, Long> entry : balances.entrySet()) {
             config.set(entry.getKey().toString(), entry.getValue());
         }
-        try {
-            storageFile.getParentFile().mkdirs();
-            config.save(storageFile);
-        } catch (IOException exception) {
-            plugin.getLogger().log(Level.WARNING, "Could not save shard balances", exception);
-        }
+        plugin.getYamlBlobStore().saveYamlSync("shard-balances", config);
     }
 
     public long getBalance(UUID uuid) {

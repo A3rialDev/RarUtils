@@ -33,9 +33,9 @@ public final class SettingsGuiService {
     public void open(Player player, int page) {
         FileConfiguration config = plugin.getSettingsConfig();
         int size = config.getInt("gui.size", 54);
-        List<String> pageSettings = config.getStringList("gui.pages");
-        int totalPages = Math.max(1, pageSettings.size());
+        int totalPages = SettingsGuiLayout.totalPages(config);
         int safePage = Math.max(0, Math.min(page, totalPages - 1));
+        List<String> pageSettings = SettingsGuiLayout.settingsOnPage(config, safePage);
 
         String titleRaw = config.getString("gui.title", "&8Settings &7({page}/{pages})")
                 .replace("{page}", String.valueOf(safePage + 1))
@@ -47,8 +47,11 @@ public final class SettingsGuiService {
 
         applyFillers(inventory);
 
-        if (!pageSettings.isEmpty() && safePage < pageSettings.size()) {
-            putSetting(player, inventory, config, pageSettings.get(safePage), 10);
+        for (int i = 0; i < pageSettings.size(); i++) {
+            int mainSlot = SettingsGuiLayout.mainSlotForIndex(config, i);
+            if (mainSlot >= 0) {
+                putSetting(player, inventory, config, pageSettings.get(i), mainSlot);
+            }
         }
 
         putControls(inventory, config, safePage, totalPages);
@@ -119,11 +122,7 @@ public final class SettingsGuiService {
         String display = name == null ? "" : name;
         meta.displayName(TextUtil.parseGuiItemName(display));
         if (loreLines != null && !loreLines.isEmpty()) {
-            List<Component> lore = new ArrayList<>(loreLines.size());
-            for (String line : loreLines) {
-                lore.add(TextUtil.parseGuiLore(line));
-            }
-            meta.lore(lore);
+            meta.lore(TextUtil.parseGuiLoreList(loreLines));
         }
         stack.setItemMeta(meta);
         return stack;
@@ -134,27 +133,8 @@ public final class SettingsGuiService {
         GuiUtil.applyOutlineFillers(inventory, filler);
     }
 
-    public String settingKeyForPage(int page) {
-        List<String> pages = plugin.getSettingsConfig().getStringList("gui.pages");
-        if (page < 0 || page >= pages.size()) {
-            return null;
-        }
-        return pages.get(page);
-    }
-
-    public int settingMainSlot(String settingKey) {
-        List<Integer> slots = plugin.getSettingsConfig().getIntegerList("gui.settings-slots");
-        if (slots.isEmpty()) {
-            return 10;
-        }
-        return slots.get(0);
-    }
-
-    public int settingStatusSlot(String settingKey) {
-        ConfigurationSection section = plugin.getSettingsConfig().getConfigurationSection("settings." + settingKey);
-        int main = settingMainSlot(settingKey);
-        int offset = section != null ? section.getInt("status-offset", 9) : 9;
-        return main + offset;
+    public String settingKeyForSlot(int page, int slot) {
+        return SettingsGuiLayout.settingKeyForSlot(plugin.getSettingsConfig(), page, slot);
     }
 
     public String prefixForSetting(String settingKey) {

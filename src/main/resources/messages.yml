@@ -12,13 +12,13 @@ messages:
     message: '{prefix} &cThis command can only be used by players.'
   reload-usage:
     delivery: CHAT
-    message: '{prefix} &cUsage: /rarutils <reload|move|state>'
+    message: '{prefix} &cUsage: /rarutils <reload|move|state|crossserver>'
   reload-success:
     delivery: CHAT
     message: '{prefix} &aRarUtils configs reloaded.'
   rarutils-usage:
     delivery: CHAT
-    message: '{prefix} &#AAAAAAUsage: &#55aaff/rarutils &#FFFFFF<reload|move|state>'
+    message: '{prefix} &#AAAAAAUsage: &#55aaff/rarutils &#FFFFFF<reload|move|state|crossserver>'
   move-usage:
     delivery: CHAT
     message: '{prefix} &#AAAAAAUsage: &#55aaff/rarutils move &#FFFFFF<server>'

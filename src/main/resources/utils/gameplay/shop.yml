@@ -1,0 +1,629 @@
+# RarUtils — /shop economy shop
+
+prefix: '&#FF8900&lSHOP &#888888▶'
+accent: '&#FF8900'
+
+sounds:
+  ui-click:
+    sound: BLOCK_WOODEN_BUTTON_CLICK_OFF
+    volume: 0.8
+    pitch: 0.9
+  buy:
+    sound: ENTITY_EXPERIENCE_ORB_PICKUP
+    volume: 1.0
+    pitch: 1.2
+  fail:
+    sound: ENTITY_VILLAGER_NO
+    volume: 1.0
+    pitch: 0.8
+  page-turn: ITEM_BOOK_PAGE_TURN
+
+messages:
+  player-only:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Only players can use this command.'
+  purchased:
+    delivery: BOTH
+    message: '{prefix} &#AAAAAAPurchased &#FFFFFF{amount}x {item} &#AAAAAAfor &#55FF55{price}'
+  insufficient:
+    delivery: BOTH
+    message: '{prefix} &#AAAAAAYou need &#FFFFFF{needed} &#AAAAAAMore to buy this.'
+
+gui:
+  main:
+    title: '&8Shop'
+    size: 27
+    categories:
+      premium:
+        slot: 4
+        material: NETHERITE_INGOT
+        name: '&#FF8900&lPremium Shop'
+        lore:
+          - '&8Premium'
+          - '&7'
+          - '&#FF8900Information:'
+          - '&#FFFFFFHigh-tier items'
+          - '&7'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to browse'
+      redstone:
+        slot: 10
+        material: REDSTONE
+        name: '&#FF8900&lRedstone Shop'
+        lore:
+          - '&8Redstone'
+          - '&7'
+          - '&#FF8900Information:'
+          - '&#FFFFFFDust, components & machines'
+          - '&7'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to browse'
+      end:
+        slot: 11
+        material: END_STONE
+        name: '&#FF8900&lEnd Shop'
+        lore:
+          - '&8The End'
+          - '&7'
+          - '&#FF8900Information:'
+          - '&#FFFFFFEnd dimension blocks'
+          - '&7'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to browse'
+      nether:
+        slot: 12
+        material: NETHERRACK
+        name: '&#FF8900&lNether Shop'
+        lore:
+          - '&8The Nether'
+          - '&7'
+          - '&#FF8900Information:'
+          - '&#FFFFFFNether building blocks'
+          - '&7'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to browse'
+      gear:
+        slot: 13
+        material: END_CRYSTAL
+        name: '&#FF8900&lGear Shop'
+        lore:
+          - '&8Gear'
+          - '&7'
+          - '&#FF8900Information:'
+          - '&#FFFFFFCrystals, pearls & utility'
+          - '&7'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to browse'
+      food:
+        slot: 14
+        material: COOKED_CHICKEN
+        name: '&#FF8900&lFood Shop'
+        lore:
+          - '&8Food'
+          - '&7'
+          - '&#FF8900Information:'
+          - '&#FFFFFFCooked food & snacks'
+          - '&7'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to browse'
+      farm:
+        slot: 15
+        material: BAMBOO
+        name: '&#FF8900&lFarm Shop'
+        lore:
+          - '&8Farming'
+          - '&7'
+          - '&#FF8900Information:'
+          - '&#FFFFFFCrops, seeds & farms'
+          - '&7'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to browse'
+      blocks:
+        slot: 16
+        material: GRASS_BLOCK
+        name: '&#FF8900&lBlocks Shop'
+        lore:
+          - '&8Blocks'
+          - '&7'
+          - '&#FF8900Information:'
+          - '&#FFFFFFBuilding & terrain blocks'
+          - '&7'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to browse'
+
+  category:
+    slots: [11, 12, 13, 14, 15, 20, 21, 22, 23, 24]
+    prev-slot: 48
+    close-slot: 49
+    next-slot: 50
+    filler: BLACK_STAINED_GLASS_PANE
+
+  purchase:
+    title: '&8Confirm Purchase'
+    size: 27
+    item-slot: 13
+    minus-slots: [10, 11, 12]
+    plus-slots: [14, 15, 16]
+    minus-amounts: [64, 10, 1]
+    plus-amounts: [1, 10, 64]
+    stack-slot: 22
+    cancel-slot: 21
+    confirm-slot: 23
+    back-slot: 18
+    max-stacks: 9
+
+  stack-select:
+    title: '&8Choose Stacks'
+    size: 27
+    slots: [9, 10, 11, 12, 13, 14, 15, 16, 17]
+    close-slot: 22
+
+categories:
+  premium:
+    title: '&8Premium Shop &7({page}/{pages})'
+    pages: 1
+    size: 36
+    items:
+      netherite_ingot:
+        slot: 11
+        material: NETHERITE_INGOT
+        price: 50000
+        name: '&#FF8900&lNetherite Ingot'
+      elytra:
+        slot: 12
+        material: ELYTRA
+        price: 75000
+        name: '&#FF8900&lElytra'
+      beacon:
+        slot: 13
+        material: BEACON
+        price: 100000
+        name: '&#FF8900&lBeacon'
+      totem:
+        slot: 14
+        material: TOTEM_OF_UNDYING
+        price: 80000
+        name: '&#FF8900&lTotem of Undying'
+      golden_apple:
+        slot: 15
+        material: ENCHANTED_GOLDEN_APPLE
+        price: 25000
+        max-quantity: 64
+        name: '&#FF8900&lEnchanted Golden Apple'
+
+  redstone:
+    title: '&8Redstone Shop &7({page}/{pages})'
+    pages: 2
+    size: 54
+    items:
+      redstone_block:
+        slot: 11
+        page: 1
+        material: REDSTONE_BLOCK
+        price: 450
+      repeater:
+        slot: 12
+        page: 1
+        material: REPEATER
+        price: 120
+      comparator:
+        slot: 13
+        page: 1
+        material: COMPARATOR
+        price: 180
+      piston:
+        slot: 14
+        page: 1
+        material: PISTON
+        price: 250
+      sticky_piston:
+        slot: 15
+        page: 1
+        material: STICKY_PISTON
+        price: 400
+      observer:
+        slot: 16
+        page: 1
+        material: OBSERVER
+        price: 350
+      hopper:
+        slot: 17
+        page: 1
+        material: HOPPER
+        price: 500
+      dropper:
+        slot: 18
+        page: 1
+        material: DROPPER
+        price: 200
+      dispenser:
+        slot: 19
+        page: 1
+        material: DISPENSER
+        price: 220
+      redstone_lamp:
+        slot: 20
+        page: 1
+        material: REDSTONE_LAMP
+        price: 300
+      lever:
+        slot: 21
+        page: 1
+        material: LEVER
+        price: 25
+      button:
+        slot: 22
+        page: 1
+        material: STONE_BUTTON
+        price: 20
+      tripwire:
+        slot: 23
+        page: 1
+        material: TRIPWIRE_HOOK
+        price: 40
+      daylight:
+        slot: 24
+        page: 1
+        material: DAYLIGHT_DETECTOR
+        price: 280
+      redstone:
+        slot: 11
+        page: 2
+        material: REDSTONE
+        price: 50
+      redstone_torch:
+        slot: 12
+        page: 2
+        material: REDSTONE_TORCH
+        price: 60
+      slime:
+        slot: 13
+        page: 2
+        material: SLIME_BLOCK
+        price: 800
+      target:
+        slot: 14
+        page: 2
+        material: TARGET
+        price: 150
+      note_block:
+        slot: 15
+        page: 2
+        material: NOTE_BLOCK
+        price: 90
+      powered_rail:
+        slot: 16
+        page: 2
+        material: POWERED_RAIL
+        price: 175
+      activator_rail:
+        slot: 17
+        page: 2
+        material: ACTIVATOR_RAIL
+        price: 160
+      detector_rail:
+        slot: 18
+        page: 2
+        material: DETECTOR_RAIL
+        price: 140
+      iron_door:
+        slot: 19
+        page: 2
+        material: IRON_DOOR
+        price: 220
+      iron_trapdoor:
+        slot: 20
+        page: 2
+        material: IRON_TRAPDOOR
+        price: 200
+      sculk_sensor:
+        slot: 21
+        page: 2
+        material: SCULK_SENSOR
+        price: 1200
+      calibrated_sculk:
+        slot: 22
+        page: 2
+        material: CALIBRATED_SCULK_SENSOR
+        price: 1500
+
+  end:
+    title: '&8End Shop'
+    pages: 1
+    size: 36
+    items:
+      end_stone:
+        slot: 11
+        material: END_STONE
+        price: 35
+      purpur:
+        slot: 12
+        material: PURPUR_BLOCK
+        price: 80
+      chorus:
+        slot: 13
+        material: CHORUS_FRUIT
+        price: 25
+      end_rod:
+        slot: 14
+        material: END_ROD
+        price: 120
+      shulker:
+        slot: 15
+        material: SHULKER_BOX
+        price: 5000
+      dragon_breath:
+        slot: 16
+        material: DRAGON_BREATH
+        price: 350
+
+  nether:
+    title: '&8Nether Shop'
+    pages: 1
+    size: 36
+    items:
+      netherrack:
+        slot: 11
+        material: NETHERRACK
+        price: 15
+      nether_brick:
+        slot: 12
+        material: NETHER_BRICKS
+        price: 45
+      soul_sand:
+        slot: 13
+        material: SOUL_SAND
+        price: 40
+      magma:
+        slot: 14
+        material: MAGMA_BLOCK
+        price: 90
+      glowstone:
+        slot: 15
+        material: GLOWSTONE
+        price: 75
+      quartz:
+        slot: 16
+        material: QUARTZ_BLOCK
+        price: 65
+      basalt:
+        slot: 17
+        material: BASALT
+        price: 30
+      blackstone:
+        slot: 18
+        material: BLACKSTONE
+        price: 35
+
+  gear:
+    title: '&8Gear Shop'
+    pages: 1
+    size: 36
+    items:
+      end_crystal:
+        slot: 11
+        material: END_CRYSTAL
+        price: 2500
+      pearl:
+        slot: 12
+        material: ENDER_PEARL
+        price: 500
+        max-quantity: 16
+      obsidian:
+        slot: 13
+        material: OBSIDIAN
+        price: 150
+      golden_apple:
+        slot: 14
+        material: GOLDEN_APPLE
+        price: 800
+      xp_bottle:
+        slot: 15
+        material: EXPERIENCE_BOTTLE
+        price: 120
+      firework:
+        slot: 16
+        material: FIREWORK_ROCKET
+        price: 200
+      arrow:
+        slot: 17
+        material: ARROW
+        price: 8
+      shield:
+        slot: 18
+        material: SHIELD
+        price: 450
+
+  food:
+    title: '&8Food Shop'
+    pages: 1
+    size: 36
+    items:
+      chicken:
+        slot: 11
+        material: COOKED_CHICKEN
+        price: 25
+      beef:
+        slot: 12
+        material: COOKED_BEEF
+        price: 35
+      pork:
+        slot: 13
+        material: COOKED_PORKCHOP
+        price: 32
+      carrot:
+        slot: 14
+        material: GOLDEN_CARROT
+        price: 90
+      bread:
+        slot: 15
+        material: BREAD
+        price: 12
+      potato:
+        slot: 16
+        material: BAKED_POTATO
+        price: 18
+      cookie:
+        slot: 17
+        material: COOKIE
+        price: 8
+      cake:
+        slot: 18
+        material: CAKE
+        price: 150
+
+  farm:
+    title: '&8Farm Shop'
+    pages: 1
+    size: 36
+    items:
+      bamboo:
+        slot: 11
+        material: BAMBOO
+        price: 10
+      sugar_cane:
+        slot: 12
+        material: SUGAR_CANE
+        price: 12
+      cactus:
+        slot: 13
+        material: CACTUS
+        price: 15
+      wheat_seeds:
+        slot: 14
+        material: WHEAT_SEEDS
+        price: 8
+      melon_seeds:
+        slot: 15
+        material: MELON_SEEDS
+        price: 15
+      pumpkin_seeds:
+        slot: 16
+        material: PUMPKIN_SEEDS
+        price: 15
+      beetroot:
+        slot: 17
+        material: BEETROOT_SEEDS
+        price: 10
+      bone_meal:
+        slot: 18
+        material: BONE_MEAL
+        price: 20
+
+  blocks:
+    title: '&8Blocks Shop &7({page}/{pages})'
+    pages: 2
+    size: 54
+    items:
+      grass:
+        slot: 11
+        page: 1
+        material: GRASS_BLOCK
+        price: 20
+      dirt:
+        slot: 12
+        page: 1
+        material: DIRT
+        price: 8
+      stone:
+        slot: 13
+        page: 1
+        material: STONE
+        price: 12
+      cobble:
+        slot: 14
+        page: 1
+        material: COBBLESTONE
+        price: 6
+      oak_planks:
+        slot: 15
+        page: 1
+        material: OAK_PLANKS
+        price: 15
+      glass:
+        slot: 16
+        page: 1
+        material: GLASS
+        price: 18
+      sand:
+        slot: 17
+        page: 1
+        material: SAND
+        price: 10
+      gravel:
+        slot: 18
+        page: 1
+        material: GRAVEL
+        price: 10
+      oak_log:
+        slot: 19
+        page: 1
+        material: OAK_LOG
+        price: 20
+      spruce_log:
+        slot: 20
+        page: 1
+        material: SPRUCE_LOG
+        price: 20
+      birch_log:
+        slot: 21
+        page: 1
+        material: BIRCH_LOG
+        price: 20
+      bricks:
+        slot: 22
+        page: 1
+        material: BRICKS
+        price: 35
+      terracotta:
+        slot: 23
+        page: 1
+        material: TERRACOTTA
+        price: 25
+      white_wool:
+        slot: 24
+        page: 1
+        material: WHITE_WOOL
+        price: 22
+      deepslate:
+        slot: 11
+        page: 2
+        material: DEEPSLATE
+        price: 14
+      tuff:
+        slot: 12
+        page: 2
+        material: TUFF
+        price: 12
+      calcite:
+        slot: 13
+        page: 2
+        material: CALCITE
+        price: 16
+      moss:
+        slot: 14
+        page: 2
+        material: MOSS_BLOCK
+        price: 28
+      mud:
+        slot: 15
+        page: 2
+        material: MUD
+        price: 18
+      clay:
+        slot: 16
+        page: 2
+        material: CLAY
+        price: 22
+      ice:
+        slot: 17
+        page: 2
+        material: PACKED_ICE
+        price: 30
+      prismarine:
+        slot: 18
+        page: 2
+        material: PRISMARINE
+        price: 45
+      sea_lantern:
+        slot: 19
+        page: 2
+        material: SEA_LANTERN
+        price: 120
+      honey:
+        slot: 20
+        page: 2
+        material: HONEY_BLOCK
+        price: 85

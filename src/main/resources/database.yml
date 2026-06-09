@@ -1,5 +1,12 @@
 # RarUtils — database connection settings
-# Change TYPE to switch between backends (MYSQL, SQLITE, REDIS, etc.)
+#
+# Cross-server setup:
+# - Set features.crossserver: true in config.yml
+# - Set cross-server.enabled: true below
+# - Give each backend a UNIQUE cross-server.server-name (Velocity/Bungee name)
+# - Point every backend at the SAME Redis host and SQLite file (or shared DB)
+# - Server display names live in rtp.yml, spawn.yml, and border.yml (not here)
+# - Redis is used for instant chat, RTP handoffs, sessions, and status alerts
 
 TYPE: SQLITE
 
@@ -16,57 +23,15 @@ sqlite:
   file: rarsmp.db
 
 redis:
+  enabled: true
   host: localhost
   port: 6379
   password: ''
   database: 0
   timeout: 5000
 
-# Cross-server settings for RTP and Spawn (Bungee/Velocity)
 cross-server:
   enabled: false
   server-name: ''
-
-  # Server display names used by /findplayer (shows SERVER <display-name>)
-  servers:
-    survival-eu:
-      display-name: EU Survival
-    spawn-1:
-      display-name: Spawn 1
-
-  rtp:
-    regions:
-      eu:
-        target: survival-eu
-        display-name: EU
-      eu-west:
-        target: survival-eu-west
-        display-name: EU WEST
-
-  spawn:
-    servers:
-      spawn-1:
-        target: spawn-1
-        display-name: Spawn 1
-      spawn-2:
-        target: spawn-2
-        display-name: Spawn 2
-
-  # Particle border — walk through a side to transfer when cross-server is enabled.
-  border:
-    enabled: true
-    world: world
-    min-x: -500
-    max-x: 500
-    min-z: -500
-    max-z: 500
-    links:
-      north:
-        server: survival-north
-      south:
-        server: survival-south
-      east:
-        server: survival-east
-      west:
-        server: survival-west
-    arrival-padding: 10
+  chat:
+    region: default

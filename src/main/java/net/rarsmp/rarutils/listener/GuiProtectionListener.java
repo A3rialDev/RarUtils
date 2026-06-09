@@ -24,10 +24,24 @@ public final class GuiProtectionListener implements Listener {
         if (!GuiUtil.hasPluginGuiOpen(player)) {
             return;
         }
+        InventoryHolder holder = event.getView().getTopInventory().getHolder();
+        if (GuiUtil.allowsBottomInventoryInteraction(holder)
+                && isBottomInventoryInteraction(event)) {
+            return;
+        }
         if (!GuiUtil.shouldBlockInventoryInteraction(event)) {
             return;
         }
         event.setCancelled(true);
+    }
+
+    private static boolean isBottomInventoryInteraction(InventoryClickEvent event) {
+        int topSize = event.getView().getTopInventory().getSize();
+        if (event.getRawSlot() >= topSize) {
+            return true;
+        }
+        return event.getClickedInventory() != null
+                && event.getClickedInventory() == event.getView().getBottomInventory();
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

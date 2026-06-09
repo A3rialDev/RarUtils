@@ -56,6 +56,14 @@ messages:
   no-permission:
     delivery: CHAT
     message: '{prefix} &cYou do not have permission to use this.'
+  transferring:
+    delivery: BOTH
+    message: '{prefix} &#AAAAAATeleporting to &#22ff5f{region}&#AAAAAA...'
+
+cross-server:
+  preload-radius-chunks: 2
+  join-teleport-timeout-ms: 2500
+  hide-during-teleport: true
 
 gui:
   title: '&8Random Teleport'
@@ -70,6 +78,7 @@ gui:
   items:
     overworld:
       enabled: true
+      opens-cross-server-gui: true
       material: GRASS_BLOCK
       slot: 11
       name: '&#22ff5f&lOverworld'
@@ -83,12 +92,87 @@ gui:
         - '&#22ff5f▸ &#AAAAAAPlayers &#22ff5f» &#22ff5f{players}'
         - '&#22ff5f▸ &#AAAAAAPing &#22ff5f» &#22ff5f{ping}ms'
         - '&7'
-        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to teleport'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to choose a region'
       radius: 5000
       send-to:
         type: WORLD
-        target: survival
         world: world
+      cross-server-gui:
+        title: '&8Overworld — Choose Region'
+        size: 27
+        close:
+          slot: 22
+          material: SKULL_BANNER_PATTERN
+          name: '&#FF0000&lClose'
+          lore:
+            - '&8Close'
+            - '&7'
+            - '&#FF0000Information:'
+            - '&fClick to close this menu'
+            - '&fYou can also press &7Escape'
+            - '&7'
+            - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to close'
+        regions:
+          eu:
+            slot: 11
+            name: '&#22ff5f&lEU'
+            material: GRASS_BLOCK
+            radius: 5000
+            lore:
+              - '&8Random Teleport'
+              - '&7'
+              - '&#22ff5fInformation:'
+              - '&#EFEF22&#FFFFFFTeleport to a random safe location'
+              - '&#EFEF22&#FFFFFFin the EU overworld.'
+              - '&7'
+              - '&#22ff5f▸ &#AAAAAAPlayers &#22ff5f» &#22ff5f{players}'
+              - '&#22ff5f▸ &#AAAAAAPing &#22ff5f» &#22ff5f{ping}ms'
+              - '&7'
+              - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to teleport'
+            send-to:
+              type: SERVER
+              target: survival-eu
+              world: world
+          na:
+            slot: 13
+            name: '&#22ff5f&lNA'
+            material: GRASS_BLOCK
+            radius: 5000
+            lore:
+              - '&8Random Teleport'
+              - '&7'
+              - '&#22ff5fInformation:'
+              - '&#EFEF22&#FFFFFFTeleport to a random safe location'
+              - '&#EFEF22&#FFFFFFin the NA overworld.'
+              - '&7'
+              - '&#22ff5f▸ &#AAAAAAPlayers &#22ff5f» &#22ff5f{players}'
+              - '&#22ff5f▸ &#AAAAAAPing &#22ff5f» &#22ff5f{ping}ms'
+              - '&7'
+              - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to teleport'
+            send-to:
+              type: SERVER
+              target: survival-na
+              world: world
+          asia:
+            slot: 15
+            name: '&#22ff5f&lASIA'
+            material: GRASS_BLOCK
+            radius: 5000
+            lore:
+              - '&8Random Teleport'
+              - '&7'
+              - '&#22ff5fInformation:'
+              - '&#EFEF22&#FFFFFFTeleport to a random safe location'
+              - '&#EFEF22&#FFFFFFin the Asia overworld.'
+              - '&7'
+              - '&#22ff5f▸ &#AAAAAAPlayers &#22ff5f» &#22ff5f{players}'
+              - '&#22ff5f▸ &#AAAAAAPing &#22ff5f» &#22ff5f{ping}ms'
+              - '&7'
+              - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to teleport'
+            send-to:
+              type: SERVER
+              target: survival-asia
+              world: world
 
     nether:
       enabled: true

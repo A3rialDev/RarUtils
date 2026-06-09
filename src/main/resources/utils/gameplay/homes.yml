@@ -90,7 +90,7 @@ messages:
     message: '{prefix} &cDeleted &f{name} &7from &#FFFFFF{player}&7''s homes.'
   delhome-usage:
     delivery: CHAT
-    message: '{prefix} &#AAAAAAUsage: &#55a3ff/delhome &#FFFFFF<name> &#888888| &#55a3ff/delhome &#FFFFFF<player> <name>'
+    message: '{prefix} &#AAAAAAUsage: &#55a3ff/delhome &#FFFFFF<name>'
 
 settings:
   default-limit: 3
@@ -215,11 +215,11 @@ confirmation:
   cancel:
     slot: 15
     material: RED_STAINED_GLASS_PANE
-    name: '&#FF5555&lCancel'
+    name: '&#FF0000&lCancel'
     lore:
       - '&8Your Homes'
       - '&7'
-      - '&#FF5555Information:'
+      - '&#FF0000Information:'
       - '&#EFEF22&#FFFFFFGo back without changes.'
       - '&7'
       - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to cancel'

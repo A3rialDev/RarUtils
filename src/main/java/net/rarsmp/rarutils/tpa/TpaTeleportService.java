@@ -25,8 +25,10 @@ public final class TpaTeleportService {
     public void startCountdown(Player movingPlayer, TpaRequest request) {
         FileConfiguration config = plugin.getTpaConfig();
         UUID uuid = movingPlayer.getUniqueId();
-        if (activeTeleports.containsKey(uuid)) {
-            cancelTeleport(movingPlayer, false);
+        if (plugin.getTeleportLockService().isTeleporting(movingPlayer)) {
+            MessageUtil.sendFeature(movingPlayer, config, "already-teleporting");
+            SoundUtil.play(movingPlayer, config, "already-teleporting");
+            return;
         }
         if (TeleportMovement.isFalling(movingPlayer)) {
             return;

@@ -1,0 +1,101 @@
+# RarUtils — /coinflip gambling
+
+prefix: '&#FFD700&lCOINFLIP &#888888▶'
+accent: '&#FFD700'
+sort-accent: '&#55AAFF'
+
+settings:
+  fee-percent: 10
+  animation-ticks: 3
+  animation-rounds: 24
+  list-slots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43]
+  refresh-slot: 4
+  prev-slot: 48
+  sort-slots: [9, 18, 27, 36]
+  next-slot: 50
+
+sounds:
+  ui-click:
+    sound: BLOCK_WOODEN_BUTTON_CLICK_OFF
+    volume: 0.8
+    pitch: 0.9
+  tick:
+    sound: BLOCK_NOTE_BLOCK_PLING
+    volume: 0.9
+    pitch: 1.4
+  win:
+    sound: ENTITY_PLAYER_LEVELUP
+    volume: 1.0
+    pitch: 1.2
+  fail:
+    sound: ENTITY_VILLAGER_NO
+    volume: 1.0
+    pitch: 0.8
+
+messages:
+  player-only:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Only players can use this command.'
+  usage:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAUsage: &#FFD700/coinflip &#FFFFFF<create|delete|toggle|list> [amount]'
+  created:
+    delivery: BOTH
+    message: '{prefix} &#AAAAAACreated coinflip for &#55FF55{amount}'
+  deleted:
+    delivery: BOTH
+    message: '{prefix} &#AAAAAADeleted your coinflip. Refunded &#55FF55{amount}'
+  no-active:
+    delivery: BOTH
+    message: '{prefix} &#FF5555You do not have an active coinflip.'
+  already-active:
+    delivery: BOTH
+    message: '{prefix} &#FF5555You already have a coinflip. Use &#FFFFFF/coinflip delete'
+  insufficient:
+    delivery: BOTH
+    message: '{prefix} &#FF5555You need &#FFFFFF{amount} &#FF5555to create that coinflip.'
+  broadcast-created:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{player} &#AAAAAAcreated a coinflip for &#55FF55{amount}'
+  broadcast-joined:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{player} &#AAAAAAjoined &#FFFFFF{creator}&#AAAAAA''s coinflip!'
+  broadcast-won:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{winner} &#AAAAAAwon &#55FF55{amount} &#AAAAAAagainst &#FFFFFF{loser}'
+  toggle-on:
+    delivery: ACTIONBAR
+    message: '{prefix} &#55FF55Coinflip broadcasts enabled'
+  toggle-off:
+    delivery: ACTIONBAR
+    message: '{prefix} &#FF5555Coinflip broadcasts disabled'
+  won:
+    delivery: ACTIONBAR
+    message: '{prefix} &#55FF55You won &#FFFFFF{amount}!'
+  lost:
+    delivery: ACTIONBAR
+    message: '{prefix} &#FF5555You lost &#FFFFFF{amount}'
+  cannot-self:
+    delivery: BOTH
+    message: '{prefix} &#FF5555You cannot join your own coinflip.'
+  not-enough-join:
+    delivery: BOTH
+    message: '{prefix} &#FF5555You need &#FFFFFF{amount} &#FF5555to join this coinflip.'
+  invalid-amount:
+    delivery: BOTH
+    message: '{prefix} &#FF5555Invalid amount.'
+
+gui:
+  list:
+    title: '&8Coinflips &7({page}/{pages})'
+    size: 54
+  confirm:
+    title: '&8Confirm Coinflip'
+    size: 27
+    head-slot: 13
+    cancel-slot: 11
+    confirm-slot: 15
+  animation:
+    title: '&8Flipping...'
+    size: 45
+    center-slot: 22

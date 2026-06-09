@@ -45,6 +45,10 @@ gui:
   size: 54
   settings-slots:
     - 10
+    - 11
+    - 12
+    - 13
+    - 14
   pages:
     - verbose-logging
     - command-debug
@@ -126,7 +130,7 @@ settings:
       lore:
         - '&8Status'
         - '&7'
-        - '&8Information:'
+        - '&#888888Information:'
         - '&fVerbose logging is off'
         - '&7'
         - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
@@ -171,7 +175,7 @@ settings:
       lore:
         - '&8Status'
         - '&7'
-        - '&8Information:'
+        - '&#888888Information:'
         - '&fCommand debug is off'
         - '&7'
         - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
@@ -216,7 +220,7 @@ settings:
       lore:
         - '&8Status'
         - '&7'
-        - '&8Information:'
+        - '&#888888Information:'
         - '&fFeature debug is off'
         - '&7'
         - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
@@ -261,7 +265,7 @@ settings:
       lore:
         - '&8Status'
         - '&7'
-        - '&8Information:'
+        - '&#888888Information:'
         - '&fSecurity bypass is off'
         - '&7'
         - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
@@ -307,7 +311,7 @@ settings:
       lore:
         - '&8Status'
         - '&7'
-        - '&8Information:'
+        - '&#888888Information:'
         - '&fServer status alerts are off'
         - '&7'
         - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'

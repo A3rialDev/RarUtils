@@ -33,9 +33,9 @@ public final class StaffSettingsGuiService {
     public void open(Player player, int page) {
         FileConfiguration config = plugin.getStaffSettingsConfig();
         int size = config.getInt("gui.size", 54);
-        List<String> pageSettings = config.getStringList("gui.pages");
-        int totalPages = Math.max(1, pageSettings.size());
+        int totalPages = SettingsGuiLayout.totalPages(config);
         int safePage = Math.max(0, Math.min(page, totalPages - 1));
+        List<String> pageSettings = SettingsGuiLayout.settingsOnPage(config, safePage);
 
         String titleRaw = config.getString("gui.title", "&8Staff Settings &7({page}/{pages})")
                 .replace("{page}", String.valueOf(safePage + 1))
@@ -47,11 +47,14 @@ public final class StaffSettingsGuiService {
 
         applyFillers(inventory);
 
-        if (!pageSettings.isEmpty() && safePage < pageSettings.size()) {
-            putSetting(player, inventory, config, pageSettings.get(safePage), 10);
+        for (int i = 0; i < pageSettings.size(); i++) {
+            int mainSlot = SettingsGuiLayout.mainSlotForIndex(config, i);
+            if (mainSlot >= 0) {
+                putSetting(player, inventory, config, pageSettings.get(i), mainSlot);
+            }
         }
 
-        putControls(inventory, config);
+        putControls(inventory, config, safePage, totalPages);
         player.openInventory(inventory);
     }
 
@@ -76,19 +79,22 @@ public final class StaffSettingsGuiService {
         }
     }
 
-    private void putControls(Inventory inventory, FileConfiguration config) {
-        putControl(inventory, config, "previous-page");
-        putControl(inventory, config, "information");
-        putControl(inventory, config, "next-page");
+    private void putControls(Inventory inventory, FileConfiguration config, int page, int totalPages) {
+        putControl(inventory, config, "previous-page", page > 0);
+        putControl(inventory, config, "information", true);
+        putControl(inventory, config, "next-page", page + 1 < totalPages);
     }
 
-    private void putControl(Inventory inventory, FileConfiguration config, String key) {
+    private void putControl(Inventory inventory, FileConfiguration config, String key, boolean enabled) {
         ConfigurationSection section = config.getConfigurationSection("gui.controls." + key);
         if (section == null) {
             return;
         }
         int slot = section.getInt("slot", -1);
         if (slot < 0 || slot >= inventory.getSize()) {
+            return;
+        }
+        if (!enabled && ("previous-page".equals(key) || "next-page".equals(key))) {
             return;
         }
         inventory.setItem(slot, buildItem(
@@ -117,11 +123,7 @@ public final class StaffSettingsGuiService {
         String display = name == null ? "" : name;
         meta.displayName(TextUtil.parseGuiItemName(display));
         if (loreLines != null && !loreLines.isEmpty()) {
-            List<Component> lore = new ArrayList<>(loreLines.size());
-            for (String line : loreLines) {
-                lore.add(TextUtil.parseGuiLore(line));
-            }
-            meta.lore(lore);
+            meta.lore(TextUtil.parseGuiLoreList(loreLines));
         }
         stack.setItemMeta(meta);
         return stack;
@@ -132,18 +134,7 @@ public final class StaffSettingsGuiService {
         GuiUtil.applyOutlineFillers(inventory, filler);
     }
 
-    public String settingKeyForPage(int page) {
-        List<String> pages = plugin.getStaffSettingsConfig().getStringList("gui.pages");
-        if (page < 0 || page >= pages.size()) {
-            return null;
-        }
-        return pages.get(page);
-    }
-
-    public int settingStatusSlot(String settingKey) {
-        ConfigurationSection section = plugin.getStaffSettingsConfig().getConfigurationSection("settings." + settingKey);
-        int main = 10;
-        int offset = section != null ? section.getInt("status-offset", 9) : 9;
-        return main + offset;
+    public String settingKeyForSlot(int page, int slot) {
+        return SettingsGuiLayout.settingKeyForSlot(plugin.getStaffSettingsConfig(), page, slot);
     }
 }

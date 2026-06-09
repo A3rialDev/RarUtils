@@ -24,19 +24,13 @@ public final class EconomyHistoryService {
     private final RarUtils plugin;
     private final List<EconomyHistoryEntry> entries = new ArrayList<>();
     private final AtomicLong nextId = new AtomicLong(1);
-    private File storageFile;
-
     public EconomyHistoryService(RarUtils plugin) {
         this.plugin = plugin;
     }
 
     public void load() {
         entries.clear();
-        storageFile = new File(plugin.getDataFolder(), "economy-history.yml");
-        if (!storageFile.exists()) {
-            return;
-        }
-        FileConfiguration config = YamlConfiguration.loadConfiguration(storageFile);
+        FileConfiguration config = plugin.getYamlBlobStore().loadYaml("economy-history", "economy-history.yml");
         long highestId = 0;
         for (Map<?, ?> raw : config.getMapList("entries")) {
             EconomyHistoryEntry entry = fromMap(raw);
@@ -49,20 +43,13 @@ public final class EconomyHistoryService {
     }
 
     public void save() {
-        if (storageFile == null) {
-            storageFile = new File(plugin.getDataFolder(), "economy-history.yml");
-        }
         FileConfiguration config = new YamlConfiguration();
         List<Map<String, Object>> serialized = new ArrayList<>(entries.size());
         for (EconomyHistoryEntry entry : entries) {
             serialized.add(toMap(entry));
         }
         config.set("entries", serialized);
-        try {
-            config.save(storageFile);
-        } catch (IOException exception) {
-            plugin.getLogger().log(Level.WARNING, "Could not save economy history", exception);
-        }
+        plugin.getYamlBlobStore().saveYamlSync("economy-history", config);
     }
 
     public void log(UUID targetUuid, String targetName, UUID actorUuid, String actorName,

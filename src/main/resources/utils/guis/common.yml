@@ -1,0 +1,13 @@
+# Shared GUI close button — skull charge pattern, red close label
+
+close-item:
+  material: SKULL_BANNER_PATTERN
+  name: '&#FF0000&lClose'
+  lore:
+    - '&8Close'
+    - '&7'
+    - '&#FF0000Information:'
+    - '&fClick to close this menu'
+    - '&fYou can also press &7Escape'
+    - '&7'
+    - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to close'

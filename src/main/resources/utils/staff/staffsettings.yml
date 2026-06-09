@@ -41,7 +41,7 @@ gui:
       material: BOOK
       name: '&#2ba9fb&lInformation'
       lore:
-        - '&8Information'
+        - '&8Staff Settings'
         - '&7'
         - '&#2ba9fbInformation:'
         - '&fStaff-only preferences'
@@ -99,7 +99,7 @@ settings:
       lore:
         - '&8Status'
         - '&7'
-        - '&8Information:'
+        - '&#888888Information:'
         - '&fVanished players stay hidden'
         - '&7'
         - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'

@@ -43,6 +43,10 @@ features:
   homes: true
   tpa: true
   economy: true
+  shop: true
+  guide: true
+  coinflip: true
+  stats: true
   nametags: true
   crates: true
   punish: true

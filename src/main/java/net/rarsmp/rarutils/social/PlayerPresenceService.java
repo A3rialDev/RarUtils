@@ -1,6 +1,7 @@
 package net.rarsmp.rarutils.social;
 
 import net.rarsmp.rarutils.RarUtils;
+import net.rarsmp.rarutils.crossserver.ServerDisplayNameService;
 import net.rarsmp.rarutils.util.AsyncExecutor;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
@@ -75,45 +76,8 @@ public final class PlayerPresenceService {
     }
 
     public String resolveDisplayName(String serverId) {
-        if (serverId == null || serverId.isBlank()) {
-            return serverId;
-        }
-        ConfigurationSection servers = plugin.getDatabaseService().getConfig()
-                .getConfigurationSection("cross-server.servers");
-        if (servers != null) {
-            ConfigurationSection section = servers.getConfigurationSection(serverId);
-            if (section != null) {
-                String display = section.getString("display-name");
-                if (display != null && !display.isBlank()) {
-                    return display;
-                }
-            }
-        }
-        ConfigurationSection rtp = plugin.getDatabaseService().getRtpRegions();
-        if (rtp != null) {
-            for (String key : rtp.getKeys(false)) {
-                ConfigurationSection section = rtp.getConfigurationSection(key);
-                if (section != null && serverId.equalsIgnoreCase(section.getString("target"))) {
-                    String display = section.getString("display-name");
-                    if (display != null && !display.isBlank()) {
-                        return display;
-                    }
-                }
-            }
-        }
-        ConfigurationSection spawn = plugin.getDatabaseService().getSpawnServers();
-        if (spawn != null) {
-            for (String key : spawn.getKeys(false)) {
-                ConfigurationSection section = spawn.getConfigurationSection(key);
-                if (section != null && serverId.equalsIgnoreCase(section.getString("target"))) {
-                    String display = section.getString("display-name");
-                    if (display != null && !display.isBlank()) {
-                        return display;
-                    }
-                }
-            }
-        }
-        return serverId;
+        ServerDisplayNameService labels = plugin.getServerDisplayNameService();
+        return labels != null ? labels.resolve(serverId) : serverId;
     }
 
     public void trackJoin(Player player) {

@@ -60,6 +60,12 @@ public final class ChatFilterListener implements Listener {
             return;
         }
 
+        if (chatFilterService.isSimilarRepeat(player, plain)) {
+            event.setCancelled(true);
+            warnSimilarMessage(player);
+            return;
+        }
+
         var blocked = chatFilterService.findBlockedWord(plain);
         if (blocked.isPresent()) {
             event.setCancelled(true);
@@ -77,7 +83,24 @@ public final class ChatFilterListener implements Listener {
             warnCapsLock(player);
         }
 
+        chatFilterService.rememberMessage(player, plain);
         chatFilterService.markChatted(player);
+    }
+
+    private void warnSimilarMessage(Player player) {
+        FileConfiguration config = plugin.getChatFilterConfig();
+        ConfigurationSection section = config.getConfigurationSection("similar-messages");
+        String prefix = config.getString("prefix", "&#2ba9fb&lCHAT &#888888▶");
+        String body = section != null
+                ? section.getString("message", "{prefix} &#FF5555Please do not send repeated or similar messages.")
+                : "{prefix} &#FF5555Please do not send repeated or similar messages.";
+        MessageDelivery delivery = section != null
+                ? MessageDelivery.fromConfig(section.getString("delivery", "BOTH"))
+                : MessageDelivery.BOTH;
+        plugin.getServer().getScheduler().runTask(plugin, () -> {
+            MessageUtil.sendPrefixed(player, prefix, body, delivery);
+            SoundUtil.play(player, section != null ? section : config, "sound");
+        });
     }
 
     private void warnCapsLock(Player player) {

@@ -1,0 +1,24 @@
+# RarUtils — cross-server world border
+# display-name on each link is shown in transfer messages and server status alerts.
+
+enabled: true
+world: world
+min-x: -500
+max-x: 500
+min-z: -500
+max-z: 500
+arrival-padding: 10
+
+links:
+  north:
+    server: survival-north
+    display-name: '&#22ff5f&lNORTH'
+  south:
+    server: survival-south
+    display-name: '&#22ff5f&lSOUTH'
+  east:
+    server: survival-east
+    display-name: '&#22ff5f&lEAST'
+  west:
+    server: survival-west
+    display-name: '&#22ff5f&lWEST'

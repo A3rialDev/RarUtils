@@ -18,24 +18,19 @@ import java.util.logging.Level;
 public final class SpawnStashRepository {
 
     private final RarUtils plugin;
-    private final File file;
     private final Map<Integer, SpawnStashData> stashes = new HashMap<>();
     private final Map<String, Integer> blockIndex = new HashMap<>();
     private int nextId = 1;
 
     public SpawnStashRepository(RarUtils plugin) {
         this.plugin = plugin;
-        this.file = new File(plugin.getDataFolder(), "data/spawn-stashes.yml");
     }
 
     public void load() {
         stashes.clear();
         blockIndex.clear();
         nextId = 1;
-        if (!file.exists()) {
-            return;
-        }
-        FileConfiguration config = YamlConfiguration.loadConfiguration(file);
+        FileConfiguration config = plugin.getYamlBlobStore().loadYaml("spawn-stashes", "data/spawn-stashes.yml");
         nextId = config.getInt("next-id", 1);
         if (config.getConfigurationSection("stashes") == null) {
             return;
@@ -97,12 +92,7 @@ public final class SpawnStashRepository {
             }
             config.set(path + ".frames", frames);
         }
-        try {
-            file.getParentFile().mkdirs();
-            config.save(file);
-        } catch (IOException ex) {
-            plugin.getLogger().log(Level.WARNING, "Failed to save spawn stashes", ex);
-        }
+        plugin.getYamlBlobStore().saveYamlSync("spawn-stashes", config);
     }
 
     public SpawnStashData register(SpawnStashData stash) {

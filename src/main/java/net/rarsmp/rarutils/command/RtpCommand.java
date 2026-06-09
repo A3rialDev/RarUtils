@@ -63,12 +63,14 @@ public final class RtpCommand implements CommandExecutor, TabCompleter {
         addIfMatches(options, "end", prefix);
         addIfMatches(options, "spawn", prefix);
 
-        if (plugin.getDatabaseService().isCrossServerEnabled()) {
-            ConfigurationSection regions = plugin.getDatabaseService().getRtpRegions();
-            if (regions != null) {
-                for (String key : regions.getKeys(false)) {
-                    addIfMatches(options, key, prefix);
-                }
+        ConfigurationSection regions = plugin.getRtpConfig()
+                .getConfigurationSection("gui.items.overworld.cross-server-gui.regions");
+        if (regions == null) {
+            regions = plugin.getRtpConfig().getConfigurationSection("gui.items.overworld.sub-gui.regions");
+        }
+        if (regions != null) {
+            for (String key : regions.getKeys(false)) {
+                addIfMatches(options, key, prefix);
             }
         }
         Collections.sort(options);

@@ -8,8 +8,6 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.EntityType;
 import org.bukkit.inventory.ItemStack;
 
-import java.io.File;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -20,20 +18,15 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class SpawnerRepository {
 
     private final RarUtils plugin;
-    private final File file;
     private final Map<String, SpawnerData> cache = new ConcurrentHashMap<>();
 
     public SpawnerRepository(RarUtils plugin) {
         this.plugin = plugin;
-        this.file = new File(plugin.getDataFolder(), "data/spawners-data.yml");
     }
 
     public void load() {
         cache.clear();
-        if (!file.exists()) {
-            return;
-        }
-        FileConfiguration config = YamlConfiguration.loadConfiguration(file);
+        FileConfiguration config = plugin.getYamlBlobStore().loadYaml("spawners-data", "data/spawners-data.yml");
         ConfigurationSection root = config.getConfigurationSection("spawners");
         if (root == null) {
             return;
@@ -65,10 +58,6 @@ public final class SpawnerRepository {
     }
 
     public void save() {
-        File parent = file.getParentFile();
-        if (parent != null && !parent.exists()) {
-            parent.mkdirs();
-        }
         FileConfiguration config = new YamlConfiguration();
         for (SpawnerData spawner : cache.values()) {
             String path = "spawners." + spawner.getLocationKey();
@@ -77,11 +66,7 @@ public final class SpawnerRepository {
             config.set(path + ".xp", spawner.getStoredXp());
             config.set(path + ".storage", new ArrayList<>(spawner.getStorage()));
         }
-        try {
-            config.save(file);
-        } catch (IOException ex) {
-            plugin.getLogger().warning("Failed to save spawners: " + ex.getMessage());
-        }
+        plugin.getYamlBlobStore().saveYamlSync("spawners-data", config);
     }
 
     public SpawnerData get(Location location) {

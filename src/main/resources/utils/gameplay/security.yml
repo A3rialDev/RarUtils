@@ -33,6 +33,47 @@ messages:
   stash-list-entry:
     delivery: CHAT
     message: ' &#888888- &#FFFFFF#{id} &#AAAAAA{world} &#FFFFFF{x}&#AAAAAA, &#FFFFFF{y}&#AAAAAA, &#FFFFFF{z} &#AAAAAA(&#FF8800{spawners} spawners&#AAAAAA, &#FF8800{expiry} min left&#AAAAAA)'
+  decoy-spawned:
+    delivery: BOTH
+    message: '{prefix} &#AAAAAASpawned decoy &#FFFFFF{name} &#AAAAAA(&#FF8800{seconds}s&#AAAAAA).'
+  decoy-failed:
+    delivery: BOTH
+    message: '{prefix} &#FF0000Could not spawn decoy here.'
+  decoy-usage:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAUsage: &#FF4444/spawnplayer'
+  decoy-unspawn-usage:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAUsage: &#FF4444/unspawnplayer all'
+  decoy-unspawned:
+    delivery: BOTH
+    message: '{prefix} &#AAAAAACleared &#FFFFFF{count} &#AAAAAAdecoy(s) nearby.'
+  decoy-unspawn-none:
+    delivery: BOTH
+    message: '{prefix} &#AAAAAANo decoys found nearby.'
+  decoy-list-header:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAActive decoys: &#FFFFFF{count}'
+  decoy-list-entry:
+    delivery: CHAT
+    message: ' &#888888- &#FFFFFF#{id} &#AAAAAA{name} &#FFFFFF{world} &#FFFFFF{x}&#AAAAAA, &#FFFFFF{y}&#AAAAAA, &#FFFFFF{z} &#AAAAAA(&#FF8800{seconds}s left&#AAAAAA)'
+
+spawn-player:
+  clear-radius: 48
+  lifetime-seconds: 30
+  expiry-check-ticks: 20
+  max-decoys: 64
+  names:
+    - Dream
+    - DrDonut
+    - Technoblade
+    - TommyInnit
+    - Tubbo
+    - Ranboo
+    - PewDiePie
+    - Sapnap
+    - GeorgeNotFound
+    - BadBoyHalo
 
 spawn-stash:
   clear-radius: 48
@@ -120,19 +161,19 @@ anti-xray:
   max-block-updates-per-player: 256
   chunk-radius: 4
   # Real ores/chests only appear within this many blocks (vanilla-like mining vision)
-  reveal-distance: 1.0
+  reveal-distance: 2.0
   # Extra margin when rebuilding the work queue after small movements
-  reveal-pad-offset: 0.75
+  reveal-pad-offset: 0.5
   min-y: -64
   max-y: 64
   fake-ores:
-    enabled: true
+    enabled: false
     # Only 1/sparse-step stone columns are candidates for fake ores (built once per chunk)
     sparse-step: 3
     # Chance stone/deepslate shows a fake ore when still within reveal distance (0.0 - 1.0)
-    density: 0.07
+    density: 0.0
     # Stone beyond reveal-distance always shows a fake ore to x-ray clients
-    beyond-reveal-always: true
+    beyond-reveal-always: false
     materials:
       - COAL_ORE
       - DEEPSLATE_COAL_ORE

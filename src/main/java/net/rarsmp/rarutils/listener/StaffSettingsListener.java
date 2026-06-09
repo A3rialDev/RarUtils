@@ -1,6 +1,7 @@
 package net.rarsmp.rarutils.listener;
 
 import net.rarsmp.rarutils.RarUtils;
+import net.rarsmp.rarutils.gui.SettingsGuiLayout;
 import net.rarsmp.rarutils.settings.StaffSettingsHolder;
 import net.rarsmp.rarutils.util.MessageDelivery;
 import net.rarsmp.rarutils.util.MessageUtil;
@@ -39,15 +40,13 @@ public final class StaffSettingsListener implements Listener {
         int infoSlot = controlSlot(config, "information", 49);
         int nextSlot = controlSlot(config, "next-page", 53);
 
-        String settingKey = plugin.getStaffSettingsGuiService().settingKeyForPage(holder.page());
-        int mainSlot = 10;
-        int statusSlot = settingKey != null ? plugin.getStaffSettingsGuiService().settingStatusSlot(settingKey) : -1;
+        String settingKey = plugin.getStaffSettingsGuiService().settingKeyForSlot(holder.page(), slot);
 
-        if (slot == infoSlot || slot == mainSlot) {
+        if (slot == infoSlot) {
             return;
         }
 
-        if (slot != previousSlot && slot != nextSlot && slot != statusSlot) {
+        if (slot != previousSlot && slot != nextSlot && settingKey == null) {
             return;
         }
 
@@ -63,7 +62,7 @@ public final class StaffSettingsListener implements Listener {
             plugin.getStaffSettingsGuiService().open(player, holder.page() + 1);
             return;
         }
-        if (slot == statusSlot && settingKey != null) {
+        if (settingKey != null && SettingsGuiLayout.isStatusSlot(config, holder.page(), slot)) {
             toggleSetting(player, settingKey, holder.page());
         }
     }
@@ -92,8 +91,7 @@ public final class StaffSettingsListener implements Listener {
     }
 
     private boolean hasNextPage(StaffSettingsHolder holder) {
-        int total = plugin.getStaffSettingsConfig().getStringList("gui.pages").size();
-        return holder.page() + 1 < Math.max(1, total);
+        return holder.page() + 1 < SettingsGuiLayout.totalPages(plugin.getStaffSettingsConfig());
     }
 
     private int controlSlot(FileConfiguration config, String key, int fallback) {

@@ -1,6 +1,7 @@
 package net.rarsmp.rarutils.listener;
 
 import net.rarsmp.rarutils.RarUtils;
+import net.rarsmp.rarutils.gui.SettingsGuiLayout;
 import net.rarsmp.rarutils.security.SecurityUtil;
 import net.rarsmp.rarutils.settings.DevSettingsHolder;
 import net.rarsmp.rarutils.util.MessageDelivery;
@@ -40,15 +41,13 @@ public final class DevSettingsListener implements Listener {
         int infoSlot = controlSlot(config, "information", 49);
         int nextSlot = controlSlot(config, "next-page", 53);
 
-        String settingKey = plugin.getDevSettingsGuiService().settingKeyForPage(holder.page());
-        int mainSlot = settingMainSlot(config);
-        int statusSlot = settingKey != null ? plugin.getDevSettingsGuiService().settingStatusSlot(settingKey) : -1;
+        String settingKey = plugin.getDevSettingsGuiService().settingKeyForSlot(holder.page(), slot);
 
-        if (slot == infoSlot || slot == mainSlot) {
+        if (slot == infoSlot) {
             return;
         }
 
-        if (slot != previousSlot && slot != nextSlot && slot != statusSlot) {
+        if (slot != previousSlot && slot != nextSlot && settingKey == null) {
             return;
         }
 
@@ -64,7 +63,7 @@ public final class DevSettingsListener implements Listener {
             plugin.getDevSettingsGuiService().open(player, holder.page() + 1);
             return;
         }
-        if (slot == statusSlot && settingKey != null) {
+        if (settingKey != null && SettingsGuiLayout.isStatusSlot(config, holder.page(), slot)) {
             toggleSetting(player, settingKey, holder.page());
         }
     }
@@ -93,8 +92,7 @@ public final class DevSettingsListener implements Listener {
     }
 
     private boolean hasNextPage(DevSettingsHolder holder) {
-        int total = plugin.getDevSettingsConfig().getStringList("gui.pages").size();
-        return holder.page() + 1 < Math.max(1, total);
+        return holder.page() + 1 < SettingsGuiLayout.totalPages(plugin.getDevSettingsConfig());
     }
 
     private int controlSlot(FileConfiguration config, String key, int fallback) {
@@ -102,8 +100,4 @@ public final class DevSettingsListener implements Listener {
         return section != null ? section.getInt("slot", fallback) : fallback;
     }
 
-    private int settingMainSlot(FileConfiguration config) {
-        var slots = config.getIntegerList("gui.settings-slots");
-        return slots.isEmpty() ? 10 : slots.get(0);
-    }
 }

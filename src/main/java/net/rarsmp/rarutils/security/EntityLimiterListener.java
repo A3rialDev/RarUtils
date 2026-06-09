@@ -97,6 +97,14 @@ public final class EntityLimiterListener implements Listener {
         }
     }
 
+    public boolean isEntityLimitReached(Chunk chunk) {
+        if (!plugin.getSecurityConfig().getBoolean("entity-limiter.enabled", true)) {
+            return false;
+        }
+        int limit = plugin.getSecurityConfig().getInt("entity-limiter.max-entities-per-chunk", 48);
+        return countEntities(chunk) >= limit;
+    }
+
     private int countEntities(Chunk chunk) {
         int count = 0;
         for (Entity entity : chunk.getEntities()) {

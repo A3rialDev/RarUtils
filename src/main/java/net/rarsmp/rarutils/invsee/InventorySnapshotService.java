@@ -27,8 +27,6 @@ public final class InventorySnapshotService {
     private final List<InventorySnapshot> snapshots = new ArrayList<>();
     private final Map<UUID, String> lastFingerprint = new ConcurrentHashMap<>();
     private final AtomicLong nextId = new AtomicLong(1);
-    private File storageFile;
-
     public InventorySnapshotService(RarUtils plugin) {
         this.plugin = plugin;
     }
@@ -36,11 +34,8 @@ public final class InventorySnapshotService {
     public void load() {
         snapshots.clear();
         lastFingerprint.clear();
-        storageFile = new File(plugin.getDataFolder(), "data/inventory-snapshots.yml");
-        if (!storageFile.exists()) {
-            return;
-        }
-        FileConfiguration config = YamlConfiguration.loadConfiguration(storageFile);
+        FileConfiguration config = plugin.getYamlBlobStore()
+                .loadYaml("inventory-snapshots", "data/inventory-snapshots.yml");
         nextId.set(config.getLong("next-id", 1));
         List<Map<?, ?>> rawEntries = config.getMapList("entries");
         long highestId = 0;
@@ -55,9 +50,6 @@ public final class InventorySnapshotService {
     }
 
     public void save() {
-        if (storageFile == null) {
-            storageFile = new File(plugin.getDataFolder(), "data/inventory-snapshots.yml");
-        }
         FileConfiguration config = new YamlConfiguration();
         config.set("next-id", nextId.get());
         List<Map<String, Object>> serialized = new ArrayList<>(snapshots.size());
@@ -65,12 +57,7 @@ public final class InventorySnapshotService {
             serialized.add(toMap(snapshot));
         }
         config.set("entries", serialized);
-        try {
-            storageFile.getParentFile().mkdirs();
-            config.save(storageFile);
-        } catch (IOException exception) {
-            plugin.getLogger().log(Level.WARNING, "Could not save inventory snapshots", exception);
-        }
+        plugin.getYamlBlobStore().saveYamlSync("inventory-snapshots", config);
     }
 
     public void snapshot(Player player, InventorySnapshotReason reason) {

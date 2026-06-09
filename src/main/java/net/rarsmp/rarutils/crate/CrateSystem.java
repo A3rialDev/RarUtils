@@ -59,7 +59,6 @@ public class CrateSystem implements Listener, CommandExecutor, TabCompleter {
 
     private final RarUtils plugin;
     private final File configFile;
-    private final File dataFile;
     private FileConfiguration config;
     private FileConfiguration data;
 
@@ -80,7 +79,6 @@ public class CrateSystem implements Listener, CommandExecutor, TabCompleter {
     public CrateSystem(RarUtils plugin) {
         this.plugin = plugin;
         this.configFile = new File(plugin.getDataFolder(), "utils/gameplay/crates.yml");
-        this.dataFile = new File(plugin.getDataFolder(), "data/crates-data.yml");
         load();
     }
 
@@ -109,17 +107,8 @@ public class CrateSystem implements Listener, CommandExecutor, TabCompleter {
         if (!configFile.exists()) {
             plugin.saveResource("utils/gameplay/crates.yml", false);
         }
-        if (!dataFile.exists()) {
-            File parent = dataFile.getParentFile();
-            if (parent != null && !parent.exists()) parent.mkdirs();
-            try {
-                dataFile.createNewFile();
-            } catch (IOException ignored) {
-            }
-        }
-
         this.config = YamlConfiguration.loadConfiguration(configFile);
-        this.data = YamlConfiguration.loadConfiguration(dataFile);
+        this.data = plugin.getYamlBlobStore().loadYaml("crates-data", "data/crates-data.yml");
         this.crates.clear();
         this.virtualKeys.clear();
         this.locationToCrate.clear();
@@ -209,11 +198,7 @@ public class CrateSystem implements Listener, CommandExecutor, TabCompleter {
             for (KeyGrantLog log : e.getValue()) out.add(log.serialize());
             data.set("key-history." + e.getKey(), out);
         }
-        try {
-            data.save(dataFile);
-        } catch (IOException ex) {
-            plugin.getLogger().warning("Failed to save crates data: " + ex.getMessage());
-        }
+        plugin.getYamlBlobStore().saveYamlSync("crates-data", data);
     }
 
     private void createCrateTablesIfNeeded() {
@@ -616,7 +601,7 @@ public class CrateSystem implements Listener, CommandExecutor, TabCompleter {
 
         if (safePage > 0) inv.setItem(45, nav("&#FF5555Previous", Material.RED_SHULKER_BOX));
         if (safePage < maxPage) inv.setItem(53, nav("&#55FF55Next", Material.LIME_SHULKER_BOX));
-        inv.setItem(49, nav("&#FF5555Close", Material.BARRIER));
+        inv.setItem(49, nav("&#FF0000&lClose", Material.SKULL_BANNER_PATTERN));
         viewer.openInventory(inv);
     }
 

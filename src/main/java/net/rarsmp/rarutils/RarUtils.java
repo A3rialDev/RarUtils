@@ -67,14 +67,27 @@ import net.rarsmp.rarutils.security.ObfuscationService;
 import net.rarsmp.rarutils.security.RedstoneLimiterListener;
 import net.rarsmp.rarutils.security.SecurityMoveListener;
 import net.rarsmp.rarutils.security.SecurityProtectionListener;
+import net.rarsmp.rarutils.security.SpawnPlayerDecoyListener;
+import net.rarsmp.rarutils.security.SpawnPlayerDecoyService;
 import net.rarsmp.rarutils.security.SpawnStashService;
+import net.rarsmp.rarutils.security.command.SpawnPlayerCommand;
 import net.rarsmp.rarutils.security.command.SpawnStashCommand;
+import net.rarsmp.rarutils.security.command.UnspawnPlayerCommand;
 import net.rarsmp.rarutils.security.command.UnspawnStashCommand;
 import net.rarsmp.rarutils.crossserver.CrossServerBorderListener;
 import net.rarsmp.rarutils.crossserver.CrossServerJoinListener;
+import net.rarsmp.rarutils.crossserver.CrossServerLoginListener;
 import net.rarsmp.rarutils.crossserver.CrossServerParticleTask;
 import net.rarsmp.rarutils.crossserver.CrossServerService;
+import net.rarsmp.rarutils.crossserver.CrossServerSessionListener;
+import net.rarsmp.rarutils.crossserver.CrossServerSessionService;
+import net.rarsmp.rarutils.crossserver.CrossRegionChatService;
+import net.rarsmp.rarutils.crossserver.CrossServerRtpService;
+import net.rarsmp.rarutils.crossserver.ServerDisplayNameService;
 import net.rarsmp.rarutils.crossserver.ServerStatusMonitorService;
+import net.rarsmp.rarutils.service.RedisService;
+import net.rarsmp.rarutils.command.HideChatCommand;
+import net.rarsmp.rarutils.command.ToggleMsgCommand;
 import net.rarsmp.rarutils.command.ServerStatusDismissCommand;
 import net.rarsmp.rarutils.crossserver.command.TpBorderCommand;
 import net.rarsmp.rarutils.crate.ScheduledKeyAllService;
@@ -92,7 +105,25 @@ import net.rarsmp.rarutils.spawner.SpawnerBlockListener;
 import net.rarsmp.rarutils.spawner.SpawnerGuiListener;
 import net.rarsmp.rarutils.spawner.SpawnerGuiService;
 import net.rarsmp.rarutils.spawner.SpawnerService;
+import net.rarsmp.rarutils.spawner.command.ClearSpawnersCommand;
 import net.rarsmp.rarutils.spawner.command.SpawnersCommand;
+import net.rarsmp.rarutils.shop.ShopGuiService;
+import net.rarsmp.rarutils.shop.command.ShopCommand;
+import net.rarsmp.rarutils.shop.ShopGuiListener;
+import net.rarsmp.rarutils.guide.GuideGuiService;
+import net.rarsmp.rarutils.guide.GuideGuiListener;
+import net.rarsmp.rarutils.guide.command.GuideCommand;
+import net.rarsmp.rarutils.coinflip.CoinflipService;
+import net.rarsmp.rarutils.coinflip.CoinflipGuiService;
+import net.rarsmp.rarutils.coinflip.CoinflipGuiListener;
+import net.rarsmp.rarutils.coinflip.command.CoinflipCommand;
+import net.rarsmp.rarutils.stats.LeaderboardGuiService;
+import net.rarsmp.rarutils.stats.PlayerStatsListener;
+import net.rarsmp.rarutils.stats.PlayerStatsService;
+import net.rarsmp.rarutils.stats.StatsGuiListener;
+import net.rarsmp.rarutils.stats.StatsGuiService;
+import net.rarsmp.rarutils.stats.command.LeaderboardsCommand;
+import net.rarsmp.rarutils.stats.command.StatsCommand;
 import net.rarsmp.rarutils.shardshop.AfkGuiListener;
 import net.rarsmp.rarutils.shardshop.AfkGuiService;
 import net.rarsmp.rarutils.shardshop.AfkRewardService;
@@ -205,6 +236,7 @@ import net.rarsmp.rarutils.listener.StaffChatListener;
 import net.rarsmp.rarutils.listener.StaffHistoryListener;
 import net.rarsmp.rarutils.listener.DevModeListener;
 import net.rarsmp.rarutils.listener.DevSettingsListener;
+import net.rarsmp.rarutils.listener.CrossRegionChatListener;
 import net.rarsmp.rarutils.listener.ServerStatusMonitorListener;
 import net.rarsmp.rarutils.listener.StaffSettingsListener;
 
@@ -214,6 +246,7 @@ import net.rarsmp.rarutils.service.AdminSettingsService;
 import net.rarsmp.rarutils.service.LastLocationService;
 import net.rarsmp.rarutils.service.RtpTeleportService;
 import net.rarsmp.rarutils.service.SpawnTeleportService;
+import net.rarsmp.rarutils.service.TeleportLockService;
 import net.rarsmp.rarutils.rtp.RtpCooldownService;
 import net.rarsmp.rarutils.rtp.RtpWorldToggleService;
 import net.rarsmp.rarutils.spawn.SpawnCooldownService;
@@ -224,6 +257,7 @@ import net.rarsmp.rarutils.service.CommandCooldownService;
 import net.rarsmp.rarutils.service.CommandBlockerService;
 
 import net.rarsmp.rarutils.service.DatabaseService;
+import net.rarsmp.rarutils.storage.YamlBlobStore;
 
 import net.rarsmp.rarutils.service.GamemodeGrantService;
 import net.rarsmp.rarutils.service.LinkService;
@@ -315,6 +349,10 @@ public final class RarUtils extends JavaPlugin {
 
     private FileConfiguration spawnConfig;
 
+    private FileConfiguration borderConfig;
+
+    private FileConfiguration commonGuiConfig;
+
     private FileConfiguration warpsConfig;
 
     private FileConfiguration homesConfig;
@@ -331,6 +369,22 @@ public final class RarUtils extends JavaPlugin {
 
     private FileConfiguration socialConfig;
 
+    private FileConfiguration shopConfig;
+
+    private FileConfiguration guideConfig;
+
+    private FileConfiguration coinflipConfig;
+
+    private FileConfiguration statsConfig;
+
+    private FileConfiguration leaderboardsConfig;
+
+    private PlayerStatsService playerStatsService;
+
+    private StatsGuiService statsGuiService;
+
+    private LeaderboardGuiService leaderboardGuiService;
+
 
 
 
@@ -339,6 +393,8 @@ public final class RarUtils extends JavaPlugin {
     private AsyncExecutor asyncExecutor;
 
     private DatabaseService databaseService;
+
+    private YamlBlobStore yamlBlobStore;
 
     private LinkService linkService;
 
@@ -410,6 +466,8 @@ public final class RarUtils extends JavaPlugin {
 
     private RtpTeleportService rtpTeleportService;
 
+    private TeleportLockService teleportLockService;
+
     private SpawnCooldownService spawnCooldownService;
 
     private SpawnGuiService spawnGuiService;
@@ -478,20 +536,33 @@ public final class RarUtils extends JavaPlugin {
 
     private SpawnerService spawnerService;
 
+    private ShopGuiService shopGuiService;
+
+    private GuideGuiService guideGuiService;
+
+    private CoinflipService coinflipService;
+
+    private CoinflipGuiService coinflipGuiService;
+
     private SpawnerGuiService spawnerGuiService;
 
     private PlayerPresenceService playerPresenceService;
 
     private PrivateMessageService privateMessageService;
 
+    private RedisService redisService;
     private CrossServerService crossServerService;
     private ServerStatusMonitorService serverStatusMonitorService;
-
+    private CrossRegionChatService crossRegionChatService;
+    private CrossServerRtpService crossServerRtpService;
     private CrossServerParticleTask crossServerParticleTask;
+    private CrossServerSessionService crossServerSessionService;
+    private ServerDisplayNameService serverDisplayNameService;
 
     private FileConfiguration securityConfig;
 
     private SpawnStashService spawnStashService;
+    private SpawnPlayerDecoyService spawnPlayerDecoyService;
 
     private ObfuscationService obfuscationService;
 
@@ -534,10 +605,13 @@ public final class RarUtils extends JavaPlugin {
         saveDefaultConfig();
 
         reloadPluginConfigs();
+        serverDisplayNameService = new ServerDisplayNameService(this);
+        serverDisplayNameService.reload();
 
 
 
         featureManager = new FeatureManager(this);
+        teleportLockService = new TeleportLockService(this);
 
         asyncExecutor = new AsyncExecutor(this);
         asyncExecutor.start();
@@ -548,7 +622,12 @@ public final class RarUtils extends JavaPlugin {
 
         databaseService.connect();
 
-
+        yamlBlobStore = new YamlBlobStore(this);
+        try {
+            yamlBlobStore.connect();
+        } catch (Exception ex) {
+            getLogger().log(java.util.logging.Level.SEVERE, "Failed to open plugin data store", ex);
+        }
 
         linkService = new LinkService(this);
 
@@ -708,6 +787,25 @@ public final class RarUtils extends JavaPlugin {
             }
         }
 
+        if (featureManager.isEnabled("shop") && economyService != null) {
+            shopGuiService = new ShopGuiService(this);
+        }
+
+        if (featureManager.isEnabled("guide")) {
+            guideGuiService = new GuideGuiService(this);
+        }
+
+        if (featureManager.isEnabled("stats")) {
+            playerStatsService = new PlayerStatsService(this);
+            statsGuiService = new StatsGuiService(this);
+            leaderboardGuiService = new LeaderboardGuiService(this);
+        }
+
+        if (featureManager.isEnabled("coinflip") && economyService != null) {
+            coinflipService = new CoinflipService(this);
+            coinflipGuiService = new CoinflipGuiService(this);
+        }
+
         if (featureManager.isEnabled("nametags")) {
             nameTagService = NameTagLoader.create(this);
             if (nameTagService != null) {
@@ -749,23 +847,14 @@ public final class RarUtils extends JavaPlugin {
             }
         }
 
-        if (featureManager.isEnabled("crossserver")) {
-            try {
-                crossServerService = new CrossServerService(this, asyncExecutor);
-                crossServerService.start();
-                serverStatusMonitorService = new ServerStatusMonitorService(this);
-                serverStatusMonitorService.start();
-                crossServerParticleTask = new CrossServerParticleTask(this);
-                crossServerParticleTask.runTaskTimer(this, 8L, 8L);
-            } catch (Exception ex) {
-                getLogger().severe("Failed to initialize cross-server features: " + ex.getMessage());
-            }
-        }
+        startCrossServerServices();
 
         if (featureManager.isEnabled("security")) {
             spawnStashService = new SpawnStashService(this);
             spawnStashService.load();
             spawnStashService.start();
+            spawnPlayerDecoyService = new SpawnPlayerDecoyService(this);
+            spawnPlayerDecoyService.start();
             obfuscationService = new ObfuscationService(this);
             obfuscationService.start();
             entityLimiterListener = new EntityLimiterListener(this);
@@ -911,6 +1000,26 @@ public final class RarUtils extends JavaPlugin {
             }
         }
 
+        if (featureManager.isEnabled("shop") && shopGuiService != null) {
+            getServer().getPluginManager().registerEvents(new ShopGuiListener(this), this);
+        }
+
+        if (featureManager.isEnabled("guide") && guideGuiService != null) {
+            getServer().getPluginManager().registerEvents(new GuideGuiListener(this), this);
+        }
+
+        if (featureManager.isEnabled("coinflip") && coinflipGuiService != null) {
+            getServer().getPluginManager().registerEvents(new CoinflipGuiListener(this), this);
+        }
+
+        if (featureManager.isEnabled("stats") && playerStatsService != null) {
+            getServer().getPluginManager().registerEvents(new PlayerStatsListener(this), this);
+            getServer().getPluginManager().registerEvents(new StatsGuiListener(this), this);
+            for (org.bukkit.entity.Player online : getServer().getOnlinePlayers()) {
+                playerStatsService.loadPlayer(online);
+            }
+        }
+
         if (featureManager.isEnabled("nametags") && nameTagService != null) {
             // listeners registered inside NameTagService.enable()
         }
@@ -932,12 +1041,13 @@ public final class RarUtils extends JavaPlugin {
             getServer().getPluginManager().registerEvents(new PlayerPresenceListener(this), this);
         }
 
-        if (featureManager.isEnabled("crossserver") && crossServerService != null) {
+        if (featureManager.isEnabled("crossserver")) {
             getServer().getPluginManager().registerEvents(new CrossServerBorderListener(this), this);
             getServer().getPluginManager().registerEvents(new CrossServerJoinListener(this), this);
-            if (serverStatusMonitorService != null) {
-                getServer().getPluginManager().registerEvents(new ServerStatusMonitorListener(this), this);
-            }
+            getServer().getPluginManager().registerEvents(new CrossServerLoginListener(this), this);
+            getServer().getPluginManager().registerEvents(new CrossServerSessionListener(this), this);
+            getServer().getPluginManager().registerEvents(new ServerStatusMonitorListener(this), this);
+            getServer().getPluginManager().registerEvents(new CrossRegionChatListener(this), this);
         }
 
         if (featureManager.isEnabled("security") && spawnStashService != null) {
@@ -946,6 +1056,9 @@ public final class RarUtils extends JavaPlugin {
             getServer().getPluginManager().registerEvents(new RedstoneLimiterListener(this), this);
             getServer().getPluginManager().registerEvents(entityLimiterListener, this);
             getServer().getPluginManager().registerEvents(new AntiDupeListener(this), this);
+            if (spawnPlayerDecoyService != null) {
+                getServer().getPluginManager().registerEvents(new SpawnPlayerDecoyListener(this), this);
+            }
         }
 
         if (featureManager.isEnabled("rtp") || featureManager.isEnabled("spawn")
@@ -966,6 +1079,10 @@ public final class RarUtils extends JavaPlugin {
 
         if (asyncExecutor != null) {
             asyncExecutor.flushDebouncedSaves();
+        }
+
+        if (yamlBlobStore != null) {
+            yamlBlobStore.close();
         }
 
         if (databaseService != null) {
@@ -1069,16 +1186,7 @@ public final class RarUtils extends JavaPlugin {
         if (privateMessageService != null) {
             privateMessageService.shutdown();
         }
-        if (crossServerParticleTask != null) {
-            crossServerParticleTask.cancel();
-            crossServerParticleTask = null;
-        }
-        if (serverStatusMonitorService != null) {
-            serverStatusMonitorService.shutdown();
-        }
-        if (crossServerService != null) {
-            crossServerService.shutdown();
-        }
+        stopCrossServerServices();
         if (entityLimiterListener != null) {
             entityLimiterListener.stop();
         }
@@ -1087,6 +1195,12 @@ public final class RarUtils extends JavaPlugin {
         }
         if (spawnStashService != null) {
             spawnStashService.shutdown();
+        }
+        if (playerStatsService != null) {
+            playerStatsService.shutdown();
+        }
+        if (spawnPlayerDecoyService != null) {
+            spawnPlayerDecoyService.shutdown();
         }
         if (inventorySnapshotService != null) {
             inventorySnapshotService.save();
@@ -1113,11 +1227,14 @@ public final class RarUtils extends JavaPlugin {
         super.reloadConfig();
 
         reloadPluginConfigs();
+        if (serverDisplayNameService == null) {
+            serverDisplayNameService = new ServerDisplayNameService(this);
+        }
+        serverDisplayNameService.reload();
 
         if (databaseService != null) {
-
             databaseService.reload();
-
+            restartCrossServerServices();
         }
 
         if (staffHistoryService != null) {
@@ -1283,6 +1400,10 @@ public final class RarUtils extends JavaPlugin {
 
         spawnConfig = ConfigLoader.load(this, "utils/gameplay/spawn.yml");
 
+        borderConfig = ConfigLoader.load(this, "utils/gameplay/border.yml");
+
+        commonGuiConfig = ConfigLoader.load(this, "utils/guis/common.yml");
+
         warpsConfig = ConfigLoader.load(this, "utils/gameplay/warps.yml");
 
         homesConfig = ConfigLoader.load(this, "utils/gameplay/homes.yml");
@@ -1302,11 +1423,30 @@ public final class RarUtils extends JavaPlugin {
 
         socialConfig = ConfigLoader.load(this, "utils/player/social.yml");
 
-        if (serverStatusMonitorService != null) {
-            serverStatusMonitorService.reload();
+        shopConfig = ConfigLoader.load(this, "utils/gameplay/shop.yml");
+        if (shopGuiService != null) {
+            shopGuiService.reload();
+        }
+
+        guideConfig = ConfigLoader.load(this, "utils/guis/guide.yml");
+        if (guideGuiService != null) {
+            guideGuiService.reload();
+        }
+
+        coinflipConfig = ConfigLoader.load(this, "utils/gameplay/coinflip.yml");
+
+        statsConfig = ConfigLoader.load(this, "utils/gameplay/stats.yml");
+        leaderboardsConfig = ConfigLoader.load(this, "utils/gameplay/leaderboards.yml");
+
+        if (rtpGuiService != null) {
+            rtpGuiService.invalidateRegionCache();
         }
 
         securityConfig = ConfigLoader.load(this, "utils/gameplay/security.yml");
+
+        if (serverDisplayNameService != null) {
+            serverDisplayNameService.reload();
+        }
 
     }
 
@@ -1323,6 +1463,10 @@ public final class RarUtils extends JavaPlugin {
         if (featureManager.isEnabled("settings")) {
             registerFeatureCommand("settings", "Open your personal settings.", null,
                     new SettingsCommand(this), null);
+            registerFeatureCommand("hidechat", "Toggle hiding public chat.", null,
+                    new HideChatCommand(this), null);
+            registerFeatureCommand("togglemsg", "Toggle private messages.", null,
+                    new ToggleMsgCommand(this), null);
             if (!featureManager.isEnabled("tpa")) {
                 registerFeatureCommand("tpauto", "Toggle teleport request auto-accept.", null,
                         new TpAutoCommand(this), null);
@@ -1616,6 +1760,26 @@ public final class RarUtils extends JavaPlugin {
             registerFeatureCommand("moneyhistory", "View a player's money history.", "rarutils.moneyhistory", new MoneyHistoryCommand(this), new MoneyHistoryCommand(this));
         }
 
+        if (featureManager.isEnabled("shop") && shopGuiService != null) {
+            registerFeatureCommand("shop", "Open the server shop.", "rarutils.shop", new ShopCommand(this), null);
+        }
+
+        if (featureManager.isEnabled("guide") && guideGuiService != null) {
+            registerFeatureCommand("guide", "Open the server guide.", "rarutils.guide", new GuideCommand(this), null);
+        }
+
+        if (featureManager.isEnabled("coinflip") && coinflipService != null) {
+            CoinflipCommand coinflip = new CoinflipCommand(this);
+            registerFeatureCommand("coinflip", "Create or join coinflips.", "rarutils.coinflip", coinflip, coinflip);
+        }
+
+        if (featureManager.isEnabled("stats") && statsGuiService != null) {
+            StatsCommand stats = new StatsCommand(this);
+            registerFeatureCommand("stats", "View player statistics.", "rarutils.stats", stats, stats);
+            registerFeatureCommand("leaderboards", "View server leaderboards.", "rarutils.leaderboards",
+                    new LeaderboardsCommand(this), null);
+        }
+
         if (featureManager.isEnabled("punish")) {
             PunishCommand punish = new PunishCommand(this);
             registerFeatureCommand("punish", "Open punishment menu or punish players.", "rarutils.punish.use", punish, punish);
@@ -1658,6 +1822,9 @@ public final class RarUtils extends JavaPlugin {
         if (featureManager.isEnabled("spawners")) {
             SpawnersCommand spawners = new SpawnersCommand(this);
             registerFeatureCommand("spawners", "Spawner admin commands.", "rarutils.spawners.give", spawners, spawners);
+            ClearSpawnersCommand clearSpawners = new ClearSpawnersCommand(this);
+            registerFeatureCommand("clearspawners", "Clear nearby spawners.", "rarutils.spawners.clear",
+                    clearSpawners, clearSpawners);
         }
 
         if (featureManager.isEnabled("social")) {
@@ -1691,8 +1858,12 @@ public final class RarUtils extends JavaPlugin {
         if (featureManager.isEnabled("security")) {
             SpawnStashCommand spawnStash = new SpawnStashCommand(this);
             UnspawnStashCommand unspawnStash = new UnspawnStashCommand(this);
+            SpawnPlayerCommand spawnPlayer = new SpawnPlayerCommand(this);
+            UnspawnPlayerCommand unspawnPlayer = new UnspawnPlayerCommand(this);
             registerFeatureCommand("spawnstash", "Spawn a fake x-ray bait stash.", "rarutils.spawnstash", spawnStash, spawnStash);
             registerFeatureCommand("unspawnstash", "Remove fake stashes near you.", "rarutils.spawnstash", unspawnStash, unspawnStash);
+            registerFeatureCommand("spawnplayer", "Spawn a fake player decoy.", "rarutils.spawnplayer", spawnPlayer, spawnPlayer);
+            registerFeatureCommand("unspawnplayer", "Remove fake player decoys near you.", "rarutils.spawnplayer", unspawnPlayer, unspawnPlayer);
         }
 
     }
@@ -2127,6 +2298,10 @@ public final class RarUtils extends JavaPlugin {
         return spawnTeleportService;
     }
 
+    public TeleportLockService getTeleportLockService() {
+        return teleportLockService;
+    }
+
     public FileConfiguration getShardshopConfig() {
         return shardshopConfig;
     }
@@ -2263,6 +2438,10 @@ public final class RarUtils extends JavaPlugin {
         return databaseService;
     }
 
+    public YamlBlobStore getYamlBlobStore() {
+        return yamlBlobStore;
+    }
+
     public boolean isPunishBypass(Player player) {
         if (player == null || !player.hasPermission("rarutils.punish.bypass")) {
             return false;
@@ -2305,6 +2484,54 @@ public final class RarUtils extends JavaPlugin {
         return spawnersConfig;
     }
 
+    public FileConfiguration getShopConfig() {
+        return shopConfig;
+    }
+
+    public ShopGuiService getShopGuiService() {
+        return shopGuiService;
+    }
+
+    public FileConfiguration getGuideConfig() {
+        return guideConfig;
+    }
+
+    public GuideGuiService getGuideGuiService() {
+        return guideGuiService;
+    }
+
+    public FileConfiguration getCoinflipConfig() {
+        return coinflipConfig;
+    }
+
+    public CoinflipService getCoinflipService() {
+        return coinflipService;
+    }
+
+    public CoinflipGuiService getCoinflipGuiService() {
+        return coinflipGuiService;
+    }
+
+    public FileConfiguration getStatsConfig() {
+        return statsConfig;
+    }
+
+    public FileConfiguration getLeaderboardsConfig() {
+        return leaderboardsConfig;
+    }
+
+    public PlayerStatsService getPlayerStatsService() {
+        return playerStatsService;
+    }
+
+    public StatsGuiService getStatsGuiService() {
+        return statsGuiService;
+    }
+
+    public LeaderboardGuiService getLeaderboardGuiService() {
+        return leaderboardGuiService;
+    }
+
     public SpawnerService getSpawnerService() {
         return spawnerService;
     }
@@ -2333,6 +2560,83 @@ public final class RarUtils extends JavaPlugin {
         return serverStatusMonitorService;
     }
 
+    public CrossRegionChatService getCrossRegionChatService() {
+        return crossRegionChatService;
+    }
+
+    public RedisService getRedisService() {
+        return redisService;
+    }
+
+    public CrossServerRtpService getCrossServerRtpService() {
+        return crossServerRtpService;
+    }
+
+    public void startCrossServerServices() {
+        if (!featureManager.isEnabled("crossserver")) {
+            return;
+        }
+        stopCrossServerServices();
+        crossServerSessionService = new CrossServerSessionService(this);
+        try {
+            redisService = new RedisService(this);
+            redisService.connect();
+
+            if (!databaseService.isCrossServerEnabled()) {
+                return;
+            }
+
+            crossServerService = new CrossServerService(this, asyncExecutor);
+            crossServerService.start();
+
+            serverStatusMonitorService = new ServerStatusMonitorService(this);
+            serverStatusMonitorService.start();
+
+            crossRegionChatService = new CrossRegionChatService(this, asyncExecutor);
+            crossRegionChatService.start();
+
+            crossServerRtpService = new CrossServerRtpService(this);
+            crossServerRtpService.start();
+
+            crossServerParticleTask = new CrossServerParticleTask(this);
+            crossServerParticleTask.runTaskTimer(this, 8L, 8L);
+        } catch (Exception ex) {
+            getLogger().severe("Failed to initialize cross-server features: " + ex.getMessage());
+        }
+    }
+
+    public void stopCrossServerServices() {
+        if (crossServerParticleTask != null) {
+            crossServerParticleTask.cancel();
+            crossServerParticleTask = null;
+        }
+        if (crossRegionChatService != null) {
+            crossRegionChatService.shutdown();
+            crossRegionChatService = null;
+        }
+        if (serverStatusMonitorService != null) {
+            serverStatusMonitorService.shutdown();
+            serverStatusMonitorService = null;
+        }
+        if (crossServerRtpService != null) {
+            crossServerRtpService.shutdown();
+            crossServerRtpService = null;
+        }
+        if (crossServerService != null) {
+            crossServerService.shutdown();
+            crossServerService = null;
+        }
+        if (redisService != null) {
+            redisService.shutdown();
+            redisService = null;
+        }
+        crossServerSessionService = null;
+    }
+
+    public void restartCrossServerServices() {
+        getServer().getScheduler().runTask(this, this::startCrossServerServices);
+    }
+
     public FileConfiguration getSecurityConfig() {
         return securityConfig;
     }
@@ -2341,8 +2645,32 @@ public final class RarUtils extends JavaPlugin {
         return spawnStashService;
     }
 
+    public SpawnPlayerDecoyService getSpawnPlayerDecoyService() {
+        return spawnPlayerDecoyService;
+    }
+
+    public FileConfiguration getBorderConfig() {
+        return borderConfig;
+    }
+
+    public FileConfiguration getCommonGuiConfig() {
+        return commonGuiConfig;
+    }
+
+    public ServerDisplayNameService getServerDisplayNameService() {
+        return serverDisplayNameService;
+    }
+
+    public CrossServerSessionService getCrossServerSessionService() {
+        return crossServerSessionService;
+    }
+
     public ObfuscationService getObfuscationService() {
         return obfuscationService;
+    }
+
+    public EntityLimiterListener getEntityLimiterListener() {
+        return entityLimiterListener;
     }
 
     private void registerPlaceholders() {
@@ -2357,15 +2685,10 @@ public final class RarUtils extends JavaPlugin {
     }
 
     public List<String> getProxyServerNames() {
-        var servers = databaseService.getConfig().getConfigurationSection("cross-server.servers");
-        if (servers == null) {
+        if (serverDisplayNameService == null) {
             return Collections.emptyList();
         }
-        List<String> names = new ArrayList<>();
-        for (String key : servers.getKeys(false)) {
-            names.add(key);
-        }
-        return names;
+        return new ArrayList<>(serverDisplayNameService.knownServerIds());
     }
 
 }

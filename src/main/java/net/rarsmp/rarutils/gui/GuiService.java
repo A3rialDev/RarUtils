@@ -104,11 +104,7 @@ public final class GuiService {
         meta.displayName(TextUtil.parseGuiItemName(section.getString("name", "")));
         List<String> loreLines = section.getStringList("lore");
         if (!loreLines.isEmpty()) {
-            List<Component> lore = new ArrayList<>(loreLines.size());
-            for (String line : loreLines) {
-                lore.add(TextUtil.parseGuiLore(line));
-            }
-            meta.lore(lore);
+            meta.lore(TextUtil.parseGuiLoreList(loreLines));
         }
         if (material == Material.PLAYER_HEAD && meta instanceof SkullMeta skullMeta) {
             applySkullTexture(skullMeta, section.getString("texture"));

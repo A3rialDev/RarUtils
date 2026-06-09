@@ -30,8 +30,6 @@ public final class AltService implements Listener {
     private final RarUtils plugin;
     private final Map<UUID, PlayerRecord> players = new LinkedHashMap<>();
     private final Map<String, Set<UUID>> ipIndex = new LinkedHashMap<>();
-    private File storageFile;
-
     public AltService(RarUtils plugin) {
         this.plugin = plugin;
     }
@@ -39,12 +37,7 @@ public final class AltService implements Listener {
     public void load() {
         players.clear();
         ipIndex.clear();
-        storageFile = new File(plugin.getDataFolder(), "alts.yml");
-        if (!storageFile.exists()) {
-            return;
-        }
-
-        FileConfiguration config = YamlConfiguration.loadConfiguration(storageFile);
+        FileConfiguration config = plugin.getYamlBlobStore().loadYaml("alts", "alts.yml");
         if (!config.isConfigurationSection("players")) {
             return;
         }
@@ -62,9 +55,6 @@ public final class AltService implements Listener {
     }
 
     public void save() {
-        if (storageFile == null) {
-            storageFile = new File(plugin.getDataFolder(), "alts.yml");
-        }
         FileConfiguration config = new YamlConfiguration();
         for (PlayerRecord record : players.values()) {
             String path = "players." + record.uuid();
@@ -72,11 +62,7 @@ public final class AltService implements Listener {
             config.set(path + ".names", new ArrayList<>(record.knownNames()));
             config.set(path + ".ips", new ArrayList<>(record.ips()));
         }
-        try {
-            config.save(storageFile);
-        } catch (IOException exception) {
-            plugin.getLogger().log(Level.WARNING, "Could not save alts.yml", exception);
-        }
+        plugin.getYamlBlobStore().saveYamlSync("alts", config);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

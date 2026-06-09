@@ -70,6 +70,18 @@ public final class MsgCommand implements CommandExecutor, TabCompleter {
             return;
         }
 
+        if (plugin.getPlayerSettingsService().isEnabled(sender, "disable-msg")) {
+            MessageUtil.sendFeature(sender, plugin.getSocialConfig(), "msg-disabled-self");
+            SoundUtil.play(sender, plugin.getSocialConfig(), "fail");
+            return;
+        }
+        if (plugin.getPlayerSettingsService().isEnabled(target, "disable-msg")) {
+            MessageUtil.sendFeature(sender, plugin.getSocialConfig(), "msg-disabled-target",
+                    "{player}", target.getName());
+            SoundUtil.play(sender, plugin.getSocialConfig(), "fail");
+            return;
+        }
+
         var pm = plugin.getPrivateMessageService();
         UUID senderId = sender.getUniqueId();
         UUID targetId = target.getUniqueId();

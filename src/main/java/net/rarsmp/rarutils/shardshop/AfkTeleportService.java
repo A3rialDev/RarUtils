@@ -78,7 +78,7 @@ public final class AfkTeleportService {
 
     public void teleportToPoint(Player player, String pointId) {
         FileConfiguration config = plugin.getShardshopConfig();
-        if (activeTeleports.containsKey(player.getUniqueId())) {
+        if (plugin.getTeleportLockService().isTeleporting(player)) {
             MessageUtil.sendFeature(player, config, "already-teleporting");
             SoundUtil.play(player, config, "already-teleporting");
             return;
@@ -149,6 +149,12 @@ public final class AfkTeleportService {
     }
 
     private void beginTeleport(Player player, Location destination, boolean toAfk) {
+        if (plugin.getTeleportLockService().isTeleporting(player)) {
+            FileConfiguration config = plugin.getShardshopConfig();
+            MessageUtil.sendFeature(player, config, "already-teleporting");
+            SoundUtil.play(player, config, "already-teleporting");
+            return;
+        }
         Location startLoc = player.getLocation().clone();
         int countdownSeconds = Math.max(1, plugin.getShardshopConfig().getInt("teleport.countdown", 5));
         ActiveTeleport active = new ActiveTeleport(player.getUniqueId(), startLoc, countdownSeconds);

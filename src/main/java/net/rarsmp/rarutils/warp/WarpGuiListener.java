@@ -26,6 +26,9 @@ public final class WarpGuiListener implements Listener {
         if (!(event.getInventory().getHolder() instanceof WarpHolder)) {
             return;
         }
+        if (event.getClickedInventory() == null || event.getClickedInventory() != event.getView().getTopInventory()) {
+            return;
+        }
         event.setCancelled(true);
         ItemStack clicked = event.getCurrentItem();
         if (clicked == null || !clicked.hasItemMeta()) {

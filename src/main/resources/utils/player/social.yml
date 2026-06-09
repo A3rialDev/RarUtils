@@ -61,6 +61,12 @@ messages:
   msg-blocked-by-them:
     delivery: CHAT
     message: '{prefix} &#FF5555That player has blocked you.'
+  msg-disabled-self:
+    delivery: CHAT
+    message: '{prefix} &#FF5555You have private messages disabled.'
+  msg-disabled-target:
+    delivery: CHAT
+    message: '{prefix} &#FF5555{player} &#FF5555has private messages disabled.'
   msg-sent:
     delivery: CHAT
     message: '&#888888[&7To &#FFFFFF{player}&#888888] &#AAAAAA{message}'

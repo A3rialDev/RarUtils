@@ -16,6 +16,18 @@ messages:
   teleport-request-disabled:
     delivery: BOTH
     message: '{prefix} &cTeleportation requests auto-accept &cdisabled'
+  hide-chat-enabled:
+    delivery: BOTH
+    message: '{prefix} &cPublic chat is now &chidden'
+  hide-chat-disabled:
+    delivery: BOTH
+    message: '{prefix} &aPublic chat is now &avisible'
+  disable-msg-enabled:
+    delivery: BOTH
+    message: '{prefix} &cPrivate messages are now &cdisabled'
+  disable-msg-disabled:
+    delivery: BOTH
+    message: '{prefix} &aPrivate messages are now &aenabled'
 
 gui:
   title: '&8Settings &7({page}/{pages})'
@@ -51,6 +63,8 @@ gui:
     - 43
   pages:
     - teleport-request
+    - hide-chat
+    - disable-msg
 
   controls:
     previous-page:
@@ -70,7 +84,7 @@ gui:
       material: BOOK
       name: '&#2ba9fb&lInformation'
       lore:
-        - '&8Information'
+        - '&8Settings'
         - '&7'
         - '&#2ba9fbInformation:'
         - '&fPersonalize your gameplay'
@@ -132,8 +146,100 @@ settings:
       lore:
         - '&8Status'
         - '&7'
-        - '&8Information:'
+        - '&#888888Information:'
         - '&fAuto-accept is &cdisabled'
         - '&fYou must accept TPA manually'
         - '&7'
         - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
+
+  hide-chat:
+    prefix: '&#2ba9fb&lCHAT &#888888▶'
+    status-offset: 9
+    enabled:
+      material: BARRIER
+      name: '&#2ba9fb&lHide Chat'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#EFEF22 &fPublic chat is hidden for you'
+        - '&#EFEF22 &fCross-server chat is hidden too'
+        - '&7'
+        - '&#55FF55▶ &fStatus: &#55FF55Hidden'
+    disabled:
+      material: OAK_SIGN
+      name: '&#2ba9fb&lHide Chat'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#EFEF22 &fYou see public chat normally'
+        - '&#EFEF22 &fEnable below to hide all chat'
+        - '&7'
+        - '&#FF0055▶ &fStatus: &#FF0055Visible'
+    status-on:
+      material: LIME_DYE
+      name: '&#55FF55&lHidden'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#55FF55Information:'
+        - '&fChat is hidden'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to show chat'
+    status-off:
+      material: GRAY_DYE
+      name: '&#888888&lVisible'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#888888Information:'
+        - '&fChat is visible'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to hide chat'
+
+  disable-msg:
+    prefix: '&#55aaff&lMESSAGES &#888888▶'
+    status-offset: 9
+    enabled:
+      material: WRITTEN_BOOK
+      name: '&#55aaff&lPrivate Messages'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#EFEF22 &fYou cannot send or receive /msg'
+        - '&#EFEF22 &fUse the dye below to turn them back on'
+        - '&7'
+        - '&#FF5555▶ &fStatus: &#FF5555Disabled'
+    disabled:
+      material: WRITABLE_BOOK
+      name: '&#55aaff&lPrivate Messages'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#EFEF22 &fPrivate messages work normally'
+        - '&#EFEF22 &fDisable below to block /msg'
+        - '&7'
+        - '&#55FF55▶ &fStatus: &#55FF55Enabled'
+    status-on:
+      material: LIME_DYE
+      name: '&#FF5555&lDisabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#FF5555Information:'
+        - '&fPrivate messages are off'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
+    status-off:
+      material: GRAY_DYE
+      name: '&#55FF55&lEnabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#55FF55Information:'
+        - '&fPrivate messages are on'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'

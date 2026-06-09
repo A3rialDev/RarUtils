@@ -32,7 +32,7 @@ public final class HomeTeleportService {
 
     public void beginTeleport(Player player, UUID ownerUuid, String homeName, boolean instant) {
         FileConfiguration config = plugin.getHomesConfig();
-        if (activeTeleports.containsKey(player.getUniqueId())) {
+        if (plugin.getTeleportLockService().isTeleporting(player)) {
             MessageUtil.sendFeature(player, config, "already-teleporting");
             SoundUtil.play(player, config, "fail");
             return;
