@@ -16,9 +16,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 public final class DevSettingsGuiService {
 
@@ -29,55 +27,57 @@ public final class DevSettingsGuiService {
     }
 
     public void open(Player player) {
+        open(player, 0);
+    }
+
+    public void open(Player player, int page) {
         FileConfiguration config = plugin.getDevSettingsConfig();
         int size = config.getInt("gui.size", 54);
-        String titleRaw = config.getString("gui.title", "&8Dev Settings");
+        List<String> pageSettings = config.getStringList("gui.pages");
+        int totalPages = Math.max(1, pageSettings.size());
+        int safePage = Math.max(0, Math.min(page, totalPages - 1));
 
-        DevSettingsHolder holder = new DevSettingsHolder();
+        String titleRaw = config.getString("gui.title", "&8Dev Settings &7({page}/{pages})")
+                .replace("{page}", String.valueOf(safePage + 1))
+                .replace("{pages}", String.valueOf(totalPages));
+
+        DevSettingsHolder holder = new DevSettingsHolder(safePage);
         Inventory inventory = Bukkit.createInventory(holder, size, TextUtil.parse(titleRaw));
         holder.bind(inventory);
 
         applyFillers(inventory);
 
-        for (String settingKey : config.getStringList("gui.settings-order")) {
-            ConfigurationSection section = config.getConfigurationSection("settings." + settingKey);
-            if (section == null) {
-                continue;
-            }
-            putSetting(player, inventory, section, settingKey);
+        if (!pageSettings.isEmpty() && safePage < pageSettings.size()) {
+            putSetting(player, inventory, config, pageSettings.get(safePage), settingMainSlot(config));
         }
 
-        putDecorations(inventory, config);
-        putInformation(inventory, config);
+        putControls(inventory, config, safePage, totalPages);
         player.openInventory(inventory);
     }
 
-    public Map<Integer, String> statusSlots() {
-        FileConfiguration config = plugin.getDevSettingsConfig();
-        Map<Integer, String> slots = new HashMap<>();
-        for (String settingKey : config.getStringList("gui.settings-order")) {
-            ConfigurationSection section = config.getConfigurationSection("settings." + settingKey);
-            if (section == null) {
-                continue;
-            }
-            int mainSlot = section.getInt("slot", -1);
-            int statusSlot = mainSlot + section.getInt("status-offset", 9);
-            if (statusSlot >= 0) {
-                slots.put(statusSlot, settingKey);
-            }
+    public String settingKeyForPage(int page) {
+        List<String> pages = plugin.getDevSettingsConfig().getStringList("gui.pages");
+        if (page < 0 || page >= pages.size()) {
+            return null;
         }
-        return slots;
+        return pages.get(page);
     }
 
-    public int informationSlot() {
-        ConfigurationSection section = plugin.getDevSettingsConfig().getConfigurationSection("gui.controls.information");
-        return section != null ? section.getInt("slot", 49) : 49;
+    public int settingStatusSlot(String settingKey) {
+        ConfigurationSection section = plugin.getDevSettingsConfig().getConfigurationSection("settings." + settingKey);
+        int main = settingMainSlot(plugin.getDevSettingsConfig());
+        int offset = section != null ? section.getInt("status-offset", 9) : 9;
+        return main + offset;
     }
 
-    private void putSetting(Player player, Inventory inventory, ConfigurationSection section, String settingKey) {
+    private void putSetting(Player player, Inventory inventory, FileConfiguration config, String settingKey, int mainSlot) {
+        ConfigurationSection section = config.getConfigurationSection("settings." + settingKey);
+        if (section == null) {
+            return;
+        }
+
         DevSettingsService settings = plugin.getDevSettingsService();
         boolean enabled = settings.isEnabled(player, settingKey);
-        int mainSlot = section.getInt("slot", -1);
         int statusSlot = mainSlot + section.getInt("status-offset", 9);
 
         ConfigurationSection itemSection = section.getConfigurationSection(enabled ? "enabled" : "disabled");
@@ -90,37 +90,30 @@ public final class DevSettingsGuiService {
         }
     }
 
-    private void putDecorations(Inventory inventory, FileConfiguration config) {
-        ConfigurationSection controls = config.getConfigurationSection("gui.controls");
-        if (controls == null) {
-            return;
-        }
-        for (String key : controls.getKeys(false)) {
-            if (key.equals("information")) {
-                continue;
-            }
-            ConfigurationSection section = controls.getConfigurationSection(key);
-            if (section == null) {
-                continue;
-            }
-            int slot = section.getInt("slot", -1);
-            if (slot < 0 || slot >= inventory.getSize()) {
-                continue;
-            }
-            inventory.setItem(slot, buildItem(section));
-        }
+    private void putControls(Inventory inventory, FileConfiguration config, int page, int totalPages) {
+        putControl(inventory, config, "previous-page", page > 0);
+        putControl(inventory, config, "information", true);
+        putControl(inventory, config, "next-page", page + 1 < totalPages);
     }
 
-    private void putInformation(Inventory inventory, FileConfiguration config) {
-        ConfigurationSection section = config.getConfigurationSection("gui.controls.information");
+    private void putControl(Inventory inventory, FileConfiguration config, String key, boolean enabled) {
+        ConfigurationSection section = config.getConfigurationSection("gui.controls." + key);
         if (section == null) {
             return;
         }
-        int slot = section.getInt("slot", 49);
+        int slot = section.getInt("slot", -1);
         if (slot < 0 || slot >= inventory.getSize()) {
             return;
         }
         inventory.setItem(slot, buildItem(section));
+    }
+
+    private int settingMainSlot(FileConfiguration config) {
+        List<Integer> slots = config.getIntegerList("gui.settings-slots");
+        if (slots.isEmpty()) {
+            return 10;
+        }
+        return slots.get(0);
     }
 
     private ItemStack buildItem(ConfigurationSection section) {

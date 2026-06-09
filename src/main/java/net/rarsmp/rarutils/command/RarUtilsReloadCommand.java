@@ -2,7 +2,7 @@ package net.rarsmp.rarutils.command;
 
 import net.rarsmp.rarutils.RarUtils;
 import net.rarsmp.rarutils.crossserver.CrossServerRepository;
-import net.rarsmp.rarutils.util.MessageUtil;
+import net.rarsmp.rarutils.crossserver.CrossServerMessages;
 import net.rarsmp.rarutils.util.PluginMessages;
 import net.rarsmp.rarutils.util.TextUtil;
 import org.bukkit.Bukkit;
@@ -74,8 +74,7 @@ public final class RarUtilsReloadCommand implements CommandExecutor, TabComplete
                 sender.sendMessage(TextUtil.parse(plugin.getMessagesConfig().getString("prefix", "") + " &cCross-server database is not configured."));
                 return true;
             }
-            MessageUtil.sendFeature(player, plugin.getCrossServerConfig(), "transferring",
-                    "{server}", service.resolveDisplayName(target));
+            CrossServerMessages.sendTransferring(player, service.resolveDisplayName(target));
             service.connectPlayer(player, target);
             return true;
         }

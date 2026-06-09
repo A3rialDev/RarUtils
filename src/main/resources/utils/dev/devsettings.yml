@@ -4,6 +4,7 @@ prefix: '&#a855f7&lDEV &#888888▶'
 
 sounds:
   ui-click: UI_BUTTON_CLICK
+  page-turn: ITEM_BOOK_PAGE_TURN
   volume: 1.0
   pitch: 1.2
 
@@ -32,19 +33,39 @@ messages:
   security-bypass-disabled:
     delivery: ACTIONBAR
     message: '{prefix} &#FF5555Security bypass &#FF5555disabled'
+  server-status-alerts-enabled:
+    delivery: ACTIONBAR
+    message: '{prefix} &#55FF55Server status alerts &#55FF55enabled'
+  server-status-alerts-disabled:
+    delivery: ACTIONBAR
+    message: '{prefix} &#FF5555Server status alerts &#FF5555disabled'
 
 gui:
-  title: '&8Dev Settings'
+  title: '&8Dev Settings &7({page}/{pages})'
   size: 54
-  settings-order:
+  settings-slots:
+    - 10
+  pages:
     - verbose-logging
     - command-debug
     - feature-debug
     - security-bypass
+    - server-status-alerts
 
   controls:
+    previous-page:
+      slot: 45
+      material: ARROW
+      name: '&#a855f7&lPrevious Page'
+      lore:
+        - '&8Navigation'
+        - '&7'
+        - '&#a855f7Information:'
+        - '&fGo to the previous page'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to go back'
     information:
-      slot: 40
+      slot: 49
       material: BOOK
       name: '&#a855f7&lInformation'
       lore:
@@ -52,10 +73,20 @@ gui:
         - '&7'
         - '&fDeveloper-only preferences'
         - '&fClick the dye below each setting'
+    next-page:
+      slot: 53
+      material: ARROW
+      name: '&#a855f7&lNext Page'
+      lore:
+        - '&8Navigation'
+        - '&7'
+        - '&#a855f7Information:'
+        - '&fGo to the next page'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to continue'
 
 settings:
   verbose-logging:
-    slot: 10
     status-offset: 9
     enabled:
       material: WRITABLE_BOOK
@@ -101,7 +132,6 @@ settings:
         - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
 
   command-debug:
-    slot: 12
     status-offset: 9
     enabled:
       material: COMMAND_BLOCK
@@ -147,7 +177,6 @@ settings:
         - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
 
   feature-debug:
-    slot: 14
     status-offset: 9
     enabled:
       material: REDSTONE
@@ -193,7 +222,6 @@ settings:
         - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
 
   security-bypass:
-    slot: 16
     status-offset: 9
     enabled:
       material: SHIELD
@@ -235,5 +263,51 @@ settings:
         - '&7'
         - '&8Information:'
         - '&fSecurity bypass is off'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
+
+  server-status-alerts:
+    default: true
+    status-offset: 9
+    enabled:
+      material: BEACON
+      name: '&#ff8800&lServer Status Alerts'
+      lore:
+        - '&8Network'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFChat alerts when servers go offline'
+        - '&#FFFFFFor come back online'
+        - '&7'
+        - '&#55FF55▶ &fStatus: &#55FF55Enabled'
+    disabled:
+      material: BEACON
+      name: '&#ff8800&lServer Status Alerts'
+      lore:
+        - '&8Network'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFYou will not be notified about'
+        - '&#FFFFFFserver online/offline changes'
+        - '&7'
+        - '&#FF5555▶ &fStatus: &#FF5555Disabled'
+    status-on:
+      material: LIME_DYE
+      name: '&#55FF55&lEnabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#55FF55Information:'
+        - '&fYou receive server status alerts'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
+    status-off:
+      material: GRAY_DYE
+      name: '&#888888&lDisabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&8Information:'
+        - '&fServer status alerts are off'
         - '&7'
         - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'

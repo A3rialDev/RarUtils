@@ -6,7 +6,16 @@ import org.jetbrains.annotations.NotNull;
 
 public final class DevSettingsHolder implements InventoryHolder {
 
+    private final int page;
     private Inventory inventory;
+
+    public DevSettingsHolder(int page) {
+        this.page = page;
+    }
+
+    public int page() {
+        return page;
+    }
 
     public void bind(Inventory inventory) {
         this.inventory = inventory;

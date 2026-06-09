@@ -3,8 +3,8 @@ package net.rarsmp.rarutils.crossserver.command;
 import net.rarsmp.rarutils.RarUtils;
 import net.rarsmp.rarutils.crossserver.BorderDirection;
 import net.rarsmp.rarutils.util.PluginMessages;
-import net.rarsmp.rarutils.util.SoundUtil;
 import org.bukkit.Location;
+import org.bukkit.Sound;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -56,7 +56,7 @@ public final class TpBorderCommand implements CommandExecutor, TabCompleter {
             return true;
         }
         player.teleport(target);
-        SoundUtil.play(player, plugin.getCrossServerConfig(), "success");
+        player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BELL, 1.0f, 1.2f);
         return true;
     }
 

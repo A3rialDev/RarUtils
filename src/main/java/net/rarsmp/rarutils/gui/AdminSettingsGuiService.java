@@ -16,9 +16,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 public final class AdminSettingsGuiService {
 
@@ -29,54 +27,57 @@ public final class AdminSettingsGuiService {
     }
 
     public void open(Player player) {
-        FileConfiguration config = plugin.getAdminSettingsConfig();
-        int size = config.getInt("gui.size", 45);
-        String titleRaw = config.getString("gui.title", "&8Admin Settings");
+        open(player, 0);
+    }
 
-        AdminSettingsHolder holder = new AdminSettingsHolder();
+    public void open(Player player, int page) {
+        FileConfiguration config = plugin.getAdminSettingsConfig();
+        int size = config.getInt("gui.size", 54);
+        List<String> pageSettings = config.getStringList("gui.pages");
+        int totalPages = Math.max(1, pageSettings.size());
+        int safePage = Math.max(0, Math.min(page, totalPages - 1));
+
+        String titleRaw = config.getString("gui.title", "&8Admin Settings &7({page}/{pages})")
+                .replace("{page}", String.valueOf(safePage + 1))
+                .replace("{pages}", String.valueOf(totalPages));
+
+        AdminSettingsHolder holder = new AdminSettingsHolder(safePage);
         Inventory inventory = Bukkit.createInventory(holder, size, TextUtil.parse(titleRaw));
         holder.bind(inventory);
 
         applyFillers(inventory);
 
-        for (String settingKey : config.getStringList("gui.settings-order")) {
-            ConfigurationSection section = config.getConfigurationSection("settings." + settingKey);
-            if (section == null) {
-                continue;
-            }
-            putSetting(player, inventory, section, settingKey);
+        if (!pageSettings.isEmpty() && safePage < pageSettings.size()) {
+            putSetting(player, inventory, config, pageSettings.get(safePage), settingMainSlot(config));
         }
 
-        putInformation(inventory, config);
+        putControls(inventory, config, safePage, totalPages);
         player.openInventory(inventory);
     }
 
-    public Map<Integer, String> statusSlots() {
-        FileConfiguration config = plugin.getAdminSettingsConfig();
-        Map<Integer, String> slots = new HashMap<>();
-        for (String settingKey : config.getStringList("gui.settings-order")) {
-            ConfigurationSection section = config.getConfigurationSection("settings." + settingKey);
-            if (section == null) {
-                continue;
-            }
-            int mainSlot = section.getInt("slot", -1);
-            int statusSlot = mainSlot + section.getInt("status-offset", 9);
-            if (statusSlot >= 0) {
-                slots.put(statusSlot, settingKey);
-            }
+    public String settingKeyForPage(int page) {
+        List<String> pages = plugin.getAdminSettingsConfig().getStringList("gui.pages");
+        if (page < 0 || page >= pages.size()) {
+            return null;
         }
-        return slots;
+        return pages.get(page);
     }
 
-    public int informationSlot() {
-        ConfigurationSection section = plugin.getAdminSettingsConfig().getConfigurationSection("gui.controls.information");
-        return section != null ? section.getInt("slot", 40) : 40;
+    public int settingStatusSlot(String settingKey) {
+        ConfigurationSection section = plugin.getAdminSettingsConfig().getConfigurationSection("settings." + settingKey);
+        int main = settingMainSlot(plugin.getAdminSettingsConfig());
+        int offset = section != null ? section.getInt("status-offset", 9) : 9;
+        return main + offset;
     }
 
-    private void putSetting(Player player, Inventory inventory, ConfigurationSection section, String settingKey) {
+    private void putSetting(Player player, Inventory inventory, FileConfiguration config, String settingKey, int mainSlot) {
+        ConfigurationSection section = config.getConfigurationSection("settings." + settingKey);
+        if (section == null) {
+            return;
+        }
+
         AdminSettingsService settings = plugin.getAdminSettingsService();
         boolean enabled = settings.isEnabled(player, settingKey);
-        int mainSlot = section.getInt("slot", -1);
         int statusSlot = mainSlot + section.getInt("status-offset", 9);
 
         ConfigurationSection itemSection = section.getConfigurationSection(enabled ? "enabled" : "disabled");
@@ -89,16 +90,30 @@ public final class AdminSettingsGuiService {
         }
     }
 
-    private void putInformation(Inventory inventory, FileConfiguration config) {
-        ConfigurationSection section = config.getConfigurationSection("gui.controls.information");
+    private void putControls(Inventory inventory, FileConfiguration config, int page, int totalPages) {
+        putControl(inventory, config, "previous-page", page > 0);
+        putControl(inventory, config, "information", true);
+        putControl(inventory, config, "next-page", page + 1 < totalPages);
+    }
+
+    private void putControl(Inventory inventory, FileConfiguration config, String key, boolean enabled) {
+        ConfigurationSection section = config.getConfigurationSection("gui.controls." + key);
         if (section == null) {
             return;
         }
-        int slot = section.getInt("slot", 40);
+        int slot = section.getInt("slot", -1);
         if (slot < 0 || slot >= inventory.getSize()) {
             return;
         }
         inventory.setItem(slot, buildItem(section));
+    }
+
+    private int settingMainSlot(FileConfiguration config) {
+        List<Integer> slots = config.getIntegerList("gui.settings-slots");
+        if (slots.isEmpty()) {
+            return 10;
+        }
+        return slots.get(0);
     }
 
     private ItemStack buildItem(ConfigurationSection section) {
@@ -136,5 +151,3 @@ public final class AdminSettingsGuiService {
         GuiUtil.applyOutlineFillers(inventory, filler);
     }
 }
-
-

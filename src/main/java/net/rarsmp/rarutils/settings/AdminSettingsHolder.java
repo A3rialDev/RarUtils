@@ -6,7 +6,16 @@ import org.jetbrains.annotations.NotNull;
 
 public final class AdminSettingsHolder implements InventoryHolder {
 
+    private final int page;
     private Inventory inventory;
+
+    public AdminSettingsHolder(int page) {
+        this.page = page;
+    }
+
+    public int page() {
+        return page;
+    }
 
     public void bind(Inventory inventory) {
         this.inventory = inventory;

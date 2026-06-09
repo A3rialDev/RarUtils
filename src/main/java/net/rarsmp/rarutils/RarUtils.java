@@ -74,6 +74,8 @@ import net.rarsmp.rarutils.crossserver.CrossServerBorderListener;
 import net.rarsmp.rarutils.crossserver.CrossServerJoinListener;
 import net.rarsmp.rarutils.crossserver.CrossServerParticleTask;
 import net.rarsmp.rarutils.crossserver.CrossServerService;
+import net.rarsmp.rarutils.crossserver.ServerStatusMonitorService;
+import net.rarsmp.rarutils.command.ServerStatusDismissCommand;
 import net.rarsmp.rarutils.crossserver.command.TpBorderCommand;
 import net.rarsmp.rarutils.crate.ScheduledKeyAllService;
 import net.rarsmp.rarutils.hook.RarUtilsPlaceholderExpansion;
@@ -203,6 +205,7 @@ import net.rarsmp.rarutils.listener.StaffChatListener;
 import net.rarsmp.rarutils.listener.StaffHistoryListener;
 import net.rarsmp.rarutils.listener.DevModeListener;
 import net.rarsmp.rarutils.listener.DevSettingsListener;
+import net.rarsmp.rarutils.listener.ServerStatusMonitorListener;
 import net.rarsmp.rarutils.listener.StaffSettingsListener;
 
 import net.rarsmp.rarutils.service.AltService;
@@ -328,7 +331,6 @@ public final class RarUtils extends JavaPlugin {
 
     private FileConfiguration socialConfig;
 
-    private FileConfiguration crossServerConfig;
 
 
 
@@ -483,6 +485,7 @@ public final class RarUtils extends JavaPlugin {
     private PrivateMessageService privateMessageService;
 
     private CrossServerService crossServerService;
+    private ServerStatusMonitorService serverStatusMonitorService;
 
     private CrossServerParticleTask crossServerParticleTask;
 
@@ -750,9 +753,10 @@ public final class RarUtils extends JavaPlugin {
             try {
                 crossServerService = new CrossServerService(this, asyncExecutor);
                 crossServerService.start();
+                serverStatusMonitorService = new ServerStatusMonitorService(this);
+                serverStatusMonitorService.start();
                 crossServerParticleTask = new CrossServerParticleTask(this);
-                int interval = crossServerConfig.getInt("particles.interval-ticks", 8);
-                crossServerParticleTask.runTaskTimer(this, interval, interval);
+                crossServerParticleTask.runTaskTimer(this, 8L, 8L);
             } catch (Exception ex) {
                 getLogger().severe("Failed to initialize cross-server features: " + ex.getMessage());
             }
@@ -931,6 +935,9 @@ public final class RarUtils extends JavaPlugin {
         if (featureManager.isEnabled("crossserver") && crossServerService != null) {
             getServer().getPluginManager().registerEvents(new CrossServerBorderListener(this), this);
             getServer().getPluginManager().registerEvents(new CrossServerJoinListener(this), this);
+            if (serverStatusMonitorService != null) {
+                getServer().getPluginManager().registerEvents(new ServerStatusMonitorListener(this), this);
+            }
         }
 
         if (featureManager.isEnabled("security") && spawnStashService != null) {
@@ -1065,6 +1072,9 @@ public final class RarUtils extends JavaPlugin {
         if (crossServerParticleTask != null) {
             crossServerParticleTask.cancel();
             crossServerParticleTask = null;
+        }
+        if (serverStatusMonitorService != null) {
+            serverStatusMonitorService.shutdown();
         }
         if (crossServerService != null) {
             crossServerService.shutdown();
@@ -1292,7 +1302,9 @@ public final class RarUtils extends JavaPlugin {
 
         socialConfig = ConfigLoader.load(this, "utils/player/social.yml");
 
-        crossServerConfig = ConfigLoader.load(this, "utils/gameplay/crossserver.yml");
+        if (serverStatusMonitorService != null) {
+            serverStatusMonitorService.reload();
+        }
 
         securityConfig = ConfigLoader.load(this, "utils/gameplay/security.yml");
 
@@ -1672,6 +1684,8 @@ public final class RarUtils extends JavaPlugin {
         if (featureManager.isEnabled("crossserver")) {
             TpBorderCommand tpBorder = new TpBorderCommand(this);
             registerFeatureCommand("tpborder", "Teleport to the server border.", "rarutils.tpborder", tpBorder, tpBorder);
+            registerFeatureCommand("rarutilsdismissstatus", "Dismiss a server status alert.", null,
+                    new ServerStatusDismissCommand(this), null);
         }
 
         if (featureManager.isEnabled("security")) {
@@ -2311,12 +2325,12 @@ public final class RarUtils extends JavaPlugin {
         return privateMessageService;
     }
 
-    public FileConfiguration getCrossServerConfig() {
-        return crossServerConfig;
-    }
-
     public CrossServerService getCrossServerService() {
         return crossServerService;
+    }
+
+    public ServerStatusMonitorService getServerStatusMonitorService() {
+        return serverStatusMonitorService;
     }
 
     public FileConfiguration getSecurityConfig() {

@@ -42,7 +42,12 @@ public final class DevSettingsService {
     }
 
     public boolean isEnabled(Player player, String settingKey) {
-        return storage.getBoolean(path(player.getUniqueId(), settingKey), false);
+        return storage.getBoolean(path(player.getUniqueId(), settingKey), defaultFor(settingKey));
+    }
+
+    private boolean defaultFor(String settingKey) {
+        var section = plugin.getDevSettingsConfig().getConfigurationSection("settings." + settingKey);
+        return section != null && section.getBoolean("default", false);
     }
 
     public void setEnabled(Player player, String settingKey, boolean enabled) {

@@ -4,6 +4,7 @@ prefix: '&#FF0000&lADMIN &#888888▶'
 
 sounds:
   ui-click: UI_BUTTON_CLICK
+  page-turn: ITEM_BOOK_PAGE_TURN
   volume: 1.0
   pitch: 1.2
 
@@ -22,15 +23,28 @@ messages:
     message: '{prefix} &#FF5555Mute bypass &#FF5555disabled'
 
 gui:
-  title: '&8Admin Settings'
-  size: 45
-  settings-order:
+  title: '&8Admin Settings &7({page}/{pages})'
+  size: 54
+  settings-slots:
+    - 10
+  pages:
     - punishment-bypass
     - mute-bypass
 
   controls:
+    previous-page:
+      slot: 45
+      material: ARROW
+      name: '&#ff5555&lPrevious Page'
+      lore:
+        - '&8Navigation'
+        - '&7'
+        - '&#ff5555Information:'
+        - '&fGo to the previous page'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to go back'
     information:
-      slot: 40
+      slot: 49
       material: BOOK
       name: '&#ff5555&lInformation'
       lore:
@@ -39,10 +53,20 @@ gui:
         - '&#ff5555Information:'
         - '&fAdmin-only preferences'
         - '&fClick the dye below each setting'
+    next-page:
+      slot: 53
+      material: ARROW
+      name: '&#ff5555&lNext Page'
+      lore:
+        - '&8Navigation'
+        - '&7'
+        - '&#ff5555Information:'
+        - '&fGo to the next page'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to continue'
 
 settings:
   punishment-bypass:
-    slot: 11
     status-offset: 9
     enabled:
       material: SHIELD
@@ -88,7 +112,6 @@ settings:
         - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
 
   mute-bypass:
-    slot: 13
     status-offset: 9
     enabled:
       material: BELL

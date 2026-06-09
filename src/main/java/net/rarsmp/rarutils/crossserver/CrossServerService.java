@@ -4,7 +4,6 @@ import com.google.common.io.ByteArrayDataOutput;
 import com.google.common.io.ByteStreams;
 import net.rarsmp.rarutils.RarUtils;
 import net.rarsmp.rarutils.util.AsyncExecutor;
-import net.rarsmp.rarutils.util.MessageUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -175,15 +174,18 @@ public final class CrossServerService {
                 direction);
         repository.savePendingTransferSync(player.getUniqueId(), pending);
 
-        MessageUtil.sendFeature(player, plugin.getCrossServerConfig(), "transferring",
-                "{server}", resolveDisplayName(targetServer));
+        CrossServerMessages.sendTransferring(player, resolveDisplayName(targetServer));
         connectPlayer(player, targetServer);
     }
 
     public void pushBack(Player player, BorderSettings border, String messageKey) {
         Location clamped = clampInside(player.getLocation(), border);
         player.teleport(clamped);
-        MessageUtil.sendFeature(player, plugin.getCrossServerConfig(), messageKey);
+        if ("border-no-link".equals(messageKey)) {
+            CrossServerMessages.sendBorderNoLink(player);
+        } else if ("border-blocked".equals(messageKey)) {
+            CrossServerMessages.sendBorderBlocked(player);
+        }
     }
 
     public void connectPlayer(Player player, String server) {
@@ -220,8 +222,7 @@ public final class CrossServerService {
         if (!player.isOp() && !player.hasPermission("rarutils.crossserver.join-notify")) {
             return;
         }
-        MessageUtil.sendFeature(player, plugin.getCrossServerConfig(), "joined-server",
-                "{server}", resolveDisplayName(currentServerName()));
+        CrossServerMessages.sendJoinedServer(player, resolveDisplayName(currentServerName()));
     }
 
     public void heartbeat() {
@@ -233,10 +234,6 @@ public final class CrossServerService {
             return;
         }
         repository.heartbeat(serverId, resolveDisplayName(serverId));
-    }
-
-    public FileConfiguration getConfig() {
-        return plugin.getCrossServerConfig();
     }
 
     private static double clamp(double value, double min, double max) {

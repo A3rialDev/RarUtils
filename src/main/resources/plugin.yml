@@ -16,6 +16,9 @@ commands:
   rarutils:
     description: Reload RarUtils configs.
     usage: /rarutils <reload|move|state>
+  rarutilsdismissstatus:
+    description: Dismiss a server status alert.
+    usage: /rarutilsdismissstatus
   vanish:
     description: Toggle staff vanish.
     usage: /vanish
@@ -402,6 +405,8 @@ permissions:
   rarutils.tpborder:
     default: op
   rarutils.crossserver.join-notify:
+    default: op
+  rarutils.crossserver.status-notify:
     default: op
   rarutils.spawnstash:
     default: op
