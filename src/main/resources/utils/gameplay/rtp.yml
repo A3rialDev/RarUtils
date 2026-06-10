@@ -64,6 +64,15 @@ cross-server:
   preload-radius-chunks: 2
   join-teleport-timeout-ms: 2500
   hide-during-teleport: true
+  # The destination server resolves the safe spot and preloads its chunks during
+  # the countdown, then the player spawns directly there on arrival (no second
+  # "Loading Terrain"). This is the max extra wait after the countdown if the
+  # destination has not confirmed yet; after that the old after-join teleport
+  # is used as a fallback.
+  prepare-timeout-ms: 3000
+  # How long the destination keeps a prepared spot (and its chunks pinned)
+  # waiting for the player to arrive before giving it up.
+  prepared-expiry-seconds: 30
 
 gui:
   title: '&8Random Teleport'

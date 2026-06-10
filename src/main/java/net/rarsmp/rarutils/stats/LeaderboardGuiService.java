@@ -12,6 +12,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.SkullMeta;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public final class LeaderboardGuiService {
@@ -53,21 +54,16 @@ public final class LeaderboardGuiService {
             inventory.setItem(ENTRY_SLOTS.get(i), entryHead(entry, type, rank));
         }
 
-        for (LeaderboardType board : LeaderboardType.values()) {
-            int slot = categorySlot(config, board);
-            if (slot < 0 || slot >= inventory.getSize()) {
-                continue;
-            }
-            boolean active = board == type;
-            String accent = active ? "&#55AAFF" : "&#AAAAAA";
-            inventory.setItem(slot, namedItem(Material.HOPPER, accent + "&l" + stripColor(board.title()), List.of(
-                    "&8Leaderboards",
-                    "&7",
-                    "&#55AAFFInformation:",
-                    active ? "&fCurrently viewing" : "&fClick to view",
-                    "&7",
-                    "&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to select")));
-        }
+        inventory.setItem(config.getInt("gui.refresh-slot", 4), namedItem(Material.BELL,
+                "&#FFD700&lRefresh", List.of(
+                        "&8Leaderboards",
+                        "&7",
+                        "&#FFD700Information:",
+                        "&fRefresh the leaderboard",
+                        "&7",
+                        "&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to refresh")));
+
+        inventory.setItem(config.getInt("gui.sort-slot", 49), sortItem(type, config));
 
         inventory.setItem(config.getInt("gui.prev-slot", 48), arrow("&#FFD700&lPrevious Page", true));
         inventory.setItem(config.getInt("gui.next-slot", 50), arrow("&#FFD700&lNext Page", false));
@@ -75,18 +71,30 @@ public final class LeaderboardGuiService {
         viewer.openInventory(inventory);
     }
 
-    public LeaderboardType typeForSlot(int slot) {
-        FileConfiguration config = plugin.getLeaderboardsConfig();
-        for (LeaderboardType type : LeaderboardType.values()) {
-            if (categorySlot(config, type) == slot) {
-                return type;
-            }
-        }
-        return null;
+    public int sortSlot() {
+        return plugin.getLeaderboardsConfig().getInt("gui.sort-slot", 49);
     }
 
-    private int categorySlot(FileConfiguration config, LeaderboardType type) {
-        return config.getInt("gui.categories." + type.key() + ".slot", -1);
+    public int refreshSlot() {
+        return plugin.getLeaderboardsConfig().getInt("gui.refresh-slot", 4);
+    }
+
+    private ItemStack sortItem(LeaderboardType active, FileConfiguration config) {
+        String accent = config.getString("sort-accent", "&#55AAFF");
+        List<String> lore = new ArrayList<>();
+        lore.add("&8Leaderboards");
+        lore.add("&7");
+        lore.add(accent + "Current category:");
+        for (LeaderboardType type : LeaderboardType.values()) {
+            if (type == active) {
+                lore.add(accent + "▶ " + accent + type.loreLabel());
+            } else {
+                lore.add("&#AAAAAA▶ &#AAAAAA" + type.loreLabel());
+            }
+        }
+        lore.add("&7");
+        lore.add("&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to cycle");
+        return namedItem(Material.HOPPER, "&#55AAFF&lSort Leaderboard", lore);
     }
 
     private ItemStack entryHead(PlayerStats entry, LeaderboardType type, int rank) {
@@ -106,7 +114,7 @@ public final class LeaderboardGuiService {
                     "&8Leaderboard",
                     "&7",
                     "&#55AAFFInformation:",
-                    "&#FFFFFF" + stripColor(type.title()) + ": &#55FF55" + value)));
+                    "&#FFFFFF" + type.loreLabel() + ": &#55FF55" + value)));
             head.setItemMeta(meta);
         }
         return head;
@@ -117,7 +125,9 @@ public final class LeaderboardGuiService {
                 "&8Navigation",
                 "&7",
                 "&#FFD700Information:",
-                back ? "&fPrevious page" : "&fNext page"));
+                back ? "&fGo to the previous page" : "&fGo to the next page",
+                "&7",
+                "&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to navigate"));
     }
 
     private ItemStack namedItem(Material material, String name, List<String> lore) {

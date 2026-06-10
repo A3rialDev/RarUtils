@@ -45,4 +45,14 @@ public enum LeaderboardType {
         LeaderboardType[] values = values();
         return values[(ordinal() + 1) % values.length];
     }
+
+    public String loreLabel() {
+        return switch (this) {
+            case PLAYER_KILLS -> "Player Kills";
+            case MOB_KILLS -> "Mob Kills";
+            case DEATHS -> "Deaths";
+            case PLAYTIME -> "Playtime";
+            case BLOCKS -> "Blocks Broken";
+        };
+    }
 }

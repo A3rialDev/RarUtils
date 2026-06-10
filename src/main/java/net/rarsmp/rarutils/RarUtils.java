@@ -1041,14 +1041,12 @@ public final class RarUtils extends JavaPlugin {
             getServer().getPluginManager().registerEvents(new PlayerPresenceListener(this), this);
         }
 
-        if (featureManager.isEnabled("crossserver")) {
-            getServer().getPluginManager().registerEvents(new CrossServerBorderListener(this), this);
-            getServer().getPluginManager().registerEvents(new CrossServerJoinListener(this), this);
-            getServer().getPluginManager().registerEvents(new CrossServerLoginListener(this), this);
-            getServer().getPluginManager().registerEvents(new CrossServerSessionListener(this), this);
-            getServer().getPluginManager().registerEvents(new ServerStatusMonitorListener(this), this);
-            getServer().getPluginManager().registerEvents(new CrossRegionChatListener(this), this);
-        }
+        getServer().getPluginManager().registerEvents(new CrossServerBorderListener(this), this);
+        getServer().getPluginManager().registerEvents(new CrossServerJoinListener(this), this);
+        getServer().getPluginManager().registerEvents(new CrossServerLoginListener(this), this);
+        getServer().getPluginManager().registerEvents(new CrossServerSessionListener(this), this);
+        getServer().getPluginManager().registerEvents(new ServerStatusMonitorListener(this), this);
+        getServer().getPluginManager().registerEvents(new CrossRegionChatListener(this), this);
 
         if (featureManager.isEnabled("security") && spawnStashService != null) {
             getServer().getPluginManager().registerEvents(new SecurityProtectionListener(this, obfuscationService), this);
@@ -1848,12 +1846,10 @@ public final class RarUtils extends JavaPlugin {
             registerFeatureCommand("unignore", "Unblock a player.", "rarutils.msg.block", unblock, unblock);
         }
 
-        if (featureManager.isEnabled("crossserver")) {
-            TpBorderCommand tpBorder = new TpBorderCommand(this);
-            registerFeatureCommand("tpborder", "Teleport to the server border.", "rarutils.tpborder", tpBorder, tpBorder);
-            registerFeatureCommand("rarutilsdismissstatus", "Dismiss a server status alert.", null,
-                    new ServerStatusDismissCommand(this), null);
-        }
+        TpBorderCommand tpBorder = new TpBorderCommand(this);
+        registerFeatureCommand("tpborder", "Teleport to the server border.", "rarutils.tpborder", tpBorder, tpBorder);
+        registerFeatureCommand("rarutilsdismissstatus", "Dismiss a server status alert.", null,
+                new ServerStatusDismissCommand(this), null);
 
         if (featureManager.isEnabled("security")) {
             SpawnStashCommand spawnStash = new SpawnStashCommand(this);
@@ -2573,18 +2569,14 @@ public final class RarUtils extends JavaPlugin {
     }
 
     public void startCrossServerServices() {
-        if (!featureManager.isEnabled("crossserver")) {
+        stopCrossServerServices();
+        if (!databaseService.isCrossServerEnabled()) {
             return;
         }
-        stopCrossServerServices();
         crossServerSessionService = new CrossServerSessionService(this);
         try {
             redisService = new RedisService(this);
             redisService.connect();
-
-            if (!databaseService.isCrossServerEnabled()) {
-                return;
-            }
 
             crossServerService = new CrossServerService(this, asyncExecutor);
             crossServerService.start();

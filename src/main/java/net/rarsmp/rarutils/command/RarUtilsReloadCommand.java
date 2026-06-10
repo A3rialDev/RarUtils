@@ -158,17 +158,13 @@ public final class RarUtilsReloadCommand implements CommandExecutor, TabComplete
     }
 
     private void sendCrossServerStatus(CommandSender sender) {
-        boolean feature = plugin.getFeatureManager().isEnabled("crossserver");
-        boolean config = plugin.getDatabaseService().getConfig().getBoolean("cross-server.enabled", false);
-        boolean active = plugin.getDatabaseService().isCrossServerEnabled();
+        boolean enabled = plugin.getDatabaseService().isCrossServerEnabled();
         RedisService redis = plugin.getRedisService();
         boolean redisUp = redis != null && redis.isConnected();
         String serverName = plugin.getDatabaseService().getServerName();
 
         sender.sendMessage(TextUtil.parse(plugin.getMessagesConfig().getString("prefix", "") + " &7Cross-server status:"));
-        sender.sendMessage(TextUtil.parse(" &8- &7Feature flag: " + (feature ? "&#55FF55on" : "&#FF5555off")));
-        sender.sendMessage(TextUtil.parse(" &8- &7database.yml: " + (config ? "&#55FF55enabled" : "&#FF5555disabled")));
-        sender.sendMessage(TextUtil.parse(" &8- &7Effective: " + (active ? "&#55FF55active" : "&#FF5555inactive")));
+        sender.sendMessage(TextUtil.parse(" &8- &7database.yml: " + (enabled ? "&#55FF55enabled" : "&#FF5555disabled")));
         sender.sendMessage(TextUtil.parse(" &8- &7Redis: " + (redisUp ? "&#55FF55connected" : "&#FF5555offline/fallback")));
         sender.sendMessage(TextUtil.parse(" &8- &7Server name: &f" + (serverName == null || serverName.isBlank() ? "not set" : serverName)));
     }

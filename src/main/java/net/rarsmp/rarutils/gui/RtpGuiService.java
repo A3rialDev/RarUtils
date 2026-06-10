@@ -379,7 +379,6 @@ public final class RtpGuiService {
 
     private void applyCrossServerFillers(Inventory inventory, ConfigurationSection crossGui) {
         if (crossGui == null || !crossGui.getBoolean("fillers.enabled", false)) {
-            GuiUtil.applyOutlineFillers(inventory, outlinePane());
             return;
         }
         Material material = Material.matchMaterial(crossGui.getString("fillers.material", "BLACK_STAINED_GLASS_PANE"));
@@ -393,16 +392,6 @@ public final class RtpGuiService {
             filler.setItemMeta(meta);
         }
         GuiUtil.applyOutlineFillers(inventory, filler);
-    }
-
-    private ItemStack outlinePane() {
-        ItemStack filler = new ItemStack(Material.BLACK_STAINED_GLASS_PANE);
-        ItemMeta meta = filler.getItemMeta();
-        if (meta != null) {
-            meta.displayName(TextUtil.parseGuiItemName(" "));
-            filler.setItemMeta(meta);
-        }
-        return filler;
     }
 
     private int defaultSlot(RtpTargetWorld type) {

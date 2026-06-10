@@ -161,9 +161,9 @@ anti-xray:
   max-block-updates-per-player: 256
   chunk-radius: 4
   # Real ores/chests only appear within this many blocks (vanilla-like mining vision)
-  reveal-distance: 2.0
+  reveal-distance: 1.0
   # Extra margin when rebuilding the work queue after small movements
-  reveal-pad-offset: 0.5
+  reveal-pad-offset: 0.0
   min-y: -64
   max-y: 64
   fake-ores:

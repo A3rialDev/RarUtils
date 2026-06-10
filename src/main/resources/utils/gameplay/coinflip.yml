@@ -11,7 +11,7 @@ settings:
   list-slots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43]
   refresh-slot: 4
   prev-slot: 48
-  sort-slots: [9, 18, 27, 36]
+  sort-slot: 49
   next-slot: 50
 
 sounds:

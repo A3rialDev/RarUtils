@@ -53,7 +53,6 @@ features:
   spawners: true
   shardshop: true
   social: true
-  crossserver: true
   security: true
   gtp: true
   otp: true

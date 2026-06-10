@@ -6,16 +6,7 @@ import org.jetbrains.annotations.NotNull;
 
 public final class GuideHolder implements InventoryHolder {
 
-    private final int page;
     private Inventory inventory;
-
-    public GuideHolder(int page) {
-        this.page = page;
-    }
-
-    public int page() {
-        return page;
-    }
 
     void bind(Inventory inventory) {
         this.inventory = inventory;

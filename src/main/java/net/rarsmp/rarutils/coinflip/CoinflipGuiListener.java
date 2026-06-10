@@ -58,9 +58,8 @@ public final class CoinflipGuiListener implements Listener {
             plugin.getCoinflipGuiService().openList(player, holder.page());
             return;
         }
-        CoinflipSort selectedSort = plugin.getCoinflipGuiService().sortForSlot(slot);
-        if (selectedSort != null) {
-            plugin.getCoinflipGuiService().setSort(player, selectedSort);
+        if (slot == config.getInt("settings.sort-slot", 49)) {
+            plugin.getCoinflipGuiService().cycleSort(player);
             plugin.getCoinflipGuiService().markNavigating(player);
             plugin.getCoinflipGuiService().openList(player, holder.page());
             return;

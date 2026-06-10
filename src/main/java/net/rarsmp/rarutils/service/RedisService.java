@@ -7,14 +7,11 @@ import io.lettuce.core.api.sync.RedisCommands;
 import io.lettuce.core.pubsub.StatefulRedisPubSubConnection;
 import io.lettuce.core.pubsub.api.sync.RedisPubSubCommands;
 import net.rarsmp.rarutils.RarUtils;
-import org.bukkit.configuration.file.FileConfiguration;
 
 import java.time.Duration;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
-import java.util.logging.Level;
-
 public final class RedisService {
 
     private final RarUtils plugin;
@@ -33,13 +30,13 @@ public final class RedisService {
         }
         shutdown();
         try {
-            FileConfiguration config = plugin.getDatabaseService().getConfig();
+            DatabaseService database = plugin.getDatabaseService();
             RedisURI.Builder builder = RedisURI.builder()
-                    .withHost(config.getString("redis.host", "localhost"))
-                    .withPort(config.getInt("redis.port", 6379))
-                    .withDatabase(config.getInt("redis.database", 0))
-                    .withTimeout(Duration.ofMillis(config.getLong("redis.timeout", 5000L)));
-            String password = config.getString("redis.password", "");
+                    .withHost(database.getRedisHost())
+                    .withPort(database.getRedisPort())
+                    .withDatabase(database.getRedisDatabase())
+                    .withTimeout(Duration.ofMillis(database.getRedisTimeout()));
+            String password = database.getRedisPassword();
             if (password != null && !password.isBlank()) {
                 builder.withPassword(password.toCharArray());
             }
@@ -55,9 +52,13 @@ public final class RedisService {
                     }
                 }
             });
-            plugin.getLogger().info("Connected to Redis at " + config.getString("redis.host", "localhost"));
+            plugin.getLogger().info("Connected to Redis at " + database.getRedisHost());
         } catch (Exception ex) {
-            plugin.getLogger().log(Level.WARNING, "Failed to connect to Redis — falling back to SQLite sync", ex);
+            DatabaseService database = plugin.getDatabaseService();
+            String host = database.getRedisHost();
+            int port = database.getRedisPort();
+            plugin.getLogger().warning("Redis unavailable at " + host + ":" + port
+                    + " — cross-server live sync disabled (local SQLite still works)");
             shutdown();
         }
     }
@@ -92,11 +93,7 @@ public final class RedisService {
     }
 
     public boolean shouldConnect() {
-        if (!plugin.getDatabaseService().isCrossServerEnabled()) {
-            return false;
-        }
-        FileConfiguration config = plugin.getDatabaseService().getConfig();
-        return config.getBoolean("redis.enabled", true);
+        return plugin.getDatabaseService().isCrossServerEnabled();
     }
 
     public void publish(String channel, String payload) {

@@ -80,14 +80,14 @@ public final class RtpGuiListener implements Listener {
         if (!plugin.getRtpWorldToggleService().isEnabled(type)) {
             MessageUtil.sendFeature(player, config, "world-closed", "{world}", type.prettyName());
             SoundUtil.play(player, config, "teleport-cancel");
-            player.closeInventory();
+            closeFully(player);
             return;
         }
 
         if (plugin.getRtpCooldownService().isOnCooldown(player)) {
             int remaining = plugin.getRtpCooldownService().getRemainingSeconds(player);
             MessageUtil.sendFeature(player, config, "cooldown", "{seconds}", String.valueOf(remaining));
-            player.closeInventory();
+            closeFully(player);
             return;
         }
 
@@ -96,6 +96,11 @@ public final class RtpGuiListener implements Listener {
         } else {
             plugin.getRtpTeleportService().enqueueTeleport(player, type);
         }
+        closeFully(player);
+    }
+
+    private void closeFully(Player player) {
+        plugin.getRtpGuiService().markClosing(player);
         player.closeInventory();
     }
 

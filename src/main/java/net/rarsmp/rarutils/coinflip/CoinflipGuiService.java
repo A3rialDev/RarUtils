@@ -87,7 +87,7 @@ public final class CoinflipGuiService {
                         "&7",
                         "&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to refresh")));
 
-        applySortColumn(inventory, sort, config);
+        inventory.setItem(config.getInt("settings.sort-slot", 49), sortItem(sort, config));
 
         inventory.setItem(config.getInt("settings.prev-slot", 48), arrow("&#FFD700&lPrevious Page", true));
         inventory.setItem(config.getInt("settings.next-slot", 50), arrow("&#FFD700&lNext Page", false));
@@ -95,43 +95,22 @@ public final class CoinflipGuiService {
         player.openInventory(inventory);
     }
 
-    private void applySortColumn(Inventory inventory, CoinflipSort active, FileConfiguration config) {
-        List<Integer> slots = config.getIntegerList("settings.sort-slots");
-        if (slots.isEmpty()) {
-            slots = List.of(9, 18, 27, 36);
-        }
-        CoinflipSort[] order = CoinflipSort.verticalOrder();
+    private ItemStack sortItem(CoinflipSort active, FileConfiguration config) {
         String accent = config.getString("sort-accent", "&#55AAFF");
-        for (int i = 0; i < order.length && i < slots.size(); i++) {
-            CoinflipSort sort = order[i];
-            int slot = slots.get(i);
-            if (slot < 0 || slot >= inventory.getSize()) {
-                continue;
+        List<String> lore = new ArrayList<>();
+        lore.add("&8Sorting");
+        lore.add("&7");
+        lore.add(accent + "Current sorting:");
+        for (CoinflipSort sort : CoinflipSort.verticalOrder()) {
+            if (sort == active) {
+                lore.add(accent + "▶ " + accent + sort.verticalLabel());
+            } else {
+                lore.add("&#AAAAAA▶ &#AAAAAA" + sort.verticalLabel());
             }
-            boolean selected = sort == active;
-            String name = (selected ? accent + "&l" : "&#AAAAAA") + sort.triangle() + " " + sort.verticalLabel();
-            List<String> lore = List.of(
-                    "&8Sorting",
-                    "&7",
-                    accent + "Information:",
-                    selected ? "&fCurrently sorting by this" : "&fClick to sort by this",
-                    "&7",
-                    "&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to select");
-            inventory.setItem(slot, namedItem(Material.HOPPER, name, lore));
         }
-    }
-
-    public CoinflipSort sortForSlot(int slot) {
-        List<Integer> slots = plugin.getCoinflipConfig().getIntegerList("settings.sort-slots");
-        if (slots.isEmpty()) {
-            slots = List.of(9, 18, 27, 36);
-        }
-        CoinflipSort[] order = CoinflipSort.verticalOrder();
-        int index = slots.indexOf(slot);
-        if (index < 0 || index >= order.length) {
-            return null;
-        }
-        return order[index];
+        lore.add("&7");
+        lore.add("&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to cycle");
+        return namedItem(Material.HOPPER, "&#55AAFF&lSort Coinflips", lore);
     }
 
     public void openConfirm(Player player, CoinflipEntry entry) {
@@ -286,7 +265,9 @@ public final class CoinflipGuiService {
                 "&8Navigation",
                 "&7",
                 "&#FFD700Information:",
-                back ? "&fPrevious page" : "&fNext page"));
+                back ? "&fGo to the previous page" : "&fGo to the next page",
+                "&7",
+                "&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to navigate"));
     }
 
     private ItemStack stainedPane(Material material, String name, List<String> lore) {

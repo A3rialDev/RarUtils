@@ -364,7 +364,9 @@ public final class ShopGuiService {
                 "&8Navigation",
                 "&7",
                 "&#FF8900Information:",
-                back ? "&fGo to the previous page" : "&fGo to the next page"));
+                back ? "&fGo to the previous page" : "&fGo to the next page",
+                "&7",
+                "&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to navigate"));
     }
 
     private ItemStack fillerPane() {

@@ -1,37 +1,40 @@
 # RarUtils — database connection settings
 #
-# Cross-server setup:
-# - Set features.crossserver: true in config.yml
-# - Set cross-server.enabled: true below
-# - Give each backend a UNIQUE cross-server.server-name (Velocity/Bungee name)
-# - Point every backend at the SAME Redis host and SQLite file (or shared DB)
-# - Server display names live in rtp.yml, spawn.yml, and border.yml (not here)
-# - Redis is used for instant chat, RTP handoffs, sessions, and status alerts
+# Storage: economy, homes, warps, stats, and plugin data are stored in SQLite
+# (sqlite.file below). TYPE: MYSQL is reserved for a future release — it does not
+# switch storage yet. Every backend still uses the sqlite.file path on that machine.
+#
+# Single server (no proxy): cross-server.enabled: false
+#
+# Cross-server network (Velocity/Bungee):
+# - cross-server.enabled: true
+# - A running Redis instance (same host on all backends)
+# - UNIQUE cross-server.server-name per backend
+# - Shared sqlite.file path only if all backends mount the same file (advanced)
+# - Redis handles live chat, RTP handoffs, sessions, and status alerts
 
-TYPE: SQLITE
+TYPE: MYSQL
 
 mysql:
-  host: localhost
+  host: 127.0.0.1
   port: 3306
-  database: rarsmp
-  username: root
-  password: ''
+  database: s2_balls
+  username: u2_znRrvr3bTf
+  password: 'UUjxa.hwAuEq=WkvZcoa1st4'
   use-ssl: false
   pool-size: 10
 
 sqlite:
   file: rarsmp.db
 
-redis:
-  enabled: true
-  host: localhost
-  port: 6379
-  password: ''
-  database: 0
-  timeout: 5000
-
 cross-server:
-  enabled: false
-  server-name: ''
+  enabled: true
+  server-name: 'Goliath-RarSMP-Dev'
+  redis:
+    host: 127.0.0.1
+    port: 6379
+    password: 'UUjxa.hwAuEq=WkvZcoa1st4P'
+    database: 0
+    timeout: 5000
   chat:
     region: default

@@ -3,7 +3,6 @@ package net.rarsmp.rarutils.guide;
 import net.rarsmp.rarutils.RarUtils;
 import net.rarsmp.rarutils.util.SoundUtil;
 import org.bukkit.Bukkit;
-import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -19,7 +18,7 @@ public final class GuideGuiListener implements Listener {
 
     @EventHandler
     public void onClick(InventoryClickEvent event) {
-        if (!(event.getInventory().getHolder() instanceof GuideHolder holder)) {
+        if (!(event.getInventory().getHolder() instanceof GuideHolder)) {
             return;
         }
         if (!(event.getWhoClicked() instanceof Player player)) {
@@ -30,29 +29,13 @@ public final class GuideGuiListener implements Listener {
         }
 
         event.setCancelled(true);
-        FileConfiguration config = plugin.getGuideConfig();
-        int slot = event.getSlot();
-        int prevSlot = config.getInt("gui.prev-slot", 39);
-        int nextSlot = config.getInt("gui.next-slot", 41);
-
-        SoundUtil.play(player, config, "ui-click");
-
-        if (slot == prevSlot && holder.page() > 1) {
-            SoundUtil.play(player, config, "page-turn");
-            plugin.getGuideGuiService().open(player, holder.page() - 1);
-            return;
-        }
-        if (slot == nextSlot && holder.page() < plugin.getGuideGuiService().totalPages()) {
-            SoundUtil.play(player, config, "page-turn");
-            plugin.getGuideGuiService().open(player, holder.page() + 1);
+        if (!plugin.getGuideGuiService().isGuideItemSlot(event.getSlot())) {
             return;
         }
 
-        if (!plugin.getGuideGuiService().isGuideItemSlot(holder.page(), slot)) {
-            return;
-        }
+        SoundUtil.play(player, plugin.getGuideConfig(), "ui-click");
 
-        String command = plugin.getGuideGuiService().commandForSlot(holder.page(), slot);
+        String command = plugin.getGuideGuiService().commandForSlot(event.getSlot());
         if (command == null || command.isBlank()) {
             return;
         }

@@ -57,9 +57,12 @@ public final class StatsGuiListener implements Listener {
         SoundUtil.play(player, config, "ui-click");
 
         int slot = event.getSlot();
-        LeaderboardType type = plugin.getLeaderboardGuiService().typeForSlot(slot);
-        if (type != null) {
-            plugin.getLeaderboardGuiService().open(player, type, 0);
+        if (slot == plugin.getLeaderboardGuiService().refreshSlot()) {
+            plugin.getLeaderboardGuiService().open(player, holder.type(), holder.page());
+            return;
+        }
+        if (slot == plugin.getLeaderboardGuiService().sortSlot()) {
+            plugin.getLeaderboardGuiService().open(player, holder.type().next(), 0);
             return;
         }
         if (slot == config.getInt("gui.prev-slot", 48) && holder.page() > 0) {

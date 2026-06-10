@@ -1,6 +1,7 @@
 # RarUtils — /leaderboards top players GUI
 
 prefix: '&#FFD700&lLEADERBOARDS &#888888▶'
+sort-accent: '&#55AAFF'
 
 sounds:
   ui-click:
@@ -19,16 +20,7 @@ messages:
 
 gui:
   title: '&8{category} &7({page}/{pages})'
+  refresh-slot: 4
+  sort-slot: 49
   prev-slot: 48
   next-slot: 50
-  categories:
-    player-kills:
-      slot: 46
-    mob-kills:
-      slot: 47
-    deaths:
-      slot: 49
-    playtime:
-      slot: 51
-    blocks-broken:
-      slot: 52

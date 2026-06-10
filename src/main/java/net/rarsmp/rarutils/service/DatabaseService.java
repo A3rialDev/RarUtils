@@ -30,11 +30,24 @@ public final class DatabaseService {
 
     public void connect() {
         switch (type) {
-            case "MYSQL" -> Debug.log(plugin, "MySQL connection configured for "
-                    + databaseConfig.getString("mysql.host", "localhost"));
-            case "REDIS" -> Debug.log(plugin, "Redis connection configured for "
-                    + databaseConfig.getString("redis.host", "localhost"));
-            default -> Debug.log(plugin, "SQLite file: " + databaseConfig.getString("sqlite.file", "rarsmp.db"));
+            case "MYSQL" -> {
+                String host = databaseConfig.getString("mysql.host", "localhost");
+                String database = databaseConfig.getString("mysql.database", "rarsmp");
+                plugin.getLogger().info("database.yml active — MYSQL (" + host + "/" + database + ")");
+                Debug.log(plugin, "MySQL connection configured for " + host);
+            }
+            case "REDIS" -> {
+                String host = getRedisHost();
+                plugin.getLogger().info("database.yml active — REDIS (" + host + ")");
+                Debug.log(plugin, "Redis connection configured for " + host);
+            }
+            default -> {
+                String file = databaseConfig.getString("sqlite.file", "rarsmp.db");
+                boolean crossServer = isCrossServerEnabled();
+                plugin.getLogger().info("database.yml active — SQLITE (" + file + ")"
+                        + " | Cross-server: " + (crossServer ? "enabled" : "disabled"));
+                Debug.log(plugin, "SQLite file: " + file);
+            }
         }
     }
 
@@ -51,10 +64,32 @@ public final class DatabaseService {
     }
 
     public boolean isCrossServerEnabled() {
-        if (!plugin.getFeatureManager().isEnabled("crossserver")) {
-            return false;
-        }
         return databaseConfig.getBoolean("cross-server.enabled", false);
+    }
+
+    public String getRedisHost() {
+        return databaseConfig.getString("cross-server.redis.host",
+                databaseConfig.getString("redis.host", "localhost"));
+    }
+
+    public int getRedisPort() {
+        return databaseConfig.getInt("cross-server.redis.port",
+                databaseConfig.getInt("redis.port", 6379));
+    }
+
+    public String getRedisPassword() {
+        return databaseConfig.getString("cross-server.redis.password",
+                databaseConfig.getString("redis.password", ""));
+    }
+
+    public int getRedisDatabase() {
+        return databaseConfig.getInt("cross-server.redis.database",
+                databaseConfig.getInt("redis.database", 0));
+    }
+
+    public long getRedisTimeout() {
+        return databaseConfig.getLong("cross-server.redis.timeout",
+                databaseConfig.getLong("redis.timeout", 5000L));
     }
 
     public void setCrossServerEnabled(boolean enabled) throws IOException {

@@ -225,7 +225,9 @@ public final class ObfuscationService {
                             String chunkKey = chunkKey(world.getName(), chunk.getX(), chunk.getZ());
                             boolean chunkVisible = !freecamEnabled || visibleChunks.contains(chunkKey);
 
-                            if (!chunkVisible || fullRing) {
+                            if (xrayEnabled) {
+                                addAll(positions, index.sensitive());
+                            } else if (!chunkVisible || fullRing) {
                                 addAll(positions, index.sensitive());
                             }
                             if (!chunkVisible || (xrayEnabled && fakeOresEnabled && chunkVisible)) {
@@ -234,17 +236,6 @@ public final class ObfuscationService {
                         }
                     }
 
-                    if (!fullRing) {
-                        Location loc = player.getLocation();
-                        double revealPad = revealPad(config);
-                        double revealPadSq = revealPad * revealPad;
-                        positions.removeIf(packed -> {
-                            int x = unpackX(packed);
-                            int y = unpackY(packed);
-                            int z = unpackZ(packed);
-                            return distanceSquared(loc.getX(), loc.getY(), loc.getZ(), x + 0.5, y + 0.5, z + 0.5) > revealPadSq;
-                        });
-                    }
                     return positions;
                 });
     }
@@ -339,12 +330,6 @@ public final class ObfuscationService {
 
     private static double revealDistance(FileConfiguration config) {
         return Math.max(0.5, config.getDouble("anti-xray.reveal-distance", 1.0));
-    }
-
-    private static double revealPad(FileConfiguration config) {
-        double reveal = revealDistance(config);
-        double offset = Math.max(0.25, config.getDouble("anti-xray.reveal-pad-offset", 0.75));
-        return reveal + offset;
     }
 
     private Set<String> visibleChunkKeys(Player player, FileConfiguration config) {
