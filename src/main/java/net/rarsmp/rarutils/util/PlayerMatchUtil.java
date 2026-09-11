@@ -1,5 +1,6 @@
 package net.rarsmp.rarutils.util;
 
+import net.rarsmp.rarutils.RarUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
@@ -52,10 +53,23 @@ public final class PlayerMatchUtil {
 
     public static List<String> matchNames(String input) {
         List<String> names = new ArrayList<>();
+        String needle = input.toLowerCase(Locale.ROOT);
         for (Player online : matchPlayers(input)) {
             names.add(online.getName());
         }
         return names;
+    }
+
+    public static List<String> matchNames(String input, RarUtils plugin) {
+        return SpoofPlayerUtil.matchNames(plugin, input);
+    }
+
+    public static boolean hasMultipleMatches(String input, RarUtils plugin) {
+        return SpoofPlayerUtil.hasMultipleMatches(plugin, input);
+    }
+
+    public static UUID resolveSpoofUuid(String input, RarUtils plugin) {
+        return SpoofPlayerUtil.uuid(plugin, input);
     }
 
     public static UUID resolveUuid(String input) {

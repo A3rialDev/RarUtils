@@ -15,6 +15,7 @@ features:
   links: true
   rules: true
   gamemode: true
+  fly: true
   teleport: true
   creative: true
   spectator: true
@@ -25,10 +26,12 @@ features:
   commandblocker: true
   commandcooldown: true
   settings: true
+  nightvision: true
   colortest: true
   clientjoin: true
   deathmessages: true
   vanish: true
+  sfmode: true
   chatfilter: true
   adminsettings: true
   staffchat: true
@@ -38,6 +41,7 @@ features:
   combat: true
   clearlag: true
   rtp: true
+  rtpqueue: true
   spawn: true
   warps: true
   homes: true
@@ -45,15 +49,35 @@ features:
   economy: true
   shop: true
   guide: true
+  rarsmp-menu: true
   coinflip: true
+  bounties: true
+  duel: true
+  goliath: true
   stats: true
   nametags: true
   crates: true
   punish: true
   spawners: true
   shardshop: true
+  tags: true
+  killeffects: true
+  chatcolors: true
+  quests: true
+  freemoney: true
+  market: true
+  chatformat: true
+  language: true
   social: true
   security: true
+  monitor: true
+  guard: true
+  portal-zones: true
+  sus: true
+  voice-moderation: true
+  vulcan-integration: true
+  team: true
+  announcements: true
   gtp: true
   otp: true
   ping: true

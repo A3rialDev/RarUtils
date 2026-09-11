@@ -2,6 +2,13 @@
 
 prefix: '&#FF4444&lSECURITY &#888888▶'
 
+sounds:
+  volume: 1.0
+  pitch: 1.0
+  seedcrack-blocked:
+    sound: ENTITY_VILLAGER_NO
+    pitch: 1.0
+
 messages:
   no-permission:
     delivery: CHAT
@@ -57,6 +64,9 @@ messages:
   decoy-list-entry:
     delivery: CHAT
     message: ' &#888888- &#FFFFFF#{id} &#AAAAAA{name} &#FFFFFF{world} &#FFFFFF{x}&#AAAAAA, &#FFFFFF{y}&#AAAAAA, &#FFFFFF{z} &#AAAAAA(&#FF8800{seconds}s left&#AAAAAA)'
+  seedcrack-blocked:
+    delivery: ACTIONBAR
+    message: '{prefix} &#FF5555That command is disabled on this server.'
 
 spawn-player:
   clear-radius: 48
@@ -77,18 +87,19 @@ spawn-player:
 
 spawn-stash:
   clear-radius: 48
-  min-interior-size: 3
-  max-interior-size: 5
+  scatter-attempts: 12
+  scatter-min-distance: 6
+  scatter-max-distance: 18
   min-spawners: 1
-  max-spawners: 4
+  max-spawners: 2
   min-floor-decor: 2
   max-floor-decor: 6
   min-containers: 1
   max-containers: 3
   min-wall-decor: 2
   max-wall-decor: 6
-  min-frames: 2
-  max-frames: 8
+  min-wall-ores: 2
+  max-wall-ores: 8
   expiry-minutes: 30
   expiry-check-ticks: 200
   max-stashes: 128
@@ -129,15 +140,23 @@ spawn-stash:
   container-materials:
     - CHEST
     - BARREL
-  frame-items:
-    - AMETHYST_SHARD
-    - DIAMOND
-    - GOLD_INGOT
-    - IRON_INGOT
-    - BONE
-    - EMERALD
-    - COAL
-    - LAPIS_LAZULI
+  wall-ore-materials:
+    - COAL_ORE
+    - DEEPSLATE_COAL_ORE
+    - IRON_ORE
+    - DEEPSLATE_IRON_ORE
+    - COPPER_ORE
+    - DEEPSLATE_COPPER_ORE
+    - GOLD_ORE
+    - DEEPSLATE_GOLD_ORE
+    - LAPIS_ORE
+    - DEEPSLATE_LAPIS_ORE
+    - REDSTONE_ORE
+    - DEEPSLATE_REDSTONE_ORE
+    - DIAMOND_ORE
+    - DEEPSLATE_DIAMOND_ORE
+    - EMERALD_ORE
+    - DEEPSLATE_EMERALD_ORE
   loot-items:
     - DIAMOND:1-3
     - GOLD_INGOT:2-12
@@ -153,54 +172,126 @@ spawn-stash:
     - REDSTONE:8-32
 
 anti-xray:
-  enabled: true
-  # How often queued block updates are applied (higher = less main-thread load)
-  apply-interval-ticks: 4
-  # Hard caps to protect TPS
-  max-block-updates-per-tick: 768
-  max-block-updates-per-player: 256
-  chunk-radius: 4
-  # Real ores/chests only appear within this many blocks (vanilla-like mining vision)
-  reveal-distance: 1.0
-  # Extra margin when rebuilding the work queue after small movements
-  reveal-pad-offset: 0.0
+  # Anti-xray is handled ENTIRELY by Paper's packet engine (engine-mode 1, see
+  # anticheat.anti-xray in config/paper-world-defaults.yml). It rewrites ores and
+  # storage inside the chunk packet itself, so hidden blocks never leave the server
+  # and the client's render/lighting state is never touched.
+  #
+  # `enabled` here controls RarUtils' own CLIENT-SIDE masking (sendBlockChange
+  # overlays) — a second, redundant layer. It is OFF permanently: those packet
+  # bursts are what turned terrain black when flying up or crossing region borders,
+  # because the client re-renders chunk sections without matching light data.
+  # Do NOT re-enable it. Add blocks to Paper's hidden-blocks list instead.
+  enabled: false
+  ultra-mode: false
+  disable-paper-antixray: false
+  use-paper-engine: true
+  paper-engine-mode: 1
+  mask-exposed-only: true
+  require-cover: false
+  hide-below-player: false
+  mask-on-chunk-load: true
+  max-cached-chunks: 2048
+  max-masked-blocks-per-player: 32768
+  max-block-updates-per-player: 512
+  # Chunk rings scanned for ore/ESP masking (keep modest — avoids client black void when flying).
+  chunk-radius: 6
+  # Client-side ore masks only apply within this vertical range of the player (Paper's packet
+  # engine still hides buried ores regardless). Kept tight so that when you are high up and look
+  # down, the terrain far below is NEVER client-masked — that masking is what rendered the ground
+  # black. Cave players still get masking for ores near their own Y.
+  max-mask-vertical-distance: 24
+  bypass-for-ops: false
+  sweep-interval-ticks: 40
+  sweep-chunks-per-tick: 8
+  join-remask-delay-ticks: 0
+  join-remask-chunk-radius: -1
+  join-remask-chunks-per-tick: 6
+  move-remask-chunks-per-tick: 3
+  reveal-adjacent-only: false
+  # Exposed ores become real within this distance and stay revealed (sticky), so
+  # players never see ores turn back to stone when walking away.
+  reveal-distance: 24
+  sticky-reveal-until-chunk-unload: true
   min-y: -64
-  max-y: 64
+  max-y: 319
   fake-ores:
     enabled: false
-    # Only 1/sparse-step stone columns are candidates for fake ores (built once per chunk)
-    sparse-step: 3
-    # Chance stone/deepslate shows a fake ore when still within reveal distance (0.0 - 1.0)
-    density: 0.0
-    # Stone beyond reveal-distance always shows a fake ore to x-ray clients
-    beyond-reveal-always: false
-    materials:
-      - COAL_ORE
-      - DEEPSLATE_COAL_ORE
-      - IRON_ORE
-      - DEEPSLATE_IRON_ORE
-      - COPPER_ORE
-      - DEEPSLATE_COPPER_ORE
-      - GOLD_ORE
-      - DEEPSLATE_GOLD_ORE
-      - REDSTONE_ORE
-      - DEEPSLATE_REDSTONE_ORE
-      - LAPIS_ORE
-      - DEEPSLATE_LAPIS_ORE
-      - DIAMOND_ORE
-      - DEEPSLATE_DIAMOND_ORE
-      - EMERALD_ORE
-      - DEEPSLATE_EMERALD_ORE
 
 anti-seedcrack:
   enabled: true
-  # Per-player salted fake ores so ore patterns cannot be used to recover the world seed
+  blocked-commands:
+    - locate
+    - locate:*
+    - seed
+    - minecraft:locate
+    - minecraft:seed
+    - data
+    - minecraft:data
+    - datapack
+    - minecraft:datapack
+    - fill
+    - setblock
+    - clone
+    - summon
+    - spreadplayers
+    - place
+    - placefeature
+    - debug
+    - testfor
+    - testforblock
+    - testforblocks
+    - worldborder
+    - gamerule
+    - paper
+    - spark
+    - timings
+  strip-map-structure-markers: true
+  block-buried-treasure-maps: true
 
 anti-freecam:
   enabled: true
-  # Only the chunk your body is standing in is visible (0). Freecam cannot scout other loaded chunks.
-  visit-radius: 0
+  # Limits how far the client loads terrain (freecam protection) without breaking chunk packets.
+  clamp-view-distance: true
+  advanced-mode: true
+  advanced:
+    view-distance: 8
+    simulation-distance: 8
+  # Never enable on production — packet filtering causes void/missing chunks for normal players.
+  strict-chunk-loading: false
+  chunk-unload-on-leave: false
+  chunk-load-radius: 8
+  view-distance: -1
+  simulation-distance: -1
+  # Only mask ores + ESP targets at distance — normal stone/grass/dirt are never touched.
   sensitive-only: true
+  refresh-on-chunk-change: true
+
+anti-esp:
+  enabled: true
+  skip-guard-zones: true
+  surface-reveal-horizontal: 12
+  # Storage ESP masks (client-side sendBlockChange overlays on air-exposed storage).
+  # PERMANENTLY OFF: they caused black terrain at the spawn island every time a
+  # player flew up (mass block-change packets re-render chunk sections black on the
+  # client). Buried storage is still hidden server-side by Paper's packet engine
+  # (hidden-blocks in paper-world-defaults.yml) — do NOT re-enable these.
+  mask-containers: false
+  mask-spawners: false
+  mask-shulkers: false
+  mask-structures: false
+  aerial-reveal-blocks-below: 24
+  # Storage blocks only show when you are face-adjacent (blocks wall ESP).
+  reveal-adjacent-only: true
+  reveal-distance: 1.0
+  # Player ESP / tracers — hides players behind walls until you have line of sight.
+  player:
+    enabled: true
+    require-line-of-sight: true
+    reveal-distance: 64
+    close-distance: 3.0
+    refresh-ticks: 10
+    min-refresh-ms: 200
 
 redstone-limiter:
   enabled: true
@@ -220,4 +311,115 @@ anti-dupe:
   block-cursor-on-quit: true
   sync-inventory-on-join-ticks: 2
 
+# Blocks known dupes/exploits, flags staff via /sus, and keeps inventory handlers lightweight.
+exploit-fixer:
+  enabled: true
+  flag-staff: true
+  log-to-console: true
+  kick-after-violations: 5
+  violation-window-seconds: 60
+  kick-message: Exploit abuse detected. Rejoin if this was a mistake.
+
+  inventory-sync:
+    enabled: true
+    close-inventory-on-quit: true
+    block-cursor-on-quit: true
+    sync-inventory-on-join-ticks: 2
+
+  book-dupe:
+    enabled: true
+    max-title-length: 15
+    max-pages: 100
+    max-chars-per-page: 8192
+
+  bundle:
+    enabled: true
+    min-ms-between-use: 100
+
+  lectern-dupe:
+    enabled: true
+
+  invalid-items:
+    enabled: true
+    scan-on-join: true
+    fix-illegal-stacks: true
+
+  inventory-abuse:
+    enabled: true
+    block-unknown-clicks: true
+    max-clicks-per-second: 35
+    block-hotbar-in-containers: true
+    block-offhand-swap-in-containers: true
+
 bypass-permission: rarutils.security.bypass
+
+# Stops cheat clients from reading your plugin list (DECLARE_COMMANDS + plugin channels).
+# Requires PacketEvents installed on the server.
+plugin-hider:
+  enabled: true
+  bypass-permission: rarutils.security.bypass
+  hide-all-plugin-commands: true
+  # Only allow plugin channels in channel-whitelist (blocks cheat client plugin scans).
+  channel-whitelist-only: true
+  hidden-commands:
+    - plugins
+    - pl
+    - version
+    - ver
+    - about
+    - bukkit
+    - paper
+    - spigot
+    - plugman
+    - pm
+  allowed-commands:
+    - help
+    - ?
+    - list
+    - me
+    - spawn
+    - afk
+    - shards
+    - gems
+    - home
+    - tpa
+    - tpaccept
+    - tpdeny
+    - rtp
+    - rules
+    - discord
+    - dc
+    - store
+    - media
+    - links
+    - settings
+    - msg
+    - tell
+    - w
+    - whisper
+    - reply
+    - r
+    - findplayer
+    - whereami
+  channel-whitelist:
+    - BungeeCord
+    - bungeecord
+    - lunarclient
+    - badlion
+    - feathermc
+    - voicechat
+    - minecraft
+  hidden-channel-fragments:
+    - spigot
+    - bukkit
+    - paper
+    - protocol
+    - plugman
+    - worldedit
+    - luckperms
+    - vault
+    - essentials
+    - viaversion
+    - protocollib
+    - packetevents
+    - rarutils

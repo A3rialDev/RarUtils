@@ -9,6 +9,7 @@ public final class PlayerInventoryLayout {
     public static final int GUI_SIZE = 54;
     public static final int MAPPED_SLOTS = 41;
     public static final int FILLER_START = 41;
+    public static final int STORAGE_SLOTS = 36;
 
     private static final int[] PLAYER_TO_GUI = buildPlayerToGui();
     private static final int[] GUI_TO_PLAYER = buildGuiToPlayer();
@@ -44,15 +45,36 @@ public final class PlayerInventoryLayout {
         return contents;
     }
 
+    public static void clear(Player player) {
+        apply(player, new ItemStack[MAPPED_SLOTS]);
+    }
+
     public static void apply(Player player, ItemStack[] contents) {
         if (contents == null) {
             return;
         }
+
         PlayerInventory inventory = player.getInventory();
-        for (int playerSlot = 0; playerSlot < MAPPED_SLOTS && playerSlot < contents.length; playerSlot++) {
-            ItemStack item = contents[playerSlot];
-            inventory.setItem(playerSlot, item == null || item.getType().isAir() ? null : item.clone());
+        ItemStack[] storage = new ItemStack[STORAGE_SLOTS];
+        ItemStack[] armor = new ItemStack[4];
+        ItemStack offhand = null;
+
+        for (int playerSlot = 0; playerSlot < MAPPED_SLOTS; playerSlot++) {
+            ItemStack item = playerSlot < contents.length ? contents[playerSlot] : null;
+            item = item == null || item.getType().isAir() ? null : item.clone();
+
+            if (playerSlot < STORAGE_SLOTS) {
+                storage[playerSlot] = item;
+            } else if (playerSlot < MAPPED_SLOTS - 1) {
+                armor[playerSlot - STORAGE_SLOTS] = item;
+            } else {
+                offhand = item;
+            }
         }
+
+        inventory.setStorageContents(storage);
+        inventory.setArmorContents(armor);
+        inventory.setItemInOffHand(offhand);
         player.updateInventory();
     }
 
@@ -69,9 +91,10 @@ public final class PlayerInventoryLayout {
 
     public static void copyFromGui(org.bukkit.inventory.Inventory gui, Player player) {
         ItemStack[] contents = new ItemStack[MAPPED_SLOTS];
-        for (int guiSlot = 0; guiSlot < MAPPED_SLOTS; guiSlot++) {
-            int playerSlot = guiToPlayer(guiSlot);
-            if (playerSlot < 0) {
+        for (int playerSlot = 0; playerSlot < MAPPED_SLOTS; playerSlot++) {
+            int guiSlot = playerToGui(playerSlot);
+            if (guiSlot < 0) {
+                contents[playerSlot] = null;
                 continue;
             }
             ItemStack item = gui.getItem(guiSlot);
@@ -82,8 +105,14 @@ public final class PlayerInventoryLayout {
 
     private static int[] buildGuiToPlayer() {
         int[] map = new int[MAPPED_SLOTS];
+        for (int guiSlot = 0; guiSlot < MAPPED_SLOTS; guiSlot++) {
+            map[guiSlot] = -1;
+        }
         for (int playerSlot = 0; playerSlot < MAPPED_SLOTS; playerSlot++) {
-            map[playerToGui(playerSlot)] = playerSlot;
+            int guiSlot = playerToGui(playerSlot);
+            if (guiSlot >= 0) {
+                map[guiSlot] = playerSlot;
+            }
         }
         return map;
     }

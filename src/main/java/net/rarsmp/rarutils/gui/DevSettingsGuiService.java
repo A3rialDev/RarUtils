@@ -17,6 +17,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 public final class DevSettingsGuiService {
 
@@ -27,10 +28,14 @@ public final class DevSettingsGuiService {
     }
 
     public void open(Player player) {
-        open(player, 0);
+        open(player, null, null, 0);
     }
 
     public void open(Player player, int page) {
+        open(player, null, null, page);
+    }
+
+    public void open(Player editor, UUID targetUuid, String targetName, int page) {
         FileConfiguration config = plugin.getDevSettingsConfig();
         int size = config.getInt("gui.size", 54);
         int totalPages = SettingsGuiLayout.totalPages(config);
@@ -40,22 +45,28 @@ public final class DevSettingsGuiService {
         String titleRaw = config.getString("gui.title", "&8Dev Settings &7({page}/{pages})")
                 .replace("{page}", String.valueOf(safePage + 1))
                 .replace("{pages}", String.valueOf(totalPages));
+        if (targetUuid != null && targetName != null) {
+            titleRaw = "&8Dev Settings: &f" + targetName + " &7({page}/{pages})"
+                    .replace("{page}", String.valueOf(safePage + 1))
+                    .replace("{pages}", String.valueOf(totalPages));
+        }
 
-        DevSettingsHolder holder = new DevSettingsHolder(safePage);
-        Inventory inventory = Bukkit.createInventory(holder, size, TextUtil.parse(titleRaw));
+        DevSettingsHolder holder = new DevSettingsHolder(safePage, targetUuid, targetName);
+        Inventory inventory = Bukkit.createInventory(holder, size, TextUtil.parseGuiTitle(titleRaw));
         holder.bind(inventory);
 
         applyFillers(inventory);
 
+        UUID settingsUuid = targetUuid != null ? targetUuid : editor.getUniqueId();
         for (int i = 0; i < pageSettings.size(); i++) {
             int mainSlot = SettingsGuiLayout.mainSlotForIndex(config, i);
             if (mainSlot >= 0) {
-                putSetting(player, inventory, config, pageSettings.get(i), mainSlot);
+                putSetting(settingsUuid, inventory, config, pageSettings.get(i), mainSlot);
             }
         }
 
         putControls(inventory, config, safePage, totalPages);
-        player.openInventory(inventory);
+        editor.openInventory(inventory);
     }
 
     public String settingKeyForSlot(int page, int slot) {
@@ -66,23 +77,21 @@ public final class DevSettingsGuiService {
         return SettingsGuiLayout.statusSlotForSetting(plugin.getDevSettingsConfig(), settingKey, mainSlot);
     }
 
-    private void putSetting(Player player, Inventory inventory, FileConfiguration config, String settingKey, int mainSlot) {
+    private void putSetting(UUID targetUuid, Inventory inventory, FileConfiguration config, String settingKey, int mainSlot) {
         ConfigurationSection section = config.getConfigurationSection("settings." + settingKey);
         if (section == null) {
             return;
         }
 
         DevSettingsService settings = plugin.getDevSettingsService();
-        boolean enabled = settings.isEnabled(player, settingKey);
-        int statusSlot = mainSlot + section.getInt("status-offset", 9);
+        boolean enabled = settings.isEnabled(targetUuid, settingKey);
 
-        ConfigurationSection itemSection = section.getConfigurationSection(enabled ? "enabled" : "disabled");
-        ConfigurationSection statusSection = section.getConfigurationSection(enabled ? "status-on" : "status-off");
-        if (itemSection != null && mainSlot >= 0 && mainSlot < inventory.getSize()) {
-            inventory.setItem(mainSlot, buildItem(itemSection));
+        if (mainSlot < 9 || mainSlot > 25 || SettingsGuiLayout.isControlSlot(config, mainSlot)) {
+            return;
         }
-        if (statusSection != null && statusSlot >= 0 && statusSlot < inventory.getSize()) {
-            inventory.setItem(statusSlot, buildItem(statusSection));
+
+        if (mainSlot >= 0 && mainSlot < inventory.getSize()) {
+            inventory.setItem(mainSlot, SettingsGuiItems.buildToggleSettingItem(section, enabled));
         }
     }
 

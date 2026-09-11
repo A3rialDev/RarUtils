@@ -6,6 +6,7 @@ import net.rarsmp.rarutils.chatfilter.ChatHistoryHolder;
 import net.rarsmp.rarutils.chatfilter.ChatViolation;
 import net.rarsmp.rarutils.chatfilter.ChatViolationFilter;
 import net.rarsmp.rarutils.chatfilter.ChatViolationSort;
+import net.rarsmp.rarutils.chatfilter.ChatViolationView;
 import net.rarsmp.rarutils.service.ChatFilterService;
 import net.rarsmp.rarutils.util.TextUtil;
 import org.bukkit.Bukkit;
@@ -60,10 +61,9 @@ public final class ChatHistoryGuiService {
                 .replace("{pages}", String.valueOf(totalPages));
 
         ChatHistoryHolder holder = new ChatHistoryHolder(targetUuid, targetName, safePage, sort, filter, safeSearch);
-        Inventory inventory = Bukkit.createInventory(holder, gui.getInt("size", 54), TextUtil.parse(titleRaw));
+        Inventory inventory = Bukkit.createInventory(holder, gui.getInt("size", 54), TextUtil.parseGuiTitle(titleRaw));
         holder.bind(inventory);
 
-        fill(inventory);
         ConfigurationSection itemSection = gui.getConfigurationSection("item");
         for (int index = 0; index < pageEntries.size() && index < pageSize; index++) {
             inventory.setItem(index, buildViolationItem(itemSection, pageEntries.get(index), false));
@@ -88,12 +88,13 @@ public final class ChatHistoryGuiService {
                 parent.filter(),
                 parent.searchQuery(),
                 ChatHistoryHolder.View.DETAIL,
-                violation.id()
+                violation.id(),
+                parent.listSource()
         );
-        Inventory inventory = Bukkit.createInventory(holder, gui.getInt("size", 27), TextUtil.parse(titleRaw));
+        Inventory inventory = Bukkit.createInventory(holder, gui.getInt("size", 27), TextUtil.parseGuiTitle(titleRaw));
         holder.bind(inventory);
 
-        fill(inventory);
+        fillDetail(inventory);
         inventory.setItem(gui.getInt("head-slot", 13), buildHead(violation));
         inventory.setItem(gui.getInt("message-slot", 11), buildMessageItem(violation));
         inventory.setItem(gui.getInt("mute-slot", 15), buildMuteItem(gui.getConfigurationSection("mute"), violation));
@@ -107,7 +108,6 @@ public final class ChatHistoryGuiService {
     private void addControls(Inventory inventory, ConfigurationSection gui, int page, int totalPages,
                              ChatViolationSort sort, ChatViolationFilter filter, String searchQuery) {
         putControl(inventory, gui, "previous-page", page > 0, sort, filter, searchQuery);
-        putControl(inventory, gui, "filter", true, sort, filter, searchQuery);
         putControl(inventory, gui, "search", true, sort, filter, searchQuery);
         putControl(inventory, gui, "refresh", true, sort, filter, searchQuery);
         putControl(inventory, gui, "sort", true, sort, filter, searchQuery);
@@ -144,11 +144,12 @@ public final class ChatHistoryGuiService {
             loreLines = section.getStringList("lore");
         }
         String searchDisplay = searchQuery.isBlank() ? "None" : searchQuery;
+        ChatViolationView view = new ChatViolationView(filter, sort);
         List<Component> lore = new ArrayList<>(loreLines.size());
         for (String line : loreLines) {
             lore.add(TextUtil.parseGuiLore(line
-                    .replace("{sort}", sort.displayName())
-                    .replace("{filter}", filter.displayName())
+                    .replace("{sort}", view.displayName())
+                    .replace("{filter}", view.displayName())
                     .replace("{search}", searchDisplay)));
         }
         meta.lore(lore);
@@ -213,12 +214,14 @@ public final class ChatHistoryGuiService {
             return stack;
         }
         meta.setOwningPlayer(Bukkit.getOfflinePlayer(violation.playerUuid()));
-        meta.displayName(TextUtil.parseGuiItemName("&c" + violation.playerName()));
+        meta.displayName(TextUtil.parseGuiItemName("&#ff5555&l" + violation.playerName()));
         meta.lore(TextUtil.parseGuiLoreList(List.of(
                 "&8Player",
                 "&7",
-                "&fWord: &c" + violation.word(),
-                "&fDate: &7" + DATE_FORMAT.format(Instant.ofEpochMilli(violation.timestamp()))
+                "&#FFFF00Information:",
+                "&fWord: &#ff5555" + violation.word(),
+                "&7",
+                "&#ff5555▶ &fDate: &7" + DATE_FORMAT.format(Instant.ofEpochMilli(violation.timestamp()))
         )));
         stack.setItemMeta(meta);
         return stack;
@@ -230,10 +233,11 @@ public final class ChatHistoryGuiService {
         if (meta == null) {
             return stack;
         }
-        meta.displayName(TextUtil.parseGuiItemName("&#ff5555&lMESSAGE"));
+        meta.displayName(TextUtil.parseGuiItemName("&#ff5555&lMessage"));
         meta.lore(TextUtil.parseGuiLoreList(List.of(
                 "&8Message",
                 "&7",
+                "&#FFFF00Information:",
                 "&f\"" + truncate(violation.message(), 120) + "\""
         )));
         stack.setItemMeta(meta);
@@ -296,7 +300,7 @@ public final class ChatHistoryGuiService {
         return value.substring(0, max - 3) + "...";
     }
 
-    private void fill(Inventory inventory) {
+    private void fillDetail(Inventory inventory) {
         ItemStack filler = pane(Material.BLACK_STAINED_GLASS_PANE);
         for (int slot = 0; slot < inventory.getSize(); slot++) {
             inventory.setItem(slot, filler);

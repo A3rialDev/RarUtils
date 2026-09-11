@@ -1,11 +1,9 @@
 package net.rarsmp.rarutils.home;
 
 import net.rarsmp.rarutils.RarUtils;
+import net.rarsmp.rarutils.storage.JdbcConnections;
 import net.rarsmp.rarutils.util.AsyncExecutor;
 
-import java.io.File;
-import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.ArrayList;
@@ -16,7 +14,7 @@ import java.util.logging.Level;
 
 public final class HomeRepository {
 
-    private static final String CREATE = """
+    private static final String CREATE_SQLITE = """
             CREATE TABLE IF NOT EXISTS rarutils_homes (
                 uuid TEXT NOT NULL,
                 name TEXT NOT NULL,
@@ -29,74 +27,97 @@ public final class HomeRepository {
                 PRIMARY KEY (uuid, name)
             )
             """;
+    private static final String CREATE_MYSQL = """
+            CREATE TABLE IF NOT EXISTS rarutils_homes (
+                uuid VARCHAR(36) NOT NULL,
+                name VARCHAR(64) NOT NULL,
+                world VARCHAR(255) NOT NULL,
+                x DOUBLE NOT NULL,
+                y DOUBLE NOT NULL,
+                z DOUBLE NOT NULL,
+                yaw DOUBLE NOT NULL,
+                pitch DOUBLE NOT NULL,
+                PRIMARY KEY (uuid, name)
+            )
+            """;
 
     private final RarUtils plugin;
     private final AsyncExecutor asyncExecutor;
-    private final File databaseFile;
-    private Connection connection;
+    private final JdbcConnections jdbc;
 
     public HomeRepository(RarUtils plugin, AsyncExecutor asyncExecutor) {
         this.plugin = plugin;
         this.asyncExecutor = asyncExecutor;
-        String fileName = plugin.getDatabaseService().getConfig().getString("sqlite.file", "rarsmp.db");
-        this.databaseFile = new File(plugin.getDataFolder(), fileName);
+        this.jdbc = new JdbcConnections(plugin);
     }
 
     public void connect() throws Exception {
-        if (!databaseFile.getParentFile().exists()) {
-            databaseFile.getParentFile().mkdirs();
-        }
-        connection = DriverManager.getConnection("jdbc:sqlite:" + databaseFile.getAbsolutePath());
-        try (PreparedStatement statement = connection.prepareStatement(CREATE)) {
-            statement.executeUpdate();
-        }
+        jdbc.connect();
+        jdbc.run(connection -> {
+            try (PreparedStatement statement = connection.prepareStatement(
+                    jdbc.isMysql() ? CREATE_MYSQL : CREATE_SQLITE)) {
+                statement.executeUpdate();
+            }
+        });
     }
 
     public void close() {
-        if (connection != null) {
-            try {
-                connection.close();
-            } catch (Exception ex) {
-                plugin.getLogger().log(Level.WARNING, "Failed to close home SQLite connection", ex);
-            }
-            connection = null;
-        }
+        jdbc.close();
     }
 
     public CompletableFuture<List<Home>> loadForPlayer(UUID uuid) {
         return asyncExecutor.supplyAsync(() -> {
-            List<Home> homes = new ArrayList<>();
-            try (PreparedStatement statement = connection.prepareStatement(
-                    "SELECT * FROM rarutils_homes WHERE uuid = ? ORDER BY name")) {
-                statement.setString(1, uuid.toString());
-                try (ResultSet result = statement.executeQuery()) {
-                    while (result.next()) {
-                        homes.add(read(result));
+            try {
+                return jdbc.query(connection -> {
+                    List<Home> homes = new ArrayList<>();
+                    try (PreparedStatement statement = connection.prepareStatement(
+                            "SELECT * FROM rarutils_homes WHERE uuid = ? ORDER BY name")) {
+                        statement.setString(1, uuid.toString());
+                        try (ResultSet result = statement.executeQuery()) {
+                            while (result.next()) {
+                                homes.add(read(result));
+                            }
+                        }
                     }
-                }
+                    return homes;
+                });
             } catch (Exception ex) {
                 plugin.getLogger().log(Level.SEVERE, "Failed to load homes for " + uuid, ex);
+                return List.of();
             }
-            return homes;
         });
     }
 
     public CompletableFuture<Void> saveHome(Home home) {
         return asyncExecutor.supplyAsync(() -> {
-            String sql = """
-                    INSERT INTO rarutils_homes(uuid, name, world, x, y, z, yaw, pitch)
-                    VALUES(?, ?, ?, ?, ?, ?, ?, ?)
-                    ON CONFLICT(uuid, name) DO UPDATE SET
-                        world=excluded.world,
-                        x=excluded.x,
-                        y=excluded.y,
-                        z=excluded.z,
-                        yaw=excluded.yaw,
-                        pitch=excluded.pitch
-                    """;
-            try (PreparedStatement statement = connection.prepareStatement(sql)) {
-                bind(statement, home);
-                statement.executeUpdate();
+            try {
+                jdbc.run(connection -> {
+                    String sql = jdbc.isMysql() ? """
+                            INSERT INTO rarutils_homes(uuid, name, world, x, y, z, yaw, pitch)
+                            VALUES(?, ?, ?, ?, ?, ?, ?, ?)
+                            ON DUPLICATE KEY UPDATE
+                                world=VALUES(world),
+                                x=VALUES(x),
+                                y=VALUES(y),
+                                z=VALUES(z),
+                                yaw=VALUES(yaw),
+                                pitch=VALUES(pitch)
+                            """ : """
+                            INSERT INTO rarutils_homes(uuid, name, world, x, y, z, yaw, pitch)
+                            VALUES(?, ?, ?, ?, ?, ?, ?, ?)
+                            ON CONFLICT(uuid, name) DO UPDATE SET
+                                world=excluded.world,
+                                x=excluded.x,
+                                y=excluded.y,
+                                z=excluded.z,
+                                yaw=excluded.yaw,
+                                pitch=excluded.pitch
+                            """;
+                    try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                        bind(statement, home);
+                        statement.executeUpdate();
+                    }
+                });
             } catch (Exception ex) {
                 plugin.getLogger().log(Level.SEVERE, "Failed to save home " + home.getName(), ex);
             }
@@ -106,11 +127,15 @@ public final class HomeRepository {
 
     public CompletableFuture<Void> deleteHome(UUID uuid, String name) {
         return asyncExecutor.supplyAsync(() -> {
-            try (PreparedStatement statement = connection.prepareStatement(
-                    "DELETE FROM rarutils_homes WHERE uuid = ? AND name = ?")) {
-                statement.setString(1, uuid.toString());
-                statement.setString(2, name);
-                statement.executeUpdate();
+            try {
+                jdbc.run(connection -> {
+                    try (PreparedStatement statement = connection.prepareStatement(
+                            "DELETE FROM rarutils_homes WHERE uuid = ? AND name = ?")) {
+                        statement.setString(1, uuid.toString());
+                        statement.setString(2, name);
+                        statement.executeUpdate();
+                    }
+                });
             } catch (Exception ex) {
                 plugin.getLogger().log(Level.SEVERE, "Failed to delete home " + name, ex);
             }
@@ -120,12 +145,16 @@ public final class HomeRepository {
 
     public CompletableFuture<Void> renameHome(UUID uuid, String oldName, String newName) {
         return asyncExecutor.supplyAsync(() -> {
-            try (PreparedStatement statement = connection.prepareStatement(
-                    "UPDATE rarutils_homes SET name = ? WHERE uuid = ? AND name = ?")) {
-                statement.setString(1, newName);
-                statement.setString(2, uuid.toString());
-                statement.setString(3, oldName);
-                statement.executeUpdate();
+            try {
+                jdbc.run(connection -> {
+                    try (PreparedStatement statement = connection.prepareStatement(
+                            "UPDATE rarutils_homes SET name = ? WHERE uuid = ? AND name = ?")) {
+                        statement.setString(1, newName);
+                        statement.setString(2, uuid.toString());
+                        statement.setString(3, oldName);
+                        statement.executeUpdate();
+                    }
+                });
             } catch (Exception ex) {
                 plugin.getLogger().log(Level.SEVERE, "Failed to rename home " + oldName, ex);
             }

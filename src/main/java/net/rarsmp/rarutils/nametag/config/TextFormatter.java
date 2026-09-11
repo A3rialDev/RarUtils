@@ -24,10 +24,7 @@ public enum TextFormatter {
     SMART(
         "smart",
         (line) -> {
-            // First replace any legacy chars with &
             String mutableLine = convertLegacyHex(line.replace(NameTagService.LEGACY_CHAR, '&'));
-
-            // Convert legacy to modern formatting
             mutableLine = convertLegacyHexToMiniMessage(mutableLine);
             mutableLine = mutableLine
                 .replace("&0", "<black>")
@@ -53,7 +50,7 @@ public enum TextFormatter {
                 .replace("&o", "<i>")
                 .replace("&r", "<reset>");
 
-            return MINI_MESSAGE.format(mutableLine);
+            return TextFormatter.MINI_MESSAGE.format(mutableLine);
         }
     );
 

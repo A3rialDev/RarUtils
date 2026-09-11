@@ -3,9 +3,11 @@ package net.rarsmp.rarutils.command;
 import net.rarsmp.rarutils.RarUtils;
 import net.rarsmp.rarutils.staffhistory.StaffHistoryType;
 import net.rarsmp.rarutils.util.MessageUtil;
+import net.rarsmp.rarutils.util.MessageDelivery;
 import net.rarsmp.rarutils.util.PlayerMatchUtil;
 import net.rarsmp.rarutils.util.SoundUtil;
 import net.rarsmp.rarutils.util.TextUtil;
+import net.rarsmp.rarutils.service.GamemodeAccessService;
 import org.bukkit.GameMode;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -19,6 +21,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 public final class CreativeCommand implements CommandExecutor, TabCompleter {
 
@@ -30,6 +33,10 @@ public final class CreativeCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
+        GamemodeAccessService access = plugin.getGamemodeAccessService();
+        if (access != null && args.length >= 1 && (args[0].equalsIgnoreCase("add") || args[0].equalsIgnoreCase("remove"))) {
+            return access.handleAdmin(sender, GameMode.CREATIVE, args);
+        }
         if (!sender.hasPermission("rarutils.creative")) {
             sender.sendMessage(TextUtil.parse("&cYou do not have permission."));
             return true;
@@ -40,6 +47,10 @@ public final class CreativeCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
+        if (access != null && !isStaffGrant(sender, target) && !access.canUseCreative(target)) {
+            access.deny(target, GameMode.CREATIVE);
+            return true;
+        }
         applyGrant(sender, target, GameMode.CREATIVE, "creative-grant", StaffHistoryType.CREATIVE, "/creative", true);
         return true;
     }
@@ -67,16 +78,12 @@ public final class CreativeCommand implements CommandExecutor, TabCompleter {
             String body = grant != null
                     ? grant.getString("granted-self", "{prefix} &fGamemode updated.")
                     : "{prefix} &fGamemode updated.";
-            MessageUtil.sendPrefixed(target, prefix, body);
+            MessageUtil.sendPrefixed(target, prefix, body, MessageDelivery.BOTH, null, modeReplacements(mode));
         } else {
             String grantedOther = grant != null
                     ? grant.getString("granted-other", "{prefix} &fSet &a{player}")
                     : "{prefix} &fSet &a{player}";
-            String received = grant != null
-                    ? grant.getString("received", "{prefix} &fUpdated by &a{sender}")
-                    : "{prefix} &fUpdated by &a{sender}";
             MessageUtil.sendPrefixed(sender, prefix, grantedOther.replace("{player}", target.getName()));
-            MessageUtil.sendPrefixed(target, prefix, received.replace("{sender}", sender.getName()));
         }
 
         if (plugin.getFeatureManager().isEnabled("staffhistory") && sender instanceof Player staff) {
@@ -95,6 +102,18 @@ public final class CreativeCommand implements CommandExecutor, TabCompleter {
         applyGrant(plugin, sender, target, mode, grantKey, type, label, active);
     }
 
+    static boolean isStaffGrant(CommandSender sender, Player target) {
+        if (sender instanceof Player staff && staff.equals(target)) {
+            return false;
+        }
+        if (!(sender instanceof Player)) {
+            return true;
+        }
+        return sender.hasPermission("rarutils.creative")
+                || sender.hasPermission("rarutils.gamemode.others")
+                || sender.hasPermission("rarutils.gamemode");
+    }
+
     private Player resolveTarget(CommandSender sender, String[] args) {
         if (args.length >= 1) {
             Player target = PlayerMatchUtil.resolvePlayer(args[0]);
@@ -102,7 +121,7 @@ public final class CreativeCommand implements CommandExecutor, TabCompleter {
                 if (PlayerMatchUtil.hasMultipleMatches(args[0])) {
                     sender.sendMessage(TextUtil.parse("&cMultiple players match that name."));
                 } else {
-                    sender.sendMessage(TextUtil.parse("&cPlayer not found."));
+                    MessageUtil.sendPlayerNotFound(sender, "&cPlayer not found");
                 }
                 return null;
             }
@@ -115,6 +134,14 @@ public final class CreativeCommand implements CommandExecutor, TabCompleter {
         return null;
     }
 
+    private static Map<String, String> modeReplacements(GameMode mode) {
+        return Map.of("%mode%", switch (mode) {
+            case CREATIVE -> "&aCreative";
+            case SPECTATOR -> "&aSpectator";
+            default -> "&aSurvival";
+        });
+    }
+
     private static ConfigurationSection gamemodeSection(RarUtils plugin) {
         FileConfiguration config = plugin.getCommandsConfig();
         ConfigurationSection section = config.getConfigurationSection("gamemode");
@@ -124,7 +151,21 @@ public final class CreativeCommand implements CommandExecutor, TabCompleter {
     @Override
     public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String alias, @NotNull String[] args) {
         if (args.length == 1) {
+            if (sender.isOp() || sender.hasPermission("rarutils.gamemode.admin")) {
+                List<String> options = new java.util.ArrayList<>(PlayerMatchUtil.matchNames(args[0]));
+                if ("add".startsWith(args[0].toLowerCase())) {
+                    options.add(0, "add");
+                }
+                if ("remove".startsWith(args[0].toLowerCase())) {
+                    options.add(0, "remove");
+                }
+                return options;
+            }
             return PlayerMatchUtil.matchNames(args[0]);
+        }
+        if (args.length == 2 && (args[0].equalsIgnoreCase("add") || args[0].equalsIgnoreCase("remove"))
+                && (sender.isOp() || sender.hasPermission("rarutils.gamemode.admin"))) {
+            return PlayerMatchUtil.matchNames(args[1]);
         }
         return Collections.emptyList();
     }

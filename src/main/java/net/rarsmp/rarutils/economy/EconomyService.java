@@ -38,6 +38,10 @@ public final class EconomyService {
 
     }
 
+    public EconomyRepository getRepository() {
+        return repository;
+    }
+
 
 
     public void loadPlayer(Player player) {
@@ -123,6 +127,10 @@ public final class EconomyService {
         cache.put(uuid, Math.max(0.0, amount));
 
         repository.saveBalance(uuid, username, Math.max(0.0, amount));
+
+        if (plugin.getLeaderboardRankAnnouncementService() != null) {
+            plugin.getLeaderboardRankAnnouncementService().scheduleRefresh();
+        }
 
     }
 
@@ -277,10 +285,27 @@ public final class EconomyService {
         if (Double.isNaN(amount) || Double.isInfinite(amount)) {
             return "0";
         }
-        return String.valueOf(Math.max(0L, Math.round(amount)));
+        double value = Math.max(0.0, amount);
+        if (value < 1000.0) {
+            return formatCompact(value);
+        }
+        String[] units = {"k", "m", "b", "t", "q"};
+        int unit = -1;
+        while (value >= 1000.0 && unit < units.length - 1) {
+            value /= 1000.0;
+            unit++;
+        }
+        return formatCompact(value) + units[unit];
     }
 
-    private static String stripTrailingZeros(String formatted) {
+    private static String formatCompact(double value) {
+        if (Math.abs(value - Math.rint(value)) < 0.05) {
+            return String.format(Locale.ROOT, "%.0f", value);
+        }
+        return trimDecimal(String.format(Locale.ROOT, "%.1f", value));
+    }
+
+    private static String trimDecimal(String formatted) {
         int dot = formatted.indexOf('.');
         if (dot < 0) {
             return formatted;
@@ -288,6 +313,9 @@ public final class EconomyService {
         int end = formatted.length();
         while (end > dot + 1 && formatted.charAt(end - 1) == '0') {
             end--;
+        }
+        if (end == dot + 1) {
+            return formatted.substring(0, dot);
         }
         return formatted.substring(0, end);
     }

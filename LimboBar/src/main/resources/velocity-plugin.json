@@ -1,0 +1,9 @@
+{
+  "id": "limbobar",
+  "name": "LimboBar",
+  "version": "1.1.0",
+  "description": "RarSMP limbo failover and waiting notice",
+  "authors": ["RarSMP"],
+  "dependencies": [],
+  "main": "net.rarsmp.limbobar.LimboBar"
+}

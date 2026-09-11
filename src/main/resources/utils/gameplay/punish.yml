@@ -41,3 +41,40 @@ presets:
   Toxic:
     type: MUTE
     duration: 6h
+
+# Each repeat mute/ban uses the next step (unless staff sets an explicit duration).
+escalation:
+  enabled: true
+  mute:
+    - 1h
+    - 6h
+    - 1d
+    - 3d
+    - 7d
+    - 30d
+    - perm
+  ban:
+    - 12h
+    - 1d
+    - 3d
+    - 7d
+    - 30d
+    - perm
+
+# Automatic punishments when active warns reach these counts (includes the new warn).
+warn-escalation:
+  enabled: true
+  broadcast-key: broadcasts.warn-escalation-temp
+  permanent-broadcast-key: broadcasts.warn-escalation-ban
+  thresholds:
+    3-warns:
+      count: 3
+      duration: 30m
+      reason: 'Automatic kick: 3 warnings reached'
+    5-warns:
+      count: 5
+      duration: 3d
+      reason: 'Automatic kick: 5 warnings reached'
+    8-warns:
+      count: 8
+      reason: 'Automatic ban: 8 warnings reached'

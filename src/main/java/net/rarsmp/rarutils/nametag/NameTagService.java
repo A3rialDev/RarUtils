@@ -125,8 +125,8 @@ public final class NameTagService implements net.rarsmp.rarutils.integration.Nam
             Bukkit.getPluginManager().registerEvents(defaultsListener, plugin);
         }
 
-        String textFormatterIdentifier = config.getString("formatter", "legacy");
-        formatter = TextFormatter.getById(textFormatterIdentifier).orElse(TextFormatter.LEGACY);
+        String formatterId = config.getString("formatter", "smart");
+        formatter = TextFormatter.getById(formatterId).orElse(TextFormatter.SMART);
         plugin.getLogger().info("Using " + formatter.name() + " as nametag formatter.");
 
         for (String permissionNode : groups.keySet()) {
@@ -143,6 +143,8 @@ public final class NameTagService implements net.rarsmp.rarutils.integration.Nam
                     continue;
                 }
                 groups.put(permissionNode, sub);
+                // plugin.yml may already define this node — re-register cleanly
+                Bukkit.getPluginManager().removePermission(permissionNode);
                 Bukkit.getPluginManager().addPermission(new Permission(permissionNode));
             }
         }
@@ -173,5 +175,49 @@ public final class NameTagService implements net.rarsmp.rarutils.integration.Nam
 
     public @NotNull TextFormatter getFormatter() {
         return formatter;
+    }
+
+    public @NotNull SneakOcclusionTask getSneakOcclusionTask() {
+        return Objects.requireNonNull(sneakOcclusionTask, "NameTagService sneak occlusion is not ready yet");
+    }
+
+    public void refreshAppearance(org.bukkit.entity.Player player) {
+        if (entityManager == null || defaultsListener == null || !player.isOnline()) {
+            return;
+        }
+        net.rarsmp.rarutils.nametag.entity.NameTagEntity entity = entityManager.getNameTagEntity(player);
+        if (entity == null) {
+            return;
+        }
+        org.bukkit.Bukkit.getScheduler().runTask(plugin, () -> defaultsListener.refreshNameTag(entity));
+    }
+
+    public boolean shouldShowSelf(org.bukkit.entity.Player player) {
+        if (config.getBoolean("show-self", false)) {
+            return true;
+        }
+        if (plugin.getPlayerSettingsService() != null
+                && plugin.getPlayerSettingsService().isNametagVisibilityEnabled(player)) {
+            return true;
+        }
+        return false;
+    }
+
+    public void refreshSelfVisibility(org.bukkit.entity.Player player) {
+        if (entityManager == null || !player.isOnline()) {
+            return;
+        }
+        net.rarsmp.rarutils.nametag.entity.NameTagEntity entity = entityManager.getNameTagEntity(player);
+        if (entity == null || entity.isPassengerHidden()) {
+            return;
+        }
+        entity.updateLocation();
+        java.util.UUID selfId = player.getUniqueId();
+        if (shouldShowSelf(player)) {
+            entity.getPassenger().addViewer(selfId);
+            entity.sendPassengerPacket(player);
+        } else {
+            entity.getPassenger().removeViewer(selfId);
+        }
     }
 }

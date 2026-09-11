@@ -46,7 +46,7 @@ public final class EconomyHistoryGuiService {
                 .replace("{user}", targetName)
                 .replace("{page}", String.valueOf(safePage + 1))
                 .replace("{pages}", String.valueOf(totalPages));
-        Inventory inventory = Bukkit.createInventory(holder, size, TextUtil.parse(titleRaw));
+        Inventory inventory = Bukkit.createInventory(holder, size, TextUtil.parseGuiTitle(titleRaw));
         holder.bind(inventory);
 
         ItemStack filler = pane(Material.BLACK_STAINED_GLASS_PANE);
@@ -124,11 +124,13 @@ public final class EconomyHistoryGuiService {
             loreTemplate = List.of(
                     "&8Transaction",
                     "&7",
-                    "&#{color}Information",
+                    "&#{color}Information:",
+                    "&fType: &#{color}{type}",
                     "&fAmount: &#{color}{amount}",
                     "&fBalance: &#{color}{balance}",
-                    "&fBy: &7{actor}",
-                    "&fWhen: &7{time}",
+                    "&7",
+                    "&#{color}▶ &fBy: &7{actor}",
+                    "&#{color}▶ &fWhen: &7{time}",
                     "&7",
                     "&7{detail}"
             );

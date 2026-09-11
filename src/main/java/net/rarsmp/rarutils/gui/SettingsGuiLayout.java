@@ -47,9 +47,39 @@ public final class SettingsGuiLayout {
         return slots.get(indexOnPage);
     }
 
+    public static boolean isControlSlot(FileConfiguration config, int slot) {
+        if (slot < 0) {
+            return false;
+        }
+        for (String key : List.of("previous-page", "information", "next-page")) {
+            ConfigurationSection section = config.getConfigurationSection("gui.controls." + key);
+            if (section != null && section.getInt("slot", -1) == slot) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Setting icon on top row; dye sits below (default offset 18) and must stay above row 6. */
+    public static boolean isValidSettingSlots(FileConfiguration config, int mainSlot, int statusSlot) {
+        int offset = config.getInt("gui.status-offset", 18);
+        if (mainSlot < 9 || mainSlot > 25 || statusSlot != mainSlot + offset) {
+            return false;
+        }
+        if (statusSlot < 27 || statusSlot > 43) {
+            return false;
+        }
+        return !isControlSlot(config, mainSlot) && !isControlSlot(config, statusSlot);
+    }
+
+    public static int defaultStatusOffset(FileConfiguration config) {
+        return config.getInt("gui.status-offset", 18);
+    }
+
     public static int statusSlotForSetting(FileConfiguration config, String settingKey, int mainSlot) {
         ConfigurationSection section = config.getConfigurationSection("settings." + settingKey);
-        int offset = section != null ? section.getInt("status-offset", 9) : 9;
+        int offset = section != null ? section.getInt("status-offset", defaultStatusOffset(config))
+                : defaultStatusOffset(config);
         return mainSlot + offset;
     }
 
@@ -57,15 +87,15 @@ public final class SettingsGuiLayout {
         List<String> onPage = settingsOnPage(config, page);
         for (int i = 0; i < onPage.size(); i++) {
             int mainSlot = mainSlotForIndex(config, i);
-            if (mainSlot < 0) {
-                continue;
-            }
-            String key = onPage.get(i);
-            if (slot == mainSlot || slot == statusSlotForSetting(config, key, mainSlot)) {
-                return key;
+            if (mainSlot >= 0 && slot == mainSlot) {
+                return onPage.get(i);
             }
         }
         return null;
+    }
+
+    public static boolean isSettingSlot(FileConfiguration config, int page, int slot) {
+        return settingKeyForSlot(config, page, slot) != null;
     }
 
     public static boolean isStatusSlot(FileConfiguration config, int page, int slot) {
@@ -78,22 +108,5 @@ public final class SettingsGuiLayout {
             }
         }
         return false;
-    }
-
-    public static List<Integer> interactiveSlots(FileConfiguration config, int page) {
-        List<String> onPage = settingsOnPage(config, page);
-        if (onPage.isEmpty()) {
-            return List.of();
-        }
-        List<Integer> slots = new ArrayList<>(onPage.size() * 2);
-        for (int i = 0; i < onPage.size(); i++) {
-            int mainSlot = mainSlotForIndex(config, i);
-            if (mainSlot < 0) {
-                continue;
-            }
-            slots.add(mainSlot);
-            slots.add(statusSlotForSetting(config, onPage.get(i), mainSlot));
-        }
-        return Collections.unmodifiableList(slots);
     }
 }

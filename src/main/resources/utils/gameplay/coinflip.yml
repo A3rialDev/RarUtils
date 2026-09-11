@@ -6,8 +6,9 @@ sort-accent: '&#55AAFF'
 
 settings:
   fee-percent: 10
-  animation-ticks: 3
-  animation-rounds: 24
+  animation-ticks: 4
+  animation-rounds: 36
+  animation-min-ticks: 1
   list-slots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43]
   refresh-slot: 4
   prev-slot: 48
@@ -16,7 +17,7 @@ settings:
 
 sounds:
   ui-click:
-    sound: BLOCK_WOODEN_BUTTON_CLICK_OFF
+    sound: UI_BUTTON_CLICK
     volume: 0.8
     pitch: 0.9
   tick:
@@ -35,55 +36,67 @@ sounds:
 messages:
   player-only:
     delivery: CHAT
-    message: '{prefix} &#FF5555Only players can use this command.'
+    message: '{prefix} &#FF0000Only players can use this command.'
   usage:
     delivery: CHAT
-    message: '{prefix} &#AAAAAAUsage: &#FFD700/coinflip &#FFFFFF<create|delete|toggle|list> [amount]'
+    message: '{prefix} &#AAAAAAUsage: &#FFD700/coinflip &#FFFFFF<create|delete|toggle|list> [amount] &#888888or &#FFD700/coinflip &#FFFFFF<amount> &#888888(e.g. 1k, 1m, 1b, 1t, 10000000)'
   created:
     delivery: BOTH
-    message: '{prefix} &#AAAAAACreated coinflip for &#55FF55{amount}'
+    message: '{prefix} &#AAAAAACreated coinflip for &#b5ff00{amount}'
   deleted:
     delivery: BOTH
-    message: '{prefix} &#AAAAAADeleted your coinflip. Refunded &#55FF55{amount}'
+    message: '{prefix} &#AAAAAADeleted your coinflip. Refunded &#b5ff00{amount}'
   no-active:
     delivery: BOTH
-    message: '{prefix} &#FF5555You do not have an active coinflip.'
+    message: '{prefix} &#FF0000You do not have an active coinflip.'
   already-active:
     delivery: BOTH
-    message: '{prefix} &#FF5555You already have a coinflip. Use &#FFFFFF/coinflip delete'
+    message: '{prefix} &#FF0000You already have a coinflip. Use &#FFFFFF/coinflip delete'
   insufficient:
     delivery: BOTH
-    message: '{prefix} &#FF5555You need &#FFFFFF{amount} &#FF5555to create that coinflip.'
+    message: '{prefix} &#FF0000You need &#FFFFFF{amount} &#FF0000to create that coinflip.'
   broadcast-created:
     delivery: CHAT
-    message: '{prefix} &#FFFFFF{player} &#AAAAAAcreated a coinflip for &#55FF55{amount}'
+    message: '{prefix} &#FFFFFF{player} &#AAAAAAcreated a coinflip for &#b5ff00{amount}'
   broadcast-joined:
     delivery: CHAT
     message: '{prefix} &#FFFFFF{player} &#AAAAAAjoined &#FFFFFF{creator}&#AAAAAA''s coinflip!'
   broadcast-won:
     delivery: CHAT
-    message: '{prefix} &#FFFFFF{winner} &#AAAAAAwon &#55FF55{amount} &#AAAAAAagainst &#FFFFFF{loser}'
+    message: '{prefix} &#FFFFFF{winner} &#AAAAAAwon &#b5ff00{amount} &#AAAAAAagainst &#FFFFFF{loser}'
   toggle-on:
     delivery: ACTIONBAR
-    message: '{prefix} &#55FF55Coinflip broadcasts enabled'
+    message: '{prefix} &#b5ff00Coinflip broadcasts enabled'
   toggle-off:
     delivery: ACTIONBAR
-    message: '{prefix} &#FF5555Coinflip broadcasts disabled'
+    message: '{prefix} &#FF0000Coinflip broadcasts disabled'
   won:
-    delivery: ACTIONBAR
-    message: '{prefix} &#55FF55You won &#FFFFFF{amount}!'
+    delivery: BOTH
+    message: '{prefix} &#b5ff00You won &#FFFFFF{amount}!'
+  won-title:
+    delivery: CHAT
+    message: '&#FF0000&lYOU WON!'
+  won-subtitle:
+    delivery: CHAT
+    message: '&#FFFFFF+{amount}'
   lost:
-    delivery: ACTIONBAR
-    message: '{prefix} &#FF5555You lost &#FFFFFF{amount}'
+    delivery: BOTH
+    message: '{prefix} &#FF0000You lost &#FFFFFF{amount}'
+  lost-title:
+    delivery: CHAT
+    message: '&#FF0000&lYOU LOST'
+  lost-subtitle:
+    delivery: CHAT
+    message: '&#AAAAAA-{amount}'
   cannot-self:
     delivery: BOTH
-    message: '{prefix} &#FF5555You cannot join your own coinflip.'
+    message: '{prefix} &#FF0000You cannot join your own coinflip.'
   not-enough-join:
     delivery: BOTH
-    message: '{prefix} &#FF5555You need &#FFFFFF{amount} &#FF5555to join this coinflip.'
+    message: '{prefix} &#FF0000You need &#FFFFFF{amount} &#FF0000to join this coinflip.'
   invalid-amount:
     delivery: BOTH
-    message: '{prefix} &#FF5555Invalid amount.'
+    message: '{prefix} &#FF0000Invalid amount.'
 
 gui:
   list:

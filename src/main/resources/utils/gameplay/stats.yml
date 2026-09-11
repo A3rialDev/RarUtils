@@ -1,10 +1,16 @@
-# RarUtils — /stats player statistics GUI
+# RarUtils — /profile player profile GUI (/stats alias)
 
-prefix: '&#2BA9FB&lSTATS &#888888▶'
+prefix: '&#FF9500&lPROFILE &#888888▶'
+
+placeholders:
+  team: '%team%'
+
+defaults:
+  no-team: 'None'
 
 sounds:
   ui-click:
-    sound: BLOCK_WOODEN_BUTTON_CLICK_OFF
+    sound: UI_BUTTON_CLICK
     volume: 0.8
     pitch: 0.9
 
@@ -14,45 +20,86 @@ messages:
     message: '{prefix} &#FF5555Only players can use this command.'
   no-permission:
     delivery: CHAT
-    message: '{prefix} &#FF5555You cannot view other players'' stats.'
+    message: '{prefix} &#FF5555You cannot view other players'' profiles.'
   player-not-found:
     delivery: CHAT
     message: '{prefix} &#FF5555Player not found.'
   multiple-players:
     delivery: CHAT
     message: '{prefix} &#FF5555Multiple players match that name.'
+  playtime-self:
+    delivery: CHAT
+    message: '&#FFFF00&lPLAYTIME &#888888▶ &#FFFFFFYour playtime: &#FFFF00{playtime}'
+  playtime-other:
+    delivery: CHAT
+    message: '&#FFFF00&lPLAYTIME &#888888▶ &#FFFFFF{player}''s playtime: &#FFFF00{playtime}'
 
 gui:
-  title: '&8Stats — {player}'
-  size: 45
-  head-slot: 15
-  leaderboard-slot: 40
+  title: '&8{player}''s Profile'
+  category-label: Profile
+  size: 54
+  filler: GRAY_STAINED_GLASS_PANE
+  head-slot: 19
+  leaderboards-slot: 45
+  first-join-line: '&#FFFF00▶ &#FFFF00First join: &#FFFFFF{date}'
   stats:
     player-kills:
-      slot: 11
-      material: DIAMOND_SWORD
-      name: Player Kills
-    deaths:
       slot: 12
-      material: SKELETON_SKULL
-      name: Deaths
-    kd-ratio:
-      slot: 13
-      material: NETHERITE_SWORD
-      name: K/D Ratio
+      material: IRON_SWORD
+      name: Kills
+      accent: '&#FF5555'
+    shards:
+      slot: 14
+      material: AMETHYST_SHARD
+      name: Gems
+      accent: '&#B347FF'
     mob-kills:
-      slot: 20
+      slot: 21
       material: ZOMBIE_HEAD
       name: Mob Kills
+      accent: '&#b5ff00'
     playtime:
-      slot: 21
+      slot: 22
       material: CLOCK
       name: Playtime
+      accent: '&#55AAFF'
+    deaths:
+      slot: 23
+      material: MACE
+      name: Deaths
+      accent: '&#AAAAAA'
+    kd-ratio:
+      slot: 15
+      material: NETHERITE_SWORD
+      name: K/D
+      accent: '&#FFD700'
+    max-killstreak:
+      slot: 13
+      material: DIAMOND_SWORD
+      name: Max Killstreak
+      accent: '&#E11B34'
     blocks-broken:
-      slot: 22
-      material: IRON_PICKAXE
+      slot: 24
+      material: DIAMOND_PICKAXE
       name: Blocks Broken
-    balance:
-      slot: 29
-      material: EMERALD
-      name: Balance
+      accent: '&#FF9500'
+    fish-caught:
+      slot: 30
+      material: FISHING_ROD
+      name: Fish Caught
+      accent: '&#00BFFF'
+    current-killstreak:
+      slot: 31
+      material: BLAZE_ROD
+      name: Killstreak
+      accent: '&#FF6A00'
+    days-played:
+      slot: 32
+      material: CAKE
+      name: Days Played
+      accent: '&#FF69B4'
+    total-kills:
+      slot: 33
+      material: WITHER_SKELETON_SKULL
+      name: Total Kills
+      accent: '&#E11B34'

@@ -4,6 +4,7 @@ import net.rarsmp.rarutils.RarUtils;
 import net.rarsmp.rarutils.economy.SellPriceService;
 import net.rarsmp.rarutils.economy.WorthSort;
 import net.rarsmp.rarutils.util.MessageUtil;
+import net.rarsmp.rarutils.util.PlayerCommandAccess;
 import net.rarsmp.rarutils.util.TextUtil;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
@@ -28,7 +29,7 @@ public final class WorthCommand implements CommandExecutor {
             MessageUtil.sendFeature(sender, plugin.getEconomyConfig(), "player-only");
             return true;
         }
-        if (!player.hasPermission("rarutils.worth")) {
+        if (!PlayerCommandAccess.canUse(player, plugin, "rarutils.worth", label)) {
             MessageUtil.sendFeature(player, plugin.getEconomyConfig(), "no-permission");
             return true;
         }
@@ -41,7 +42,10 @@ public final class WorthCommand implements CommandExecutor {
                         "{item}", SellPriceService.formatMaterial(hand.getType()));
                 return true;
             }
-            player.sendMessage(TextUtil.parse(plugin.getItemWorthService().formatWorthMessage(hand.getType(), price)));
+            player.sendMessage(TextUtil.parse(
+                    MessageUtil.normalizeChatColors(
+                            plugin.getItemWorthService().formatWorthMessage(hand.getType(), price),
+                            null)));
             return true;
         }
 

@@ -1,0 +1,490 @@
+# RarUtils — built-in region guard (WorldGuard-style)
+
+prefix: '&#55AAFF&lGUARD &7▶'
+
+wand:
+  material: STICK
+  name: '&#55AAFF&lRegion Wand'
+  lore:
+    - '&8Guard'
+    - '&7Left-click: position 1'
+    - '&7Right-click: position 2'
+    - '&7Use &f/rg settings &7to configure type & flags'
+
+rtp-zone:
+  countdown-seconds: 30
+  rtp-target: overworld
+  fade-in-ms: 500
+  fade-out-ms: 500
+  title-enter: '&#FF8800&lRTP ZONE'
+  subtitle-countdown: '&#FFFFFFTeleporting in &#FF8900{seconds}s'
+  title-fight: '&#FF8800&lRTP ZONE'
+  subtitle-fight: '&#FFFFFFFight to get loot!'
+  fight-title-stay-seconds: 6
+
+spawn-center-on-enter:
+  enabled: true
+
+spawn-effect:
+  enabled: true
+  particle: END_ROD
+  interval-ticks: 8
+  amount: 2
+  offset-y: 0.2
+
+double-jump:
+  vertical: 0.75
+  forward: 1.5
+  # Temporary no-fall window after guard island launch.
+  fall-protection-seconds: 6
+  sound:
+    volume: 0.85
+    pitch: 1.0
+
+zone-notify:
+  enabled: true
+  prefix: '&#FF0000&lWARNING &7▶'
+  default-on-create:
+    guard: true
+    afk: false
+    rtp: false
+    custom: false
+  sound:
+    enabled: true
+    type: BLOCK_NOTE_BLOCK_PLING
+    volume: 0.85
+    pitch: 1.25
+
+region-settings:
+  gui:
+    title: '&8{region} Settings'
+    custom-title: '&8{region} Custom Flags'
+    filler: GRAY_STAINED_GLASS_PANE
+    info:
+      name: '&#55AAFF&l{region}'
+    custom:
+      name: '&#FFAA00&lCustom'
+      lore:
+        - '&8Guard'
+        - '&7'
+        - '&#55AAFFInformation:'
+        - '&#FFFFFFOptional flags for any zone type'
+        - '&#AAAAAAMob spawn, double jump, effects, alerts'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open custom flags'
+    custom-info:
+      name: '&#FFAA00&lCustom Flags'
+    back:
+      name: '&#55AAFF&lBack'
+      lore:
+        - '&8Guard'
+        - '&#AAAAAAReturn to main region settings'
+    spawn-center:
+      name: '&#b5ff00&lSet Spawn Center'
+      lore:
+        - '&8Guard'
+        - '&7'
+        - '&#55AAFFInformation:'
+        - '&#FFFFFFCurrent: &#AAAAAA{center}'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to set to your location'
+    close:
+      name: '&#FF5555&lClose'
+      lore:
+        - '&8Guard'
+        - '&7'
+        - '&#FF5555Close this menu'
+    type:
+      guard:
+        material: IRON_DOOR
+        name: '&#55AAFF&lSpawn Zone'
+        lore:
+          - '&8Guard'
+          - '&7'
+          - '&#55AAFFInformation:'
+          - '&#FFFFFFType: &#55AAFFSpawn / SafeZone'
+          - '&#AAAAAAProtected spawn region'
+          - '&7'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to cycle type'
+      afk:
+        material: AMETHYST_BLOCK
+        name: '&#b5ff00&lAFK Zone'
+        lore:
+          - '&8Guard'
+          - '&7'
+          - '&#55AAFFInformation:'
+          - '&#FFFFFFType: &#b5ff00AFK'
+          - '&#AAAAAAPlayers earn gems here'
+          - '&7'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to cycle type'
+      rtp:
+        material: ENDER_PEARL
+        name: '&#FFAA00&lRTP Zone'
+        lore:
+          - '&8Guard'
+          - '&7'
+          - '&#55AAFFInformation:'
+          - '&#FFFFFFType: &#FFAA00RTP'
+          - '&#AAAAAACountdown then random teleport'
+          - '&7'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to cycle type'
+      custom:
+        material: WRITABLE_BOOK
+        name: '&#FFAA00&lCustom Zone'
+        lore:
+          - '&8Guard'
+          - '&7'
+          - '&#55AAFFInformation:'
+          - '&#FFFFFFType: &#FFAA00Custom'
+          - '&#AAAAAAConfigure every flag manually'
+          - '&7'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to cycle type'
+    flags:
+      break:
+        allowed:
+          name: '&#b5ff00&lBreak Blocks'
+          lore:
+            - '&8Guard'
+            - '&#FFFFFFStatus: &#b5ff00Allowed'
+            - '&#FFFF00▶ Click to deny'
+        denied:
+          name: '&#FF5555&lBreak Blocks'
+          lore:
+            - '&8Guard'
+            - '&#FFFFFFStatus: &#FF5555Denied'
+            - '&#FFFF00▶ Click to allow'
+      place:
+        allowed:
+          name: '&#b5ff00&lPlace Blocks'
+          lore:
+            - '&8Guard'
+            - '&#FFFFFFStatus: &#b5ff00Allowed'
+            - '&#FFFF00▶ Click to deny'
+        denied:
+          name: '&#FF5555&lPlace Blocks'
+          lore:
+            - '&8Guard'
+            - '&#FFFFFFStatus: &#FF5555Denied'
+            - '&#FFFF00▶ Click to allow'
+      interact:
+        allowed:
+          name: '&#b5ff00&lInteract'
+          lore:
+            - '&8Guard'
+            - '&#FFFFFFStatus: &#b5ff00Allowed'
+            - '&#FFFF00▶ Click to deny'
+        denied:
+          name: '&#FF5555&lInteract'
+          lore:
+            - '&8Guard'
+            - '&#FFFFFFStatus: &#FF5555Denied'
+            - '&#FFFF00▶ Click to allow'
+      pvp:
+        allowed:
+          name: '&#b5ff00&lPvP'
+          lore:
+            - '&8Guard'
+            - '&#FFFFFFStatus: &#b5ff00Allowed'
+            - '&#FFFF00▶ Click to deny'
+        denied:
+          name: '&#FF5555&lPvP'
+          lore:
+            - '&8Guard'
+            - '&#FFFFFFStatus: &#FF5555Denied'
+            - '&#FFFF00▶ Click to allow'
+      pickup:
+        allowed:
+          name: '&#b5ff00&lPickup Items'
+          lore:
+            - '&8Guard'
+            - '&#FFFFFFStatus: &#b5ff00Allowed'
+            - '&#FFFF00▶ Click to deny'
+        denied:
+          name: '&#FF5555&lPickup Items'
+          lore:
+            - '&8Guard'
+            - '&#FFFFFFStatus: &#FF5555Denied'
+            - '&#FFFF00▶ Click to allow'
+      drop:
+        allowed:
+          name: '&#b5ff00&lDrop Items'
+          lore:
+            - '&8Guard'
+            - '&#FFFFFFStatus: &#b5ff00Allowed'
+            - '&#FFFF00▶ Click to deny'
+        denied:
+          name: '&#FF5555&lDrop Items'
+          lore:
+            - '&8Guard'
+            - '&#FFFFFFStatus: &#FF5555Denied'
+            - '&#FFFF00▶ Click to allow'
+      fall-damage:
+        allowed:
+          name: '&#b5ff00&lFall Damage'
+          lore:
+            - '&8Guard'
+            - '&#FFFFFFStatus: &#b5ff00Allowed'
+            - '&#FFFF00▶ Click to deny'
+        denied:
+          name: '&#FF5555&lFall Damage'
+          lore:
+            - '&8Guard'
+            - '&#FFFFFFStatus: &#FF5555Denied'
+            - '&#FFFF00▶ Click to allow'
+    zone-notify:
+      enabled:
+        material: OAK_SIGN
+        name: '&#b5ff00&lZone Alerts'
+        lore:
+          - '&8Guard'
+          - '&#FFFFFFSafeZone enter/leave alerts'
+          - '&#FFFF00▶ Click to disable'
+      disabled:
+        material: GRAY_DYE
+        name: '&#FF5555&lZone Alerts'
+        lore:
+          - '&8Guard'
+          - '&#AAAAAAAlerts disabled'
+          - '&#FFFF00▶ Click to enable'
+    island-fall-protection:
+      enabled:
+        material: FEATHER
+        name: '&#b5ff00&lIsland Fall Protection'
+        lore:
+          - '&8Guard'
+          - '&7'
+          - '&#55AAFFInformation:'
+          - '&#FFFFFFStatus: &#b5ff00Enabled'
+          - '&7'
+          - '&#FFFFFFOnly island launch falls are ignored'
+          - '&#FFFFFFNormal fall damage still applies'
+          - '&7'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
+      disabled:
+        material: GRAY_DYE
+        name: '&#FF5555&lIsland Fall Protection'
+        lore:
+          - '&8Guard'
+          - '&7'
+          - '&#55AAFFInformation:'
+          - '&#FFFFFFStatus: &#FF5555Disabled'
+          - '&7'
+          - '&#AAAAAAIsland launch no-fall is off'
+          - '&7'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
+    mob-spawn:
+      enabled:
+        material: ZOMBIE_HEAD
+        name: '&#b5ff00&lMob Spawning'
+        lore:
+          - '&8Guard'
+          - '&#FFFFFFStatus: &#b5ff00Enabled'
+          - '&#AAAAAAMobs can spawn in this region'
+          - '&#FFFF00▶ Click to disable'
+      disabled:
+        material: GRAY_DYE
+        name: '&#FF5555&lMob Spawning'
+        lore:
+          - '&8Guard'
+          - '&#FFFFFFStatus: &#FF5555Disabled'
+          - '&#AAAAAANo natural mob spawns here'
+          - '&#FFFF00▶ Click to enable'
+    double-jump:
+      enabled:
+        material: SLIME_BLOCK
+        name: '&#b5ff00&lDouble Jump'
+        lore:
+          - '&8Guard'
+          - '&7'
+          - '&#55AAFFInformation:'
+          - '&#FFFFFFStatus: &#b5ff00Enabled'
+          - '&7'
+          - '&#FFFFFFPress jump mid-air to boost'
+          - '&#FFFFFFforward with a slime jump sound'
+          - '&7'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
+      disabled:
+        material: GRAY_DYE
+        name: '&#FF5555&lDouble Jump'
+        lore:
+          - '&8Guard'
+          - '&7'
+          - '&#55AAFFInformation:'
+          - '&#FFFFFFStatus: &#FF5555Disabled'
+          - '&7'
+          - '&#AAAAAADouble jump is off in this region'
+          - '&7'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
+    spawn-effect:
+      enabled:
+        material: END_ROD
+        name: '&#b5ff00&lSpawn Effect'
+        lore:
+          - '&8Guard'
+          - '&7'
+          - '&#55AAFFInformation:'
+          - '&#FFFFFFStatus: &#b5ff00Enabled'
+          - '&7'
+          - '&#FFFFFFParticle trail while moving'
+          - '&#FFFFFFin this guarded region'
+          - '&7'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
+      disabled:
+        material: GRAY_DYE
+        name: '&#FF5555&lSpawn Effect'
+        lore:
+          - '&8Guard'
+          - '&7'
+          - '&#55AAFFInformation:'
+          - '&#FFFFFFStatus: &#FF5555Disabled'
+          - '&7'
+          - '&#AAAAAANo particle trail in this region'
+          - '&7'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
+    hunger-loss:
+      enabled:
+        material: COOKED_BEEF
+        name: '&#b5ff00&lHunger Loss'
+        lore:
+          - '&8Guard'
+          - '&7'
+          - '&#55AAFFInformation:'
+          - '&#FFFFFFStatus: &#b5ff00Enabled'
+          - '&7'
+          - '&#FFFFFFPlayers lose hunger in this region'
+          - '&7'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
+      disabled:
+        material: GRAY_DYE
+        name: '&#FF5555&lHunger Loss'
+        lore:
+          - '&8Guard'
+          - '&7'
+          - '&#55AAFFInformation:'
+          - '&#FFFFFFStatus: &#FF5555Disabled'
+          - '&7'
+          - '&#FFFFFFHunger is frozen in this region'
+          - '&7'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
+
+sounds:
+  ui-click:
+    sound: UI_BUTTON_CLICK
+    volume: 0.8
+    pitch: 0.9
+
+messages:
+  pos1-set:
+    delivery: CHAT
+    message: '{prefix} &#b5ff00Position 1 set to &#FFFFFF{x}, {y}, {z}'
+  pos2-set:
+    delivery: CHAT
+    message: '{prefix} &#b5ff00Position 2 set to &#FFFFFF{x}, {y}, {z}'
+  region-created:
+    delivery: CHAT
+    message: '{prefix} &#b5ff00Created region &#FFFFFF{name} &#888888(&7{type}&#888888)'
+  region-renewed:
+    delivery: CHAT
+    message: '{prefix} &#b5ff00Updated bounds for region &#FFFFFF{name} &#b5ff00in &#FFFFFF{world}'
+  region-not-found:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Region &#FFFFFF{name} &#FF5555does not exist.'
+  renew-no-positions:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Set position 1 and position 2 with the guard wand first. Use &#FFFFFF/guard pos1 &#FF5555and &#FFFFFF/guard pos2&#FF5555.'
+  renew-missing-position:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Position &#FFFFFF{position} &#FF5555is not set. Use the guard wand or &#FFFFFF/guard pos{position}&#FF5555.'
+  renew-world-mismatch:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Both positions must be in the same world.'
+  type-changed:
+    delivery: CHAT
+    message: '{prefix} &#b5ff00Region &#FFFFFF{region} &#b5ff00is now type &#FFFFFF{type}'
+  flag-allowed:
+    delivery: CHAT
+    message: '{prefix} &#b5ff00Flag enabled for region &#FFFFFF{region}'
+  flag-denied:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Flag disabled for region &#FFFFFF{region}'
+  zone-notify-enabled:
+    delivery: CHAT
+    message: '{prefix} &#b5ff00Zone alerts enabled for &#FFFFFF{region}'
+  zone-notify-disabled:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Zone alerts disabled for &#FFFFFF{region}'
+  mob-spawn-enabled:
+    delivery: CHAT
+    message: '{prefix} &#b5ff00Mob spawning enabled for &#FFFFFF{region}'
+  mob-spawn-disabled:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Mob spawning disabled for &#FFFFFF{region}'
+  spawn-center-set:
+    delivery: CHAT
+    message: '{prefix} &#b5ff00Spawn center set for &#FFFFFF{region}'
+  world-guarded:
+    delivery: CHAT
+    message: '{prefix} &#b5ff00Whole world &#FFFFFF{name} &#b5ff00is now guarded'
+  no-selection:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Set both positions with the guard wand first.'
+  break-denied:
+    delivery: CHAT
+    message: '{prefix} &#FF5555You cannot break blocks here.'
+  bypass-granted:
+    delivery: CHAT
+    message: '{prefix} &#b5ff00Bypass granted for &#FFFFFF{target} &#b5ff00on &#FFFFFF{scope}'
+  bypass-revoked:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Bypass removed for &#FFFFFF{target} &#FF5555on &#FFFFFF{scope}'
+  bypass-cleared:
+    delivery: CHAT
+    message: '{prefix} &#b5ff00Cleared all guard bypass for &#FFFFFF{target}'
+  bypass-none:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAA{target} has no guard bypass entries'
+  bypass-user-granted:
+    delivery: CHAT
+    message: '{prefix} &#b5ff00{target} &#b5ff00can now bypass guarded zones (including in creative).'
+  bypass-user-revoked:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Guard bypass removed for &#FFFFFF{target}'
+  bypass-user-none:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAA{target} does not have global guard bypass'
+  bypass-scope-none:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAA{target} has no bypass for &#FFFFFF{scope}'
+  allowbreak-added:
+    delivery: CHAT
+    message: '{prefix} &#b5ff00{player} can now break blocks in guarded areas'
+  double-jump-enabled:
+    delivery: CHAT
+    message: '{prefix} &#b5ff00Double jump enabled for region &#FFFFFF{region}'
+  double-jump-disabled:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Double jump disabled for region &#FFFFFF{region}'
+  spawn-effect-enabled:
+    delivery: CHAT
+    message: '{prefix} &#b5ff00Spawn effect enabled for region &#FFFFFF{region}'
+  spawn-effect-disabled:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Spawn effect disabled for region &#FFFFFF{region}'
+  zone-enter:
+    delivery: ACTIONBAR
+    message: '{prefix} &#FFFFFFYou have entered the &#b5ff00SafeZone'
+  zone-leave:
+    delivery: ACTIONBAR
+    message: '{prefix} &#FFFFFFYou have left the &#FF0000SafeZone'
+  hunger-loss-enabled:
+    delivery: CHAT
+    message: '{prefix} &#b5ff00Hunger loss enabled for region &#FFFFFF{region}'
+  hunger-loss-disabled:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Hunger loss disabled for region &#FFFFFF{region}'
+  island-fall-protection-enabled:
+    delivery: CHAT
+    message: '{prefix} &#b5ff00Island fall protection enabled for region &#FFFFFF{region}'
+  island-fall-protection-disabled:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Island fall protection disabled for region &#FFFFFF{region}'

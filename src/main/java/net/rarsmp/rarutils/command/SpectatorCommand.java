@@ -2,6 +2,8 @@ package net.rarsmp.rarutils.command;
 
 import net.rarsmp.rarutils.RarUtils;
 import net.rarsmp.rarutils.staffhistory.StaffHistoryType;
+import net.rarsmp.rarutils.service.GamemodeAccessService;
+import net.rarsmp.rarutils.util.MessageUtil;
 import net.rarsmp.rarutils.util.PlayerMatchUtil;
 import net.rarsmp.rarutils.util.TextUtil;
 import org.bukkit.GameMode;
@@ -26,6 +28,10 @@ public final class SpectatorCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
+        GamemodeAccessService access = plugin.getGamemodeAccessService();
+        if (access != null && args.length >= 1 && (args[0].equalsIgnoreCase("add") || args[0].equalsIgnoreCase("remove"))) {
+            return access.handleAdmin(sender, GameMode.SPECTATOR, args);
+        }
         if (!sender.hasPermission("rarutils.spectator")) {
             sender.sendMessage(TextUtil.parse("&cYou do not have permission."));
             return true;
@@ -36,6 +42,10 @@ public final class SpectatorCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
+        if (access != null && !CreativeCommand.isStaffGrant(sender, target) && !access.canUseSpectator(target)) {
+            access.deny(target, GameMode.SPECTATOR);
+            return true;
+        }
         CreativeCommand.applyGrant(plugin, sender, target, GameMode.SPECTATOR, "spectator-grant", StaffHistoryType.SPECTATOR, "/spectator", false);
         return true;
     }
@@ -47,7 +57,7 @@ public final class SpectatorCommand implements CommandExecutor, TabCompleter {
                 if (PlayerMatchUtil.hasMultipleMatches(args[0])) {
                     sender.sendMessage(TextUtil.parse("&cMultiple players match that name."));
                 } else {
-                    sender.sendMessage(TextUtil.parse("&cPlayer not found."));
+                    MessageUtil.sendPlayerNotFound(sender, "&cPlayer not found");
                 }
                 return null;
             }
@@ -63,7 +73,21 @@ public final class SpectatorCommand implements CommandExecutor, TabCompleter {
     @Override
     public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String alias, @NotNull String[] args) {
         if (args.length == 1) {
+            if (sender.isOp() || sender.hasPermission("rarutils.gamemode.admin")) {
+                List<String> options = new java.util.ArrayList<>(PlayerMatchUtil.matchNames(args[0]));
+                if ("add".startsWith(args[0].toLowerCase())) {
+                    options.add(0, "add");
+                }
+                if ("remove".startsWith(args[0].toLowerCase())) {
+                    options.add(0, "remove");
+                }
+                return options;
+            }
             return PlayerMatchUtil.matchNames(args[0]);
+        }
+        if (args.length == 2 && (args[0].equalsIgnoreCase("add") || args[0].equalsIgnoreCase("remove"))
+                && (sender.isOp() || sender.hasPermission("rarutils.gamemode.admin"))) {
+            return PlayerMatchUtil.matchNames(args[1]);
         }
         return Collections.emptyList();
     }

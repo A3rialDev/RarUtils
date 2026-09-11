@@ -1,8 +1,9 @@
 # RarUtils — database connection settings
 #
-# Storage: economy, homes, warps, stats, and plugin data are stored in SQLite
-# (sqlite.file below). TYPE: MYSQL is reserved for a future release — it does not
-# switch storage yet. Every backend still uses the sqlite.file path on that machine.
+# Storage: economy, homes, warps, stats, and plugin data are stored in the backend
+# selected by TYPE below. TYPE: SQLITE uses the local sqlite.file path on that
+# machine. TYPE: MYSQL stores everything in the configured MySQL database, which
+# all backends can share (recommended for cross-server networks).
 #
 # Single server (no proxy): cross-server.enabled: false
 #
@@ -16,7 +17,7 @@
 TYPE: MYSQL
 
 mysql:
-  host: 127.0.0.1
+  host: 172.18.0.1
   port: 3306
   database: s2_balls
   username: u2_znRrvr3bTf
@@ -28,12 +29,20 @@ sqlite:
   file: rarsmp.db
 
 cross-server:
-  enabled: true
+  enabled: false
   server-name: 'Goliath-RarSMP-Dev'
+  # Friendly display name shown in /findplayer. If blank, falls back to server-name.
+  display-name: 'Dev'
+  # Proxy server name players are sent to during restarts/stops (limbo / waiting lobby).
+  limbo-server: limbo
+  # Optional explicit name map for servers (used in /findplayer).
+  # display-names:
+  #   'Goliath-RarSMP': 'Survival'
+  #   'Goliath-RarSMP-Dev': 'Dev'
   redis:
-    host: 127.0.0.1
+    host: 172.18.0.1
     port: 6379
-    password: 'UUjxa.hwAuEq=WkvZcoa1st4P'
+    password: ''
     database: 0
     timeout: 5000
   chat:

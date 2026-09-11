@@ -21,6 +21,10 @@ public final class GamemodeGrantService {
 
     public void apply(Player target, GameMode mode) {
         target.setGameMode(mode);
+        syncFlightState(target, mode);
+        if (plugin.getFlyService() != null) {
+            plugin.getFlyService().onGamemodeChange(target);
+        }
         if (!LuckPermsHook.isAvailable()) {
             return;
         }
@@ -28,6 +32,14 @@ public final class GamemodeGrantService {
         revokePermissions(target, allConfiguredPermissions());
         List<String> grants = permissionsFor(mode);
         LuckPermsHook.grantPermissions(target.getUniqueId(), grants);
+    }
+
+    private static void syncFlightState(Player target, GameMode mode) {
+        if (mode == GameMode.CREATIVE || mode == GameMode.SPECTATOR) {
+            return;
+        }
+        target.setFlying(false);
+        target.setAllowFlight(false);
     }
 
     private List<String> permissionsFor(GameMode mode) {

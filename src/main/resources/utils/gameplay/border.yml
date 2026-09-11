@@ -12,13 +12,13 @@ arrival-padding: 10
 links:
   north:
     server: survival-north
-    display-name: '&#22ff5f&lNORTH'
+    display-name: '&#b5ff00&lNORTH'
   south:
     server: survival-south
-    display-name: '&#22ff5f&lSOUTH'
+    display-name: '&#b5ff00&lSOUTH'
   east:
     server: survival-east
-    display-name: '&#22ff5f&lEAST'
+    display-name: '&#b5ff00&lEAST'
   west:
     server: survival-west
-    display-name: '&#22ff5f&lWEST'
+    display-name: '&#b5ff00&lWEST'

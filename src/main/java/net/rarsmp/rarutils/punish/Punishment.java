@@ -1,16 +1,21 @@
 package net.rarsmp.rarutils.punish;
 
-import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class Punishment {
 
-    private static final SimpleDateFormat DATE_FMT = new SimpleDateFormat("yyyy-MM-dd HH:mm");
+    private static final DateTimeFormatter SHORT_DATE = DateTimeFormatter
+            .ofPattern("MM/dd/yyyy hh:mma", Locale.US)
+            .withZone(ZoneId.systemDefault());
 
     private final String      id;
     private final UUID        playerUuid;
@@ -88,10 +93,19 @@ public class Punishment {
         return "§f" + formatDuration(getRemainingMs());
     }
 
-    public String getFormattedIssuedAt()  { return DATE_FMT.format(new Date(issuedAt));  }
+    public String getFormattedIssuedAt() {
+        return formatShortDate(issuedAt);
+    }
+
     public String getFormattedExpiresAt() {
-        if (isPermanent()) return "§cNever";
-        return DATE_FMT.format(new Date(expiresAt));
+        if (isPermanent()) {
+            return "Permanent";
+        }
+        return formatShortDate(expiresAt);
+    }
+
+    public static String formatShortDate(long epochMs) {
+        return SHORT_DATE.format(Instant.ofEpochMilli(epochMs)).toLowerCase(Locale.ROOT);
     }
 
     public static String formatDuration(long ms) {

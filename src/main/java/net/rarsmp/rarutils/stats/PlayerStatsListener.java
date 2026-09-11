@@ -22,6 +22,9 @@ public final class PlayerStatsListener implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         plugin.getPlayerStatsService().loadPlayer(event.getPlayer());
+        if (plugin.getPeakPlayerService() != null) {
+            plugin.getPeakPlayerService().recordOnlineCount();
+        }
     }
 
     @EventHandler
@@ -37,8 +40,11 @@ public final class PlayerStatsListener implements Listener {
             return;
         }
         if (entity instanceof Player victim) {
-            plugin.getPlayerStatsService().recordPlayerKill(killer);
+            int streak = plugin.getPlayerStatsService().recordPlayerKill(killer);
             plugin.getPlayerStatsService().recordDeath(victim);
+            if (plugin.getKillstreakService() != null) {
+                plugin.getKillstreakService().handleKill(killer, streak);
+            }
         } else {
             plugin.getPlayerStatsService().recordMobKill(killer);
         }

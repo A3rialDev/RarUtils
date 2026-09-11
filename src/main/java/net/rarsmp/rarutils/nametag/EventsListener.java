@@ -3,15 +3,19 @@ package net.rarsmp.rarutils.nametag;
 import net.rarsmp.rarutils.nametag.entity.NameTagEntity;
 import net.rarsmp.rarutils.nametag.entity.trait.SneakTrait;
 import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
-import org.bukkit.event.player.*;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerKickEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerRespawnEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
+import org.bukkit.event.player.PlayerToggleSneakEvent;
 import org.jetbrains.annotations.NotNull;
-import org.spigotmc.event.player.PlayerSpawnLocationEvent;
-
-import java.util.UUID;
 
 public class EventsListener implements Listener {
 
@@ -48,18 +52,26 @@ public class EventsListener implements Listener {
 
     @EventHandler(priority = EventPriority.LOWEST)
     public void onPlayerQuit(@NotNull PlayerQuitEvent event) {
-        plugin.getEntityManager().removeLastSentPassengersCache(event.getPlayer().getEntityId());
-        // TODO(matt): might not be sending de-spawn packet to viewers all the time?
+        cleanupPlayer(event.getPlayer());
+    }
 
-        // Remove as a viewer from all entities
-        for (final NameTagEntity entity : plugin.getEntityManager().getAllEntities()) {
-            entity.getPassenger().removeViewer(event.getPlayer().getUniqueId());
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onPlayerKick(@NotNull PlayerKickEvent event) {
+        cleanupPlayer(event.getPlayer());
+    }
+
+    private void cleanupPlayer(@NotNull Player player) {
+        plugin.getSneakOcclusionTask().handleQuit(player.getUniqueId());
+        plugin.getEntityManager().removeLastSentPassengersCache(player.getEntityId());
+
+        NameTagEntity quittingTag = plugin.getEntityManager().getNameTagEntity(player);
+        if (quittingTag != null) {
+            quittingTag.destroy();
+            plugin.getEntityManager().removeEntity(player);
         }
 
-        NameTagEntity entity = plugin.getEntityManager().removeEntity(event.getPlayer());
-
-        if (entity != null) {
-            entity.destroy();
+        for (final NameTagEntity entity : plugin.getEntityManager().getAllEntities()) {
+            entity.getPassenger().removeViewer(player.getUniqueId());
         }
     }
 
@@ -70,68 +82,75 @@ public class EventsListener implements Listener {
         if (nameTagEntity == null) return;
 
         nameTagEntity.updateLocation();
+        plugin.refreshSelfVisibility(event.getPlayer());
+    }
 
-        if (plugin.getConfig().getBoolean("show-self", false)) {
-            nameTagEntity.getPassenger().removeViewer(nameTagEntity.getBukkitEntity().getUniqueId());
-            nameTagEntity.getPassenger().addViewer(nameTagEntity.getBukkitEntity().getUniqueId());
-            nameTagEntity.sendPassengerPacket(event.getPlayer());
-        }
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onPlayerTeleport(@NotNull PlayerTeleportEvent event) {
+        Bukkit.getScheduler().runTask(plugin.getPlugin(), () -> {
+            Player player = event.getPlayer();
+            if (!player.isOnline()) {
+                return;
+            }
+            NameTagEntity nameTagEntity = plugin.getEntityManager().getNameTagEntity(player);
+            if (nameTagEntity == null) {
+                return;
+            }
+            nameTagEntity.updateLocation();
+            plugin.refreshSelfVisibility(player);
+        });
     }
 
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerDeath(@NotNull PlayerDeathEvent event) {
-        NameTagEntity nameTagEntity = plugin.getEntityManager()
-            .getNameTagEntity(event.getPlayer());
+        Player player = event.getPlayer();
+        plugin.getSneakOcclusionTask().restoreTarget(player);
 
-        if (nameTagEntity == null) return;
-
-        if (plugin.getConfig().getBoolean("show-self", false)) {
-            // Hides/removes tag on death/respawn screen
-            nameTagEntity.getPassenger().removeViewer(nameTagEntity.getBukkitEntity().getUniqueId());
+        NameTagEntity nameTagEntity = plugin.getEntityManager().getNameTagEntity(player);
+        if (nameTagEntity == null) {
+            return;
         }
+
+        nameTagEntity.hidePassenger();
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerRespawn(@NotNull PlayerRespawnEvent event) {
-        NameTagEntity nameTagEntity = plugin.getEntityManager()
-            .getNameTagEntity(event.getPlayer());
+        Player player = event.getPlayer();
 
-        if (nameTagEntity == null) return;
+        Bukkit.getScheduler().runTask(plugin.getPlugin(), () -> {
+            if (!player.isOnline()) {
+                return;
+            }
 
-        if (plugin.getConfig().getBoolean("show-self", false)) {
+            NameTagEntity nameTagEntity = plugin.getEntityManager().getNameTagEntity(player);
+            if (nameTagEntity == null) {
+                nameTagEntity = plugin.getEntityManager().getOrCreateNameTagEntity(player);
+            }
 
-            String respawnWorld = event.getRespawnLocation().getWorld().getName();
-            String playerWorld = event.getPlayer().getWorld().getName();
-            // Ignoring since same action is handled at EventListener#onPlayerChangeWorld if player was killed in another world.
-            if (!playerWorld.equalsIgnoreCase(respawnWorld)) return;
-
-            Bukkit.getScheduler().runTaskAsynchronously(plugin.getPlugin(), () -> {
-                // Update entity location.
-                nameTagEntity.updateLocation();
-                // Add player back as viewer
-                nameTagEntity.getPassenger().addViewer(nameTagEntity.getBukkitEntity().getUniqueId());
-                // Send passenger packet
-                nameTagEntity.sendPassengerPacket(event.getPlayer());
-            });
-        }
+            nameTagEntity.showPassenger();
+            plugin.refreshSelfVisibility(player);
+        });
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onPlayerSneak(@NotNull PlayerToggleSneakEvent event) {
-        if (!plugin.getConfig().getBoolean("sneak.enabled")) {
-            return;
-        }
-
-        if (event.getPlayer().isInsideVehicle()) return;
-
         NameTagEntity nameTagEntity = plugin.getEntityManager()
             .getNameTagEntity(event.getPlayer());
 
-        if (nameTagEntity == null) return;
+        if (nameTagEntity != null
+                && plugin.getConfig().getBoolean("sneak.enabled")
+                && !event.getPlayer().isInsideVehicle()) {
+            nameTagEntity.getTraits()
+                .getOrAddTrait(SneakTrait.class, SneakTrait::new)
+                .updateSneak(event.isSneaking());
+        }
 
-        nameTagEntity.getTraits()
-            .getOrAddTrait(SneakTrait.class, SneakTrait::new)
-            .updateSneak(event.isSneaking());
+        if (event.isSneaking()) {
+            plugin.getSneakOcclusionTask().updateTarget(event.getPlayer());
+        } else {
+            plugin.getSneakOcclusionTask().restoreTarget(event.getPlayer());
+        }
     }
 }

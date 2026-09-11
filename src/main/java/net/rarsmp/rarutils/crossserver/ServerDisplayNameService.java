@@ -25,6 +25,18 @@ public final class ServerDisplayNameService {
         indexRtp(plugin.getRtpConfig());
         indexSpawn(plugin.getSpawnConfig());
         indexBorder(plugin.getBorderConfig());
+        indexDatabase();
+    }
+
+    private void indexDatabase() {
+        net.rarsmp.rarutils.service.DatabaseService db = plugin.getDatabaseService();
+        if (db == null) return;
+        // Register this server's own display name
+        String serverId = db.getServerName();
+        String displayName = db.getServerDisplayName();
+        put(serverId, displayName);
+        // Register any explicitly configured name mappings
+        db.getServerDisplayNames().forEach(this::put);
     }
 
     public String resolve(String serverId) {

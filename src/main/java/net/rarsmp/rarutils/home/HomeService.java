@@ -48,7 +48,7 @@ public final class HomeService {
     }
 
     public Optional<Home> getHome(UUID uuid, String name) {
-        return getHomes(uuid).stream().filter(h -> h.getName().equalsIgnoreCase(name)).findFirst();
+        return getHomes(uuid).stream().filter(h -> HomeNameUtil.matches(h.getName(), name)).findFirst();
     }
 
     public boolean hasHome(UUID uuid, String name) {
@@ -95,7 +95,7 @@ public final class HomeService {
         Home home = Home.fromLocation(player.getUniqueId(), name, player.getLocation());
         cache.computeIfAbsent(player.getUniqueId(), ignored -> new ArrayList<>());
         List<Home> homes = cache.get(player.getUniqueId());
-        homes.removeIf(h -> h.getName().equalsIgnoreCase(name));
+        homes.removeIf(h -> HomeNameUtil.matches(h.getName(), name));
         homes.add(home);
         return repository.saveHome(home);
     }
@@ -103,7 +103,7 @@ public final class HomeService {
     public CompletableFuture<Void> deleteHome(UUID uuid, String name) {
         List<Home> homes = cache.get(uuid);
         if (homes != null) {
-            homes.removeIf(h -> h.getName().equalsIgnoreCase(name));
+            homes.removeIf(h -> HomeNameUtil.matches(h.getName(), name));
         }
         return repository.deleteHome(uuid, name);
     }
@@ -113,7 +113,7 @@ public final class HomeService {
         if (homes != null) {
             for (int i = 0; i < homes.size(); i++) {
                 Home home = homes.get(i);
-                if (home.getName().equalsIgnoreCase(oldName)) {
+                if (HomeNameUtil.matches(home.getName(), oldName)) {
                     Home renamed = new Home(uuid, newName, home.getWorldName(),
                             home.getX(), home.getY(), home.getZ(), home.getYaw(), home.getPitch());
                     homes.set(i, renamed);

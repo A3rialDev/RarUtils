@@ -97,13 +97,9 @@ public final class CombatService {
     public String remainingTimeFormatted(Player player) {
         long millis = remainingMillis(player);
         if (millis <= 0) {
-            return "0s";
+            return "0";
         }
-        double seconds = millis / 1000.0;
-        if (seconds >= 10) {
-            return ((int) Math.ceil(seconds)) + "s";
-        }
-        return String.format(Locale.US, "%.1fs", seconds);
+        return String.valueOf((int) Math.ceil(millis / 1000.0));
     }
 
     public void clear(Player player) {
@@ -136,15 +132,33 @@ public final class CombatService {
     }
 
     public boolean canBypassCombat(Player player) {
+        if (plugin.getAdminSettingsService() != null
+                && plugin.getAdminSettingsService().bypassesCombat(player)) {
+            return true;
+        }
+        if (plugin.getDevSettingsService() != null
+                && player.hasPermission("rarutils.devsettings")
+                && plugin.getDevSettingsService().isEnabled(player, "combat-bypass")) {
+            return true;
+        }
         return player.hasPermission(plugin.getCombatConfig().getString("combat.bypass-permission", "rarutils.combat.bypass"));
+    }
+
+    public boolean canBypassCooldown(Player player) {
+        if (plugin.getAdminSettingsService() != null
+                && plugin.getAdminSettingsService().bypassesCombat(player)) {
+            return true;
+        }
+        if (plugin.getDevSettingsService() != null
+                && player.hasPermission("rarutils.devsettings")
+                && plugin.getDevSettingsService().isEnabled(player, "combat-bypass")) {
+            return true;
+        }
+        return player.hasPermission(plugin.getCombatConfig().getString("item-cooldowns.bypass-permission", "rarutils.combat.cooldown.bypass"));
     }
 
     public boolean itemCooldownsEnabled() {
         return plugin.getCombatConfig().getBoolean("item-cooldowns.enabled", true);
-    }
-
-    public boolean canBypassCooldown(Player player) {
-        return player.hasPermission(plugin.getCombatConfig().getString("item-cooldowns.bypass-permission", "rarutils.combat.cooldown.bypass"));
     }
 
     public Integer getItemCooldownSeconds(Material material) {

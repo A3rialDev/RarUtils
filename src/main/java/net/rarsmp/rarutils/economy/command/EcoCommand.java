@@ -1,7 +1,7 @@
 package net.rarsmp.rarutils.economy.command;
 
 import net.rarsmp.rarutils.RarUtils;
-import net.rarsmp.rarutils.economy.EconomyHistoryType;
+import net.rarsmp.rarutils.economy.EconomyAmountParser;
 import net.rarsmp.rarutils.util.MessageUtil;
 import net.rarsmp.rarutils.util.PlayerMatchUtil;
 import org.bukkit.Bukkit;
@@ -161,11 +161,7 @@ public final class EcoCommand implements CommandExecutor, TabCompleter {
     }
 
     private Double parseAmount(String raw) {
-        try {
-            return Double.parseDouble(raw);
-        } catch (NumberFormatException ex) {
-            return null;
-        }
+        return EconomyAmountParser.parse(raw);
     }
 
     @Override
@@ -175,6 +171,13 @@ public final class EcoCommand implements CommandExecutor, TabCompleter {
         }
         if (args.length == 2) {
             return PlayerMatchUtil.matchNames(args[1]);
+        }
+        if (args.length == 3) {
+            String action = args[0].toLowerCase(Locale.ROOT);
+            if (action.equals("set") || action.equals("give") || action.equals("add")
+                    || action.equals("take") || action.equals("remove")) {
+                return EconomyAmountParser.tabComplete(args[2]);
+            }
         }
         return List.of();
     }

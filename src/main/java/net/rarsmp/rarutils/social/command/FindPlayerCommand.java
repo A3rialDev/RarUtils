@@ -3,6 +3,7 @@ package net.rarsmp.rarutils.social.command;
 import net.rarsmp.rarutils.RarUtils;
 import net.rarsmp.rarutils.social.PlayerPresenceRepository;
 import net.rarsmp.rarutils.util.MessageUtil;
+import net.rarsmp.rarutils.util.PlayerCommandAccess;
 import net.rarsmp.rarutils.util.PlayerMatchUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
@@ -31,7 +32,7 @@ public final class FindPlayerCommand implements CommandExecutor, TabCompleter {
             MessageUtil.sendFeature(sender, plugin.getSocialConfig(), "player-only");
             return true;
         }
-        if (!player.hasPermission("rarutils.findplayer")) {
+        if (!PlayerCommandAccess.canUse(player, plugin, "rarutils.findplayer", label)) {
             MessageUtil.sendFeature(player, plugin.getSocialConfig(), "no-permission");
             return true;
         }

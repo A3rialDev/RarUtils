@@ -1,0 +1,45 @@
+# RarUtils — /freerewards one-time free gem claim (/freegems, /freeshards, /freemoney)
+
+prefix: '&#B347FF&lFREE REWARDS &#888888▶'
+reward-shards: 500
+
+sounds:
+  ui-click:
+    sound: UI_BUTTON_CLICK
+    volume: 0.7
+    pitch: 0.7
+  claim:
+    sound: ENTITY_PLAYER_LEVELUP
+    volume: 0.8
+    pitch: 1.2
+  fail:
+    sound: ENTITY_VILLAGER_NO
+    volume: 1.0
+    pitch: 1.0
+
+messages:
+  player-only:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Only players can use this command.'
+  claimed:
+    delivery: CHAT
+    message: '{prefix} &#b5ff00You received &#B347FF{amount} &#b5ff00gems!'
+  already-claimed:
+    delivery: CHAT
+    message: '{prefix} &#FF5555You already claimed your free gems.'
+  shards-disabled:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Gems are not available right now.'
+
+gui:
+  size: 27
+  title: '&8Free Rewards'
+  filler: GRAY_STAINED_GLASS_PANE
+  claim-slot: 13
+  close-slot: 18
+  claim-item:
+    material: AMETHYST_SHARD
+    name: '&#B347FF&lFree Gems'
+    lore:
+      - '&#FFFFFFClick to claim &#B347FF{amount} &#FFFFFFfree gems'
+      - '&#FFFFFFOne time per player'

@@ -1,0 +1,213 @@
+/* ============================================================
+   RarPanel 1.0.0 — RarSMP panel polish
+   Micro-interactions, motion and refinement layered over Nebula.
+   Options are controlled by classes on <html> set by rarpanel.js:
+     .rar-anim     animations enabled (default on)
+     .rar-compact  tighter spacing
+   Accent color: --rar-accent (default RarSMP orange)
+   ============================================================ */
+
+:root {
+  --rar-accent: #ff8c42;
+}
+
+/* ---------- motion foundation ---------- */
+html.rar-anim a,
+html.rar-anim button,
+html.rar-anim input,
+html.rar-anim select,
+html.rar-anim textarea,
+html.rar-anim [role="button"] {
+  transition:
+    transform .16s ease,
+    box-shadow .22s ease,
+    background-color .22s ease,
+    border-color .22s ease,
+    color .22s ease,
+    opacity .22s ease;
+}
+
+html.rar-anim button:not(:disabled):hover,
+html.rar-anim [role="button"]:hover {
+  transform: translateY(-1px);
+}
+html.rar-anim button:not(:disabled):active,
+html.rar-anim [role="button"]:active {
+  transform: translateY(0) scale(.97);
+}
+
+/* page content fade-in on load / navigation */
+@keyframes rarFadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+html.rar-anim #app > div {
+  animation: rarFadeUp .35s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.rar-anim #app > div { animation: none; }
+  html.rar-anim a, html.rar-anim button { transition: none; }
+}
+
+/* ---------- focus & selection accent ---------- */
+input:focus, select:focus, textarea:focus {
+  outline: none !important;
+  border-color: var(--rar-accent) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--rar-accent) 45%, transparent) !important;
+}
+::selection {
+  background: color-mix(in srgb, var(--rar-accent) 45%, transparent);
+}
+
+/* ---------- scrollbars ---------- */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--rar-accent) 30%, #3a3a3a);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--rar-accent);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--rar-accent) 35%, #3a3a3a) transparent; }
+
+/* ---------- console ---------- */
+.xterm {
+  border-radius: 10px;
+  padding: 8px;
+}
+.xterm:focus-within {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--rar-accent) 35%, transparent);
+}
+
+/* ---------- progress bars shimmer ---------- */
+@keyframes rarShimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+html.rar-anim progress,
+html.rar-anim [class*="ProgressBar"] > div {
+  background-image: linear-gradient(100deg,
+    transparent 35%, rgba(255,255,255,.14) 50%, transparent 65%);
+  background-size: 200% 100%;
+  animation: rarShimmer 2.4s linear infinite;
+}
+
+/* ---------- server cards & tables (v1.1) ---------- */
+html.rar-anim a[href^="/server/"] {
+  transition: transform .18s ease, box-shadow .22s ease, filter .22s ease;
+}
+html.rar-anim a[href^="/server/"]:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  box-shadow: 0 8px 22px rgba(0,0,0,.35);
+}
+tr { transition: background-color .15s ease; }
+tr:hover td { background: rgba(255,255,255,.025); }
+
+/* smooth anchors + keyboard focus */
+html { scroll-behavior: smooth; }
+:focus-visible {
+  outline: 2px solid var(--rar-accent) !important;
+  outline-offset: 2px;
+}
+
+/* nebula background hooks: user-adjustable dim (v1.1) */
+.fixed-background {
+  filter: brightness(var(--rar-bg-bright, 1));
+  transition: filter .4s ease;
+}
+
+/* font scale option (v1.1) */
+html { font-size: calc(16px * var(--rar-font-scale, 1)); }
+
+/* code + kbd accent */
+code, kbd {
+  border-radius: 4px;
+}
+
+/* ---------- compact density option ---------- */
+html.rar-compact #app { font-size: 15px; }
+html.rar-compact #app td,
+html.rar-compact #app th { padding-top: .35rem !important; padding-bottom: .35rem !important; }
+
+/* ---------- RarPanel settings widget ---------- */
+#rar-settings-btn {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 9990;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.14);
+  background: rgba(20,18,24,.85);
+  backdrop-filter: blur(8px);
+  color: var(--rar-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 18px rgba(0,0,0,.45);
+}
+#rar-settings-btn:hover { border-color: var(--rar-accent); }
+#rar-settings-btn svg { width: 20px; height: 20px; }
+html.rar-anim #rar-settings-btn:hover svg { transform: rotate(40deg); transition: transform .3s ease; }
+
+#rar-settings-panel {
+  position: fixed;
+  right: 18px;
+  bottom: 70px;
+  z-index: 9991;
+  width: 250px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.12);
+  background: rgba(18,16,22,.94);
+  backdrop-filter: blur(14px);
+  color: #eee;
+  font-size: 13px;
+  box-shadow: 0 10px 34px rgba(0,0,0,.5);
+  display: none;
+}
+#rar-settings-panel.open { display: block; }
+html.rar-anim #rar-settings-panel.open { animation: rarFadeUp .22s ease both; }
+#rar-settings-panel h4 {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--rar-accent);
+}
+#rar-settings-panel label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 8px 0;
+  cursor: pointer;
+  user-select: none;
+}
+#rar-settings-panel input[type="checkbox"] { accent-color: var(--rar-accent); }
+#rar-settings-panel input[type="color"] {
+  width: 34px; height: 22px; padding: 0; border: none;
+  background: transparent; cursor: pointer;
+}
+#rar-settings-panel .rar-reset {
+  margin-top: 10px;
+  width: 100%;
+  padding: 6px 0;
+  font-size: 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,.14);
+  background: transparent;
+  color: #bbb;
+  cursor: pointer;
+}
+#rar-settings-panel .rar-reset:hover { border-color: var(--rar-accent); color: #fff; }

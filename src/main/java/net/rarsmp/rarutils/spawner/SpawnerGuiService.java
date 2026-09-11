@@ -35,7 +35,7 @@ public final class SpawnerGuiService {
                 .replace("{count}", String.valueOf(spawner.getCount()));
 
         SpawnerHolder holder = new SpawnerHolder(SpawnerHolder.GuiType.MAIN, spawner.getLocationKey());
-        Inventory inventory = Bukkit.createInventory(holder, config.getInt("gui.main.size", 27), TextUtil.parse(title));
+        Inventory inventory = Bukkit.createInventory(holder, config.getInt("gui.main.size", 27), TextUtil.parseGuiTitle(title));
         holder.bind(inventory);
         fillGui(inventory, config);
 
@@ -78,7 +78,7 @@ public final class SpawnerGuiService {
                 .replace("{pages}", String.valueOf(pages));
 
         SpawnerHolder holder = new SpawnerHolder(SpawnerHolder.GuiType.STORAGE, spawner.getLocationKey(), safePage, perPage);
-        Inventory inventory = Bukkit.createInventory(holder, config.getInt("gui.storage.size", 54), TextUtil.parse(title));
+        Inventory inventory = Bukkit.createInventory(holder, config.getInt("gui.storage.size", 54), TextUtil.parseGuiTitle(title));
         holder.bind(inventory);
 
         int from = safePage * perPage;
@@ -92,6 +92,7 @@ public final class SpawnerGuiService {
                 "{page}", String.valueOf(safePage + 1),
                 "{pages}", String.valueOf(pages),
                 "{items}", String.valueOf(service.countStorageItems(spawner)),
+                "{xp}", String.valueOf(spawner.getStoredXp()),
                 "{amount}", plugin.getEconomyService() != null
                         ? plugin.getEconomyService().format(service.calculateSellValue(spawner))
                         : "0"
@@ -101,8 +102,12 @@ public final class SpawnerGuiService {
                 itemFromPath(config, "gui.storage.items.close", placeholders));
         inventory.setItem(config.getInt("gui.storage.prev-slot", 48),
                 itemFromPath(config, "gui.storage.items.prev", placeholders));
-        inventory.setItem(config.getInt("gui.storage.sell-slot", 49),
-                itemFromPath(config, "gui.storage.items.sell", placeholders));
+        if (isEconomyActive()) {
+            inventory.setItem(config.getInt("gui.storage.sell-slot", 49),
+                    itemFromPath(config, "gui.storage.items.sell", placeholders));
+        } else {
+            inventory.setItem(config.getInt("gui.storage.sell-slot", 49), fillerPane(config));
+        }
         inventory.setItem(config.getInt("gui.storage.next-slot", 50),
                 itemFromPath(config, "gui.storage.items.next", placeholders));
         inventory.setItem(config.getInt("gui.storage.drop-all-slot", 53),
@@ -119,7 +124,7 @@ public final class SpawnerGuiService {
         String title = config.getString("confirmation.title", "&8Confirm Sell");
 
         SpawnerHolder holder = new SpawnerHolder(SpawnerHolder.GuiType.CONFIRM_SELL, spawner.getLocationKey(), returnPage);
-        Inventory inventory = Bukkit.createInventory(holder, 27, TextUtil.parse(title));
+        Inventory inventory = Bukkit.createInventory(holder, 27, TextUtil.parseGuiTitle(title));
         holder.bind(inventory);
 
         Map<String, String> placeholders = Map.of(
@@ -181,6 +186,24 @@ public final class SpawnerGuiService {
 
     public int mainXpSlot() {
         return plugin.getSpawnersConfig().getInt("gui.main.slots.xp", 15);
+    }
+
+    private boolean isEconomyActive() {
+        return plugin.getFeatureManager().isEnabled("economy") && plugin.getEconomyService() != null;
+    }
+
+    private ItemStack fillerPane(FileConfiguration config) {
+        Material material = Material.matchMaterial(config.getString("gui.filler.material", "GRAY_STAINED_GLASS_PANE"));
+        if (material == null) {
+            material = Material.GRAY_STAINED_GLASS_PANE;
+        }
+        ItemStack filler = new ItemStack(material);
+        ItemMeta meta = filler.getItemMeta();
+        if (meta != null) {
+            meta.displayName(Component.empty());
+            filler.setItemMeta(meta);
+        }
+        return filler;
     }
 
     private ItemStack viewerItem(EntityType type, FileConfiguration config, Map<String, String> placeholders) {

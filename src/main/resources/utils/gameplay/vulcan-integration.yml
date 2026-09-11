@@ -1,0 +1,121 @@
+# RarUtils — Vulcan anticheat bridge
+# Copy recommended settings into plugins/Vulcan/config.yml (see vulcan-config-recommended.yml)
+
+prefix: '&#FF0000&lANTICHEAT &7▶'
+
+enabled: true
+
+# Cancel Vulcan's built-in punishments/broadcasts — RarUtils handles punishments
+cancel-vulcan-punishments: true
+
+# Disable Vulcan's periodic "violations for all players were reset" cycle + broadcast
+disable-violation-reset: true
+
+# Flag players in /sus (silent — no staff chat spam)
+flag-sus: true
+
+# Block flagged hacks briefly (setback movement / cancel combat hits)
+enforce:
+  enabled: true
+  duration-ms: 4000
+  movement-keywords:
+    - fly
+    - flight
+    - speed
+    - jesus
+    - step
+    - motion
+    - jump
+    - glide
+    - boat
+    - vehicle
+    - strafe
+    - sprint
+    - noslow
+    - levitation
+  combat-keywords:
+    - killaura
+    - reach
+    - autoclicker
+    - aim
+    - velocity
+    - hitbox
+
+# Extra custom detector layered on top of Vulcan events.
+# Helps with "silent aim" style snaps that can slip through stock checks.
+silent-aim:
+  enabled: true
+  # Move profile that marks a suspicious snap before a hit.
+  min-snap-yaw: 22.0
+  max-snap-pitch: 1.25
+  snap-window-ms: 350
+  # Hit alignment profile after a suspicious snap.
+  max-distance: 4.2
+  max-yaw-error: 2.35
+  max-pitch-error: 2.2
+  hit-buffer-add: 1.5
+  decay-per-move: 0.25
+  flag-threshold: 6.0
+  # Sent into the same auto-punish rules as Vulcan flags.
+  base-vl: 18
+  flag-cooldown-ms: 8000
+
+# Auto punish through RarUtils punishment system when VL is high enough
+auto-punish:
+  enabled: true
+  staff-name: Anticheat
+  cooldown-ms: 120000
+  rules:
+    - min-vl: 15
+      punish-type: KICK
+      reason: 'Cheating (movement)'
+      checks:
+        - fly
+        - flight
+        - speed
+        - jesus
+        - step
+        - motion
+        - strafe
+        - sprint
+    - min-vl: 25
+      punish-type: BAN
+      duration: 12h
+      reason: 'Cheating'
+      checks:
+        - killaura
+        - reach
+        - aim
+        - velocity
+        - hitbox
+    - min-vl: 40
+      punish-type: BAN
+      duration: 1d
+      reason: 'Cheating (movement)'
+      checks:
+        - fly
+        - flight
+        - speed
+        - jesus
+        - step
+        - motion
+        - strafe
+        - sprint
+    - min-vl: 55
+      punish-type: BAN
+      duration: 3d
+      reason: 'Cheating'
+      checks:
+        - '*'
+    - min-vl: 85
+      punish-type: BAN
+      duration: 7d
+      reason: 'Cheating (repeated)'
+      checks:
+        - '*'
+
+messages:
+  # Blank message = silent setback (no actionbar shown to the cheater)
+  enforce-setback:
+    delivery: ACTIONBAR
+    message: ''

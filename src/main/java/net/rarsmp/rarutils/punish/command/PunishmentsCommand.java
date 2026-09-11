@@ -93,7 +93,20 @@ public class PunishmentsCommand implements CommandExecutor, TabCompleter {
         }
         OfflinePlayer target = Bukkit.getOfflinePlayer(playerName);
         String resolvedName = target.getName() != null ? target.getName() : playerName;
-        Punishment active = plugin.getPunishmentManager().getActivePunishment(target.getUniqueId(), type);
+        Punishment active = null;
+        Punishment byIdentifier = plugin.getPunishmentManager().findByIdentifier(playerName);
+        if (byIdentifier != null && byIdentifier.isActive() && !byIdentifier.isExpired()
+                && plugin.getPunishmentManager().matchesCheckType(byIdentifier, type)) {
+            active = byIdentifier;
+        }
+        if (active == null) {
+            active = type == PunishType.BAN
+                    ? plugin.getPunishmentManager().getActiveBan(target.getUniqueId())
+                    : plugin.getPunishmentManager().getActivePunishment(target.getUniqueId(), type);
+        }
+        if (active == null) {
+            active = plugin.getPunishmentManager().getActivePunishmentByName(resolvedName, type);
+        }
         if (active == null) {
             sender.sendMessage(plugin.getPunishMessageService().getComponent(
                     type == PunishType.BAN ? "check.ban-not" : "check.mute-not",

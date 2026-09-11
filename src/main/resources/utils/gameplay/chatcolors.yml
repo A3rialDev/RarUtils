@@ -1,0 +1,573 @@
+# RarUtils — /chatcolors unified buy & equip shop
+
+prefix: '&#b347ff&lCOLORS &#888888▶'
+accent: '&#b347ff'
+
+sounds:
+  ui-click:
+    sound: UI_BUTTON_CLICK
+    volume: 0.8
+    pitch: 0.9
+  page-turn: ITEM_BOOK_PAGE_TURN
+  select:
+    sound: ITEM_BUNDLE_INSERT
+    volume: 0.9
+    pitch: 1.0
+  purchase: ENTITY_EXPERIENCE_ORB_PICKUP
+  clear: BLOCK_NOTE_BLOCK_BASS
+  fail: ENTITY_VILLAGER_NO
+
+messages:
+  player-only:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Only players can use this command.'
+  color-equipped:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFFEquipped {color}'
+  color-cleared:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAChat color cleared'
+  color-status:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFFYour chat color is: {color}'
+  color-none:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFFYou have no chat color equipped'
+  color-purchased:
+    delivery: CHAT
+    message: '{prefix} &#b5ff00Purchased &#FFFFFF{color} &#888888for &#b347ff{price} &#888888gems &#888888— click it again to equip'
+  insufficient-shards:
+    delivery: BOTH
+    message: '{prefix} &#FF5555You do not have enough gems &#FFFFFF({amount} more needed)'
+
+gui:
+  size: 54
+  filler: GRAY_STAINED_GLASS_PANE
+  title: '&8Chat Colors {page}/{pages}'
+  controls:
+    featured-slot: 0
+    clear-slot: 3
+    info-slot: 4
+    equipped-slot: 5
+    prev-slot: 48
+    close-slot: 49
+    next-slot: 50
+  content-slots:
+    - 10
+    - 11
+    - 12
+    - 13
+    - 14
+    - 15
+    - 16
+    - 19
+    - 20
+    - 21
+    - 22
+    - 23
+    - 24
+    - 25
+    - 28
+    - 29
+    - 30
+    - 31
+    - 32
+    - 33
+    - 34
+    - 37
+    - 38
+    - 39
+    - 40
+    - 41
+    - 42
+    - 43
+  items:
+    prev:
+      material: ARROW
+      name: '&#b347ff&lPrevious Page'
+      lore:
+        - '&8Chat Colors'
+        - '&7'
+        - '&#b347ffInformation:'
+        - '&#FFFFFFGo to the previous page'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to go back'
+    next:
+      material: ARROW
+      name: '&#b347ff&lNext Page'
+      lore:
+        - '&8Chat Colors'
+        - '&7'
+        - '&#b347ffInformation:'
+        - '&#FFFFFFGo to the next page'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to continue'
+    clear:
+      material: BELL
+      name: '&#ff0000&lClear Color'
+      lore:
+        - '&8Chat Colors'
+        - '&7'
+        - '&#b347ffInformation:'
+        - '&#FFFFFFRemove your equipped chat color'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to clear'
+    info:
+      material: BOOK
+      name: '&#b347ff&lInformation'
+      lore:
+        - '&8Chat Colors'
+        - '&7'
+        - '&#b347ffInformation:'
+        - '&#FFFFFFColors change how your chat'
+        - '&#FFFFFFmessages appear to everyone.'
+        - '&7'
+        - '&#FFFFFF• Click a color you own to equip'
+        - '&#FFFFFF• Click unowned colors to buy'
+        - '&#FFFFFF• Premium colors appear first'
+        - '&7'
+        - '&#b347ffUse &#FFFFFF/gems &#b347ffto check balance'
+    equipped:
+      material: BARRIER
+      name: '&#b347ff&lCurrently Equipped'
+      lore:
+        - '&8Chat Colors'
+        - '&7'
+        - '&#b347ffInformation:'
+        - '{equipped}'
+
+colors:
+  rainbow:
+    type: rainbow
+    material: NETHER_STAR
+    display: '&#FF5555R&#FF8800A&#FFFF55I&#b5ff00N&#55AAFFB&#AA55FFO&#FF55FFW'
+    description: Premium rainbow chat color
+    price: 10000
+    color: '&#FFFFFF'
+  white:
+    type: solid
+    material: WHITE_DYE
+    display: '&#FFFFFFWHITE'
+    description: Classic white chat messages
+    price: 0
+    color: '&#FFFFFF'
+    default-owned: true
+  gray:
+    type: solid
+    material: LIGHT_GRAY_DYE
+    display: '&#AAAAAAGRAY'
+    description: Soft gray tone
+    price: 0
+    color: '&#AAAAAA'
+    default-owned: true
+  yellow:
+    type: solid
+    material: YELLOW_DYE
+    display: '&#FFFF55YELLOW'
+    description: Bright yellow messages
+    price: 0
+    color: '&#FFFF55'
+    default-owned: true
+  green:
+    type: solid
+    material: LIME_DYE
+    display: '&#b5ff00GREEN'
+    description: Fresh green messages
+    price: 0
+    color: '&#b5ff00'
+    default-owned: true
+  red:
+    type: solid
+    material: RED_DYE
+    display: '&#FF5555RED'
+    description: Bold red messages
+    price: 0
+    color: '&#FF5555'
+    default-owned: true
+  gold:
+    type: solid
+    material: ORANGE_DYE
+    display: '&#FFAA00GOLD'
+    description: Rich gold messages
+    price: 0
+    color: '&#FFAA00'
+    default-owned: true
+  amber:
+    type: solid
+    material: ORANGE_DYE
+    display: '&#FF8800AMBER'
+    description: Warm amber glow
+    price: 15
+    color: '&#FF8800'
+  rose:
+    type: solid
+    material: PINK_DYE
+    display: '&#FF6699ROSE'
+    description: Soft rose pink
+    price: 15
+    color: '&#FF6699'
+  blue:
+    type: solid
+    material: BLUE_DYE
+    display: '&#5555FFBLUE'
+    description: Deep blue messages
+    price: 15
+    color: '&#5555FF'
+  mint:
+    type: solid
+    material: LIGHT_BLUE_DYE
+    display: '&#55FFCCMINT'
+    description: Fresh mint green
+    price: 20
+    color: '&#55FFCC'
+  coral:
+    type: solid
+    material: RED_DYE
+    display: '&#FF7766CORAL'
+    description: Warm coral tone
+    price: 20
+    color: '&#FF7766'
+  lavender:
+    type: solid
+    material: PURPLE_DYE
+    display: '&#CC99FFLAVENDER'
+    description: Light purple lavender
+    price: 20
+    color: '&#CC99FF'
+  peach:
+    type: solid
+    material: ORANGE_DYE
+    display: '&#FFBB88PEACH'
+    description: Soft peach tone
+    price: 25
+    color: '&#FFBB88'
+  teal:
+    type: solid
+    material: CYAN_DYE
+    display: '&#008877TEAL'
+    description: Deep teal messages
+    price: 25
+    color: '&#008877'
+  navy:
+    type: solid
+    material: BLUE_DYE
+    display: '&#2233AANAVY'
+    description: Dark navy blue
+    price: 25
+    color: '&#2233AA'
+  lime:
+    type: solid
+    material: LIME_DYE
+    display: '&#AAFF00LIME'
+    description: Vibrant lime green
+    price: 25
+    color: '&#AAFF00'
+  pink:
+    type: solid
+    material: PINK_DYE
+    display: '&#FF55FFPINK'
+    description: Bright pink messages
+    price: 30
+    color: '&#FF55FF'
+  orange:
+    type: solid
+    material: ORANGE_DYE
+    display: '&#FF8800ORANGE'
+    description: Vibrant orange
+    price: 30
+    color: '&#FF8800'
+  purple:
+    type: solid
+    material: PURPLE_DYE
+    display: '&#AA00FFPURPLE'
+    description: Royal purple
+    price: 30
+    color: '&#AA00FF'
+  crimson:
+    type: solid
+    material: RED_DYE
+    display: '&#CC0033CRIMSON'
+    description: Deep crimson red
+    price: 35
+    color: '&#CC0033'
+  sky:
+    type: solid
+    material: LIGHT_BLUE_DYE
+    display: '&#77BBFFSKY'
+    description: Light sky blue
+    price: 35
+    color: '&#77BBFF'
+  emerald:
+    type: solid
+    material: GREEN_DYE
+    display: '&#00CC66EMERALD'
+    description: Rich emerald green
+    price: 40
+    color: '&#00CC66'
+  violet:
+    type: solid
+    material: PURPLE_DYE
+    display: '&#8844FFVIOLET'
+    description: Deep violet purple
+    price: 40
+    color: '&#8844FF'
+  ice:
+    type: solid
+    material: LIGHT_BLUE_DYE
+    display: '&#AAEEFFICE'
+    description: Icy pale blue
+    price: 45
+    color: '&#AAEEFF'
+  sand:
+    type: solid
+    material: YELLOW_DYE
+    display: '&#DDBB88SAND'
+    description: Warm sandy beige
+    price: 45
+    color: '&#DDBB88'
+  copper:
+    type: solid
+    material: ORANGE_DYE
+    display: '&#CC7744COPPER'
+    description: Metallic copper tone
+    price: 50
+    color: '&#CC7744'
+  slate:
+    type: solid
+    material: GRAY_DYE
+    display: '&#667788SLATE'
+    description: Cool slate gray
+    price: 50
+    color: '&#667788'
+  bold_white:
+    type: bold
+    material: WHITE_DYE
+    display: '&#FFFFFF&lBOLD WHITE'
+    description: Bold white messages
+    price: 75
+    color: '&#FFFFFF'
+  bold_amber:
+    type: bold
+    material: ORANGE_DYE
+    display: '&#FF8800&lBOLD AMBER'
+    description: Bold amber messages
+    price: 85
+    color: '&#FF8800'
+  bold_blue:
+    type: bold
+    material: BLUE_DYE
+    display: '&#5555FF&lBOLD BLUE'
+    description: Bold blue messages
+    price: 85
+    color: '&#5555FF'
+  bold_rose:
+    type: bold
+    material: PINK_DYE
+    display: '&#FF6699&lBOLD ROSE'
+    description: Bold rose messages
+    price: 85
+    color: '&#FF6699'
+  bold_green:
+    type: bold
+    material: LIME_DYE
+    display: '&#b5ff00&lBOLD GREEN'
+    description: Bold green messages
+    price: 90
+    color: '&#b5ff00'
+  bold_gold:
+    type: bold
+    material: ORANGE_DYE
+    display: '&#FFAA00&lBOLD GOLD'
+    description: Bold gold messages
+    price: 100
+    color: '&#FFAA00'
+  bold_purple:
+    type: bold
+    material: PURPLE_DYE
+    display: '&#AA00FF&lBOLD PURPLE'
+    description: Bold purple messages
+    price: 100
+    color: '&#AA00FF'
+  bold_crimson:
+    type: bold
+    material: RED_DYE
+    display: '&#CC0033&lBOLD CRIMSON'
+    description: Bold crimson messages
+    price: 110
+    color: '&#CC0033'
+  gradient_sunset:
+    type: gradient
+    material: ORANGE_DYE
+    display: '&#FF5555S&#FF8800U&#FFAA00N&#FFFF55S&#FF8800E&#FF5555T'
+    description: Red to gold sunset gradient
+    price: 150
+    gradient:
+      - '&#FF5555'
+      - '&#FF8800'
+      - '&#FFAA00'
+      - '&#FFFF55'
+  gradient_ocean:
+    type: gradient
+    material: BLUE_DYE
+    display: '&#2233AAO&#3355CCC&#55AAFFE&#55FFFFA&#55AAFFN'
+    description: Deep ocean blue gradient
+    price: 150
+    gradient:
+      - '&#2233AA'
+      - '&#3355CC'
+      - '&#55AAFF'
+      - '&#55FFFF'
+  gradient_ember:
+    type: gradient
+    material: RED_DYE
+    display: '&#FF0000E&#FF4400M&#FF8800B&#FFAA00E&#FF5500R'
+    description: Fiery ember gradient
+    price: 175
+    gradient:
+      - '&#FF0000'
+      - '&#FF4400'
+      - '&#FF8800'
+      - '&#FFAA00'
+  gradient_aurora:
+    type: gradient
+    material: CYAN_DYE
+    display: '&#b5ff00A&#55FFAAU&#55AAFFR&#8844FFO&#AA55FFR&#FF55FFA'
+    description: Northern lights gradient
+    price: 200
+    gradient:
+      - '&#b5ff00'
+      - '&#55FFAA'
+      - '&#55AAFF'
+      - '&#8844FF'
+      - '&#AA55FF'
+  gradient_cotton:
+    type: gradient
+    material: PINK_DYE
+    display: '&#FF99CCC&#FF66AAO&#FF44BBT&#CC55DDT&#AA66FFO&#8844FFN'
+    description: Pink cotton candy gradient
+    price: 200
+    gradient:
+      - '&#FF99CC'
+      - '&#FF66AA'
+      - '&#FF44BB'
+      - '&#CC55DD'
+      - '&#AA66FF'
+  gradient_mint:
+    type: gradient
+    material: LIME_DYE
+    display: '&#00CC66M&#33DD88I&#55EE99N&#77FFAAT'
+    description: Fresh mint gradient
+    price: 175
+    gradient:
+      - '&#00CC66'
+      - '&#33DD88'
+      - '&#55EE99'
+      - '&#77FFAA'
+  gradient_royal:
+    type: gradient
+    material: PURPLE_DYE
+    display: '&#6600CCR&#8844DDO&#AA66EEY&#CC88FFA&#FFAA00L'
+    description: Purple to gold royal gradient
+    price: 250
+    gradient:
+      - '&#6600CC'
+      - '&#8844DD'
+      - '&#AA66EE'
+      - '&#CC88FF'
+      - '&#FFAA00'
+  gradient_cherry:
+    type: gradient
+    material: RED_DYE
+    display: '&#FF0044C&#FF2266H&#FF4488E&#FF66AAR&#FF88CCR&#FFAADDY'
+    description: Cherry blossom gradient
+    price: 225
+    gradient:
+      - '&#FF0044'
+      - '&#FF2266'
+      - '&#FF4488'
+      - '&#FF66AA'
+      - '&#FFAADD'
+  ruby:
+    type: solid
+    material: RED_DYE
+    display: '&#DD0044RUBY'
+    description: Deep ruby red
+    price: 55
+    color: '&#DD0044'
+  sapphire:
+    type: solid
+    material: BLUE_DYE
+    display: '&#0044DDSAPPHIRE'
+    description: Deep sapphire blue
+    price: 55
+    color: '&#0044DD'
+  jade:
+    type: solid
+    material: GREEN_DYE
+    display: '&#00AA77JADE'
+    description: Rich jade green
+    price: 55
+    color: '&#00AA77'
+  bronze:
+    type: solid
+    material: ORANGE_DYE
+    display: '&#AA7744BRONZE'
+    description: Warm bronze tone
+    price: 60
+    color: '&#AA7744'
+  platinum:
+    type: solid
+    material: LIGHT_GRAY_DYE
+    display: '&#CCCCCCPLATINUM'
+    description: Sleek platinum silver
+    price: 60
+    color: '&#CCCCCC'
+  charcoal:
+    type: solid
+    material: GRAY_DYE
+    display: '&#444444CHARCOAL'
+    description: Dark charcoal gray
+    price: 60
+    color: '&#444444'
+  honey:
+    type: solid
+    material: YELLOW_DYE
+    display: '&#FFCC44HONEY'
+    description: Golden honey tone
+    price: 65
+    color: '&#FFCC44'
+  berry:
+    type: solid
+    material: PURPLE_DYE
+    display: '&#9933BBERRY'
+    description: Deep berry purple
+    price: 65
+    color: '&#9933BB'
+  storm:
+    type: solid
+    material: GRAY_DYE
+    display: '&#556677STORM'
+    description: Stormy blue-gray
+    price: 70
+    color: '&#556677'
+  forest:
+    type: solid
+    material: GREEN_DYE
+    display: '&#226633FOREST'
+    description: Deep forest green
+    price: 70
+    color: '&#226633'
+  magma:
+    type: solid
+    material: ORANGE_DYE
+    display: '&#FF3300MAGMA'
+    description: Hot magma orange
+    price: 75
+    color: '&#FF3300'
+  frost:
+    type: solid
+    material: LIGHT_BLUE_DYE
+    display: '&#CCF0FFFROST'
+    description: Icy frost white-blue
+    price: 75
+    color: '&#CCF0FF'

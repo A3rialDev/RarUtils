@@ -7,7 +7,7 @@ sounds:
   volume: 1.0
   pitch: 1.0
   gui-click:
-    sound: BLOCK_WOODEN_BUTTON_CLICK_OFF
+    sound: UI_BUTTON_CLICK
     volume: 0.7
     pitch: 0.7
   success:
@@ -28,15 +28,12 @@ messages:
   no-silk-touch:
     delivery: BOTH
     message: '{prefix} &#FF5555You can only break this with a silk touch pickaxe.'
-  stacked:
-    delivery: BOTH
-    message: '{prefix} &#AAAAAANow &#FF8800{count} &#AAAAAAspawners stacked inside.'
   xp-claimed:
     delivery: ACTIONBAR
-    message: '{prefix} &#55FF55+{xp} XP'
+    message: '{prefix} &#b5ff00+{xp} XP'
   sold:
     delivery: BOTH
-    message: '{prefix} &#AAAAAASold storage for &#55FF55{amount}'
+    message: '{prefix} &#AAAAAASold storage for &#b5ff00{amount}'
   dropped:
     delivery: BOTH
     message: '{prefix} &#AAAAAADropped all stored items.'
@@ -57,10 +54,10 @@ messages:
     message: '{prefix} &#FF5555You do not have permission.'
   command-usage:
     delivery: CHAT
-    message: '{prefix} &#AAAAAAUsage: &#FF8800/spawners give &#FFFFFF<type> [amount] &#AAAAAA| &#FF8800clearspawners all'
+    message: '{prefix} &#AAAAAAUsage: &#FF8800/spawners give &#FFFFFF<type> [amount] &#AAAAAA| &#FF8800/spawners remove'
   clear-usage:
     delivery: CHAT
-    message: '{prefix} &#AAAAAAUsage: &#FF8800/clearspawners all'
+    message: '{prefix} &#AAAAAAUsage: &#FF8800/spawners remove'
   clear-none:
     delivery: BOTH
     message: '{prefix} &#AAAAAANo spawners found nearby.'
@@ -90,6 +87,10 @@ settings:
   max-spawner-count: 1000
   clear-radius: 48
 
+item:
+  name-color: '&f'
+  worth: 0
+
 entity-heads:
   IRON_GOLEM:
     material: PLAYER_HEAD
@@ -108,7 +109,7 @@ entity-heads:
 
 gui:
   filler:
-    enabled: true
+    enabled: false
     material: GRAY_STAINED_GLASS_PANE
   main:
     title: '&8{type} Spawner &7x{count}'
@@ -140,13 +141,16 @@ gui:
           - '&#FF8800Stored XP: &#FFFFFF{xp}'
       xp:
         material: EXPERIENCE_BOTTLE
-        name: '&#55FF55&lClaim XP'
+        name: '&#b5ff00&lClaim XP'
         lore:
           - '&8Spawner XP'
-          - '&#AAAAAA'
-          - '&#55FF55Information:'
-          - '&#FFFFFFStored: {xp} XP'
-          - '&#AAAAAA'
+          - '&7'
+          - '&#55AAFFInformation:'
+          - '&#FFFFFFClaim stored experience'
+          - '&7'
+          - '&#55AAFFStatus:'
+          - '&#FFFF00▶ &#FFFFFFXP: &#b5ff00{xp}'
+          - '&7'
           - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to claim'
   storage:
     title: '&8{type} Storage &7({page}/{pages})'
@@ -193,10 +197,14 @@ gui:
         name: '&#FFD700&lSell All'
         lore:
           - '&8Sell Storage'
-          - '&#AAAAAA'
-          - '&#FF8800Information:'
-          - '&#FFFFFFValue: &#55FF55{amount}'
-          - '&#AAAAAA'
+          - '&7'
+          - '&#55AAFFInformation:'
+          - '&#FFFFFFSell everything in storage'
+          - '&7'
+          - '&#55AAFFStatus:'
+          - '&#FFFF00▶ &#FFFFFFMoney: &#b5ff00{amount}'
+          - '&#FFFF00▶ &#FFFFFFXP: &#b5ff00{xp}'
+          - '&7'
           - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to sell everything'
       drop-all:
         material: DROPPER
@@ -217,25 +225,25 @@ confirmation:
   display-slot: 13
   confirm:
     material: LIME_STAINED_GLASS_PANE
-    name: '&#55FF55&lConfirm'
+    name: '&#b5ff00&lConfirm'
     lore:
       - '&8Sell Storage'
       - '&#AAAAAA'
-      - '&#55FF55Information:'
+      - '&#b5ff00Information:'
       - '&#FFFFFFSell everything in storage'
-      - '&#FFFFFFfor &#55FF55{amount}'
+      - '&#FFFFFFfor &#b5ff00{amount}'
       - '&#AAAAAA'
-      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to confirm'
+      - '&#b5ff00▶ &#b5ff00&l&nCLICK&r &#b5ff00to confirm'
   cancel:
     material: RED_STAINED_GLASS_PANE
-    name: '&#FF5555&lCancel'
+    name: '&#FF0000&lCancel'
     lore:
       - '&8Sell Storage'
       - '&#AAAAAA'
-      - '&#FF5555Information:'
+      - '&#FF0000Information:'
       - '&#FFFFFFReturn without selling'
       - '&#AAAAAA'
-      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to cancel'
+      - '&#FF0000▶ &#FF0000&l&nCLICK&r &#FF0000to cancel'
   display:
     material: GOLD_INGOT
     name: '&#FFD700&lSell Storage'
@@ -244,4 +252,4 @@ confirmation:
       - '&#AAAAAA'
       - '&#FF8800Information:'
       - '&#FF8800Items: &#FFFFFF{items}'
-      - '&#FF8800Total: &#55FF55{amount}'
+      - '&#FF8800Total: &#b5ff00{amount}'

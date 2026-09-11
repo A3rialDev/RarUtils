@@ -1,15 +1,20 @@
 package net.rarsmp.rarutils.security;
 
+import io.papermc.paper.event.packet.PlayerChunkLoadEvent;
+import io.papermc.paper.event.packet.PlayerChunkUnloadEvent;
 import net.rarsmp.rarutils.RarUtils;
 import org.bukkit.Chunk;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.world.ChunkUnloadEvent;
+import org.bukkit.event.world.WorldLoadEvent;
 
 public final class SecurityMoveListener implements Listener {
 
@@ -21,7 +26,8 @@ public final class SecurityMoveListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onMove(PlayerMoveEvent event) {
-        if (plugin.getObfuscationService() == null) {
+        ObfuscationService obfuscation = plugin.getObfuscationService();
+        if (obfuscation == null) {
             return;
         }
         if (event.getTo() == null) {
@@ -32,35 +38,102 @@ public final class SecurityMoveListener implements Listener {
         Chunk to = event.getTo().getChunk();
         if (from.getX() != to.getX() || from.getZ() != to.getZ()
                 || !from.getWorld().equals(to.getWorld())) {
-            plugin.getObfuscationService().onPlayerChunkChange(player);
+            obfuscation.restoreMasksOutsideVerticalRange(player);
+            if (obfuscation.isPlayerAerial(player)) {
+                obfuscation.restoreAerialView(player);
+            } else {
+                obfuscation.onPlayerChunkChange(player);
+            }
             return;
         }
         if (event.getFrom().getX() != event.getTo().getX()
                 || event.getFrom().getY() != event.getTo().getY()
                 || event.getFrom().getZ() != event.getTo().getZ()) {
-            plugin.getObfuscationService().onPlayerMoved(player);
+            if (event.getFrom().getBlockY() != event.getTo().getBlockY()) {
+                obfuscation.restoreMasksOutsideVerticalRange(player);
+            }
+            if (obfuscation.isPlayerAerial(player)) {
+                obfuscation.restoreAerialView(player);
+            } else {
+                obfuscation.restoreSurfaceStructures(player);
+                obfuscation.onPlayerMoved(player);
+            }
         }
     }
 
-    @EventHandler
-    public void onJoin(PlayerJoinEvent event) {
-        if (plugin.getObfuscationService() != null) {
-            plugin.getServer().getScheduler().runTaskLater(
-                    plugin, () -> plugin.getObfuscationService().markVisited(event.getPlayer()), 20L);
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onBlockBreak(BlockBreakEvent event) {
+        ObfuscationService obfuscation = plugin.getObfuscationService();
+        if (obfuscation == null) {
+            return;
         }
+        obfuscation.invalidateChunk(event.getBlock().getChunk());
+        obfuscation.refreshNearBlock(event.getPlayer(), event.getBlock());
+        obfuscation.onPlayerMoved(event.getPlayer());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onBlockPlace(BlockPlaceEvent event) {
+        ObfuscationService obfuscation = plugin.getObfuscationService();
+        if (obfuscation == null) {
+            return;
+        }
+        obfuscation.invalidateChunk(event.getBlock().getChunk());
+        obfuscation.refreshNearBlock(event.getPlayer(), event.getBlock());
+        obfuscation.onPlayerMoved(event.getPlayer());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onJoin(PlayerJoinEvent event) {
+        ObfuscationService obfuscation = plugin.getObfuscationService();
+        if (obfuscation == null) {
+            return;
+        }
+        obfuscation.refreshLoadedChunks(event.getPlayer());
+    }
+
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onPlayerChunkLoad(PlayerChunkLoadEvent event) {
+        ObfuscationService obfuscation = plugin.getObfuscationService();
+        if (obfuscation == null) {
+            return;
+        }
+        obfuscation.onPlayerChunkLoaded(event.getPlayer(), event.getChunk());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onPlayerChunkUnload(PlayerChunkUnloadEvent event) {
+        ObfuscationService obfuscation = plugin.getObfuscationService();
+        if (obfuscation == null) {
+            return;
+        }
+        obfuscation.onPlayerChunkUnloaded(event.getPlayer(), event.getChunk());
+    }
+
+    @EventHandler
+    public void onWorldLoad(WorldLoadEvent event) {
+        if (plugin.getObfuscationService() == null) {
+            return;
+        }
+        PaperAntiXrayDisabler.enableForWorld(plugin, event.getWorld());
     }
 
     @EventHandler
     public void onChunkUnload(ChunkUnloadEvent event) {
-        if (plugin.getObfuscationService() != null) {
-            plugin.getObfuscationService().invalidateChunk(event.getChunk());
+        ObfuscationService obfuscation = plugin.getObfuscationService();
+        if (obfuscation == null) {
+            return;
         }
+        obfuscation.invalidateChunk(event.getChunk());
     }
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
-        if (plugin.getObfuscationService() != null) {
-            plugin.getObfuscationService().unload(event.getPlayer());
+        ObfuscationService obfuscation = plugin.getObfuscationService();
+        if (obfuscation == null) {
+            return;
         }
+        obfuscation.unload(event.getPlayer());
     }
 }

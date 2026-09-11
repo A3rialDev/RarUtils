@@ -4,7 +4,7 @@ prefix: '&#55AAFF&lGUIDE &#888888▶'
 
 sounds:
   ui-click:
-    sound: BLOCK_WOODEN_BUTTON_CLICK_OFF
+    sound: UI_BUTTON_CLICK
     volume: 0.8
     pitch: 0.9
 
@@ -30,19 +30,20 @@ gui:
     - amethyst
     - helmet
     - gold
-    - stats
+    - profile
     - leaderboards
-  slots: [11, 12, 13, 14, 15, 20, 21, 22, 23, 24, 29, 30, 31, 32]
+    - duel
+  slots: [11, 12, 13, 14, 15, 20, 21, 22, 23, 24, 29, 30, 31, 32, 33]
   items:
     emerald:
       material: EMERALD
       command: money
-      name: '&#55FF55&lEconomy'
+      name: '&#b5ff00&lEconomy'
       lore:
         - '&8Guide'
         - '&7'
         - '&#55AAFFInformation:'
-        - '&#FFFFFFCheck your balance with &#55FF55/money'
+        - '&#FFFFFFCheck your balance with &#b5ff00/money'
         - '&7'
         - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open'
     chest:
@@ -59,7 +60,7 @@ gui:
     compass:
       material: COMPASS
       command: rtp
-      name: '&#22FF5F&lRandom Teleport'
+      name: '&#b5ff00&lRandom Teleport'
       lore:
         - '&8Guide'
         - '&7'
@@ -92,7 +93,7 @@ gui:
     lime_wool:
       material: LIME_WOOL
       command: homes
-      name: '&#55FF55&lHomes'
+      name: '&#b5ff00&lHomes'
       lore:
         - '&8Guide'
         - '&7'
@@ -166,15 +167,15 @@ gui:
         - '&#FFFFFFSend money to another player'
         - '&7'
         - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open'
-    stats:
+    profile:
       material: PLAYER_HEAD
-      command: stats
-      name: '&#2BA9FB&lYour Stats'
+      command: profile
+      name: '&#2BA9FB&lYour Profile'
       lore:
         - '&8Guide'
         - '&7'
         - '&#55AAFFInformation:'
-        - '&#FFFFFFView your kills, deaths & more'
+        - '&#FFFFFFView your profile, kills, deaths & more'
         - '&7'
         - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open'
     leaderboards:
@@ -186,5 +187,16 @@ gui:
         - '&7'
         - '&#55AAFFInformation:'
         - '&#FFFFFFTop players across the server'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open'
+    duel:
+      material: IRON_SWORD
+      command: duel
+      name: '&#FF5555&lDuels'
+      lore:
+        - '&8Guide'
+        - '&7'
+        - '&#55AAFFInformation:'
+        - '&#FFFFFFChallenge players or join matchmaking'
         - '&7'
         - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open'

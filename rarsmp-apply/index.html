@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RarSMP • Staff App</title>
+<link rel="icon" type="image/png" href="logo.png">
+<meta name="description" content="Apply for the RarSMP staff team. Applications are reviewed manually by staff and results are sent via Discord DM.">
+<meta name="theme-color" content="#FF8C42">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RarSMP">
+<meta property="og:title" content="RarSMP Staff Applications">
+<meta property="og:description" content="Apply for the RarSMP staff team. Helper applications are open — reviewed manually by staff, results sent via Discord DM.">
+<meta property="og:url" content="https://apply.rarsmp.com/">
+<meta property="og:image" content="https://apply.rarsmp.com/logo.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="RarSMP Staff Applications">
+<meta name="twitter:description" content="Apply for the RarSMP staff team. Helper applications are open — reviewed manually by staff, results sent via Discord DM.">
+<meta name="twitter:image" content="https://apply.rarsmp.com/logo.png">
+<link rel="canonical" href="https://apply.rarsmp.com/">
+<meta name="keywords" content="RarSMP, RarSMP applications, RarSMP staff application, RarSMP apply, Minecraft SMP staff">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "RarSMP Applications",
+  "alternateName": ["RarSMP", "RarSMP Staff Applications"],
+  "url": "https://apply.rarsmp.com/",
+  "description": "Apply for the RarSMP staff team. Applications are reviewed manually by staff and results are sent via Discord DM."
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+@font-face{
+  font-family:'FontPrimary';
+  src:url(assets/font-primary-regular.otf) format('opentype');
+  font-weight:400 600;font-style:normal;font-display:swap;
+}
+:root{
+  --font-inter:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-body:'Noto Sans',var(--font-inter);
+  --bg:rgba(12,6,8,.82);
+  --surface:rgba(30,30,30,.94);
+  --surface-2:rgba(24,24,24,.96);
+  --border:#323232;
+  --border-strong:#000;
+  --text:#f2f2f4;
+  --text-soft:#d8d8dc;
+  --muted:#a8a8b0;
+  --faint:#787880;
+  --accent:#ffc12d;
+  --accent-dark:#de8007;
+  --accent-glow:rgba(255,193,45,.35);
+  --soul:#40e0d0;
+  --soul-glow:rgba(64,224,208,.22);
+  --mc-stone:#1e1e1e;
+  --mc-frame:#323232;
+  --input:rgba(0,0,0,.55);
+  --red:#ff5555;
+  --green:#55ff55;
+  --radius:0px;
+  --radius-sm:0px;
+  --shadow:0 4px 0 rgba(0,0,0,.55);
+  --shadow-sm:0 3px 0 rgba(0,0,0,.45);
+  --mc-text-shadow:0 2px 0 rgba(0,0,0,.65);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;}
+body{
+  font-family:var(--font-body);
+  font-size:16px;color:var(--text);
+  -webkit-font-smoothing:antialiased;
+  letter-spacing:.01em;
+  line-height:1.65;
+}
+.font-mc{
+  font-family:'FontPrimary',system-ui,sans-serif;
+  font-weight:400;letter-spacing:.04em;
+}
+.mc-text{
+  background:linear-gradient(#fff 50%,#999 50%);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+}
+.mc-text-active{
+  background:linear-gradient(#ffc12d 50%,#de8007 50%);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+}
+.text-meta{
+  font-family:var(--font-inter);
+  font-size:.72rem;font-weight:600;
+  letter-spacing:.2em;text-transform:uppercase;
+  color:rgba(255,255,255,.62);
+}
+img.mcitem{image-rendering:pixelated;}
+
+/* dawn.gg hero background (layered parallax scene) */
+.mc-bg{
+  position:fixed;inset:0;z-index:0;overflow:hidden;
+  background:#5b8fd4;
+  pointer-events:none;
+}
+.dawn-bg-inner{
+  position:absolute;inset:0;overflow:hidden;
+}
+.dawn-layer{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;object-position:center bottom;
+  image-rendering:pixelated;pointer-events:none;
+}
+.dawn-layer.rear{z-index:0;}
+.dawn-layer.sea{z-index:1;}
+.dawn-layer.fg{z-index:2;}
+.dawn-layer.flower{z-index:3;}
+@keyframes bee-drift{
+  0%{transform:translateX(-12vw);}
+  100%{transform:translateX(112vw);}
+}
+@keyframes bee-bob{
+  0%,100%{transform:translateY(0);}
+  50%{transform:translateY(var(--amp,12px));}
+}
+.dawn-bee-layer{
+  position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden;
+}
+.dawn-bee{
+  position:absolute;left:0;
+  animation:bee-drift linear infinite;
+  will-change:transform;
+}
+.dawn-bee img{
+  display:block;image-rendering:pixelated;
+  animation:bee-bob ease-in-out infinite;
+}
+.dawn-bee.b1{top:26%;animation-duration:38s;}
+.dawn-bee.b1 img{width:84px;height:84px;--amp:18px;animation-duration:6.3s;}
+.dawn-bee.b2{top:48%;animation-duration:46s;animation-delay:-8s;}
+.dawn-bee.b2 img{width:72px;height:72px;--amp:14px;animation-duration:7.7s;transform:scaleX(-1);}
+.dawn-bee.b3{top:18%;opacity:.75;animation-duration:32s;animation-delay:-18s;}
+.dawn-bee.b3 img{width:60px;height:60px;--amp:12px;animation-duration:5.3s;}
+.mc-scrim{
+  position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:
+    radial-gradient(ellipse 115% 78% at 50% var(--vig-y,42%), rgba(0,0,0,.72) 0%, rgba(0,0,0,.48) 38%, rgba(0,0,0,.18) 62%, transparent 82%),
+    linear-gradient(180deg, rgba(0,0,0,.22), rgba(0,0,0,.08) 38%, rgba(0,0,0,.34) 72%, rgba(0,0,0,.72));
+}
+.mc-scrim::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  box-shadow:
+    inset 0 0 140px 52px rgba(0,0,0,.55),
+    inset 0 0 280px 120px rgba(0,0,0,.28);
+}
+.mc-scrim::after{
+  content:"";position:absolute;inset:-2%;
+  pointer-events:none;
+  /* vignette + soft outer shadow like Dawn hero */
+  background:
+    radial-gradient(ellipse 92% 68% at 50% var(--vig-y,42%), transparent 0 42%, rgba(0,0,0,.42) 72%, rgba(0,0,0,.78) 100%),
+    linear-gradient(90deg, rgba(0,0,0,.58), transparent 18%, transparent 82%, rgba(0,0,0,.58));
+  filter:blur(0.4px);
+  opacity:1;
+}
+.mc-particle-layer{
+  position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden;
+}
+.mc-particle{
+  position:absolute;
+  width:6px;height:6px;
+  border-radius:0;
+  image-rendering:pixelated;
+  opacity:0;
+  will-change:transform,opacity;
+  animation:mcParticleFloat linear infinite;
+}
+.mc-particle.spark{
+  background:linear-gradient(180deg, rgba(255,193,45,.95), rgba(222,128,7,.9));
+  box-shadow:0 0 8px rgba(255,193,45,.22);
+}
+.mc-particle.soul{
+  background:linear-gradient(180deg, rgba(160,255,246,.85), rgba(64,224,208,.8));
+  box-shadow:0 0 8px rgba(64,224,208,.2);
+}
+.mc-particle.mote{
+  width:4px;height:4px;
+  background:rgba(255,255,255,.55);
+  box-shadow:0 0 6px rgba(255,255,255,.12);
+}
+@keyframes mcParticleFloat{
+  0%{transform:translate3d(0,106vh,0) scale(.8);opacity:0;}
+  8%{opacity:.22;}
+  50%{opacity:.14;}
+  100%{transform:translate3d(var(--drift-x,0px),-10vh,0) scale(1.05);opacity:0;}
+}
+
+/* dawn-style top bar expands at top, compacts into box on scroll */
+.topbar{
+  position:fixed;top:0;left:0;right:0;z-index:10;
+  padding:14px 22px 0;pointer-events:none;
+  transition:padding .25s ease-out;
+}
+.topbar.scrolled{padding:10px 20px 0;}
+.topbar-wrap{max-width:1120px;margin:0 auto;}
+.topbar-box{
+  pointer-events:none;
+  display:flex;align-items:center;gap:14px;
+  padding:10px 14px;
+  background:var(--mc-stone);
+  border:2px solid #000;
+  box-shadow:inset 0 0 0 2px var(--mc-frame),var(--shadow-sm),0 6px 22px rgba(0,0,0,.24);
+  transform:none;
+  transition:
+    padding .25s ease-out,
+    transform .25s ease-out,
+    box-shadow .25s ease-out,
+    background .25s ease-out;
+}
+.topbar:not(.scrolled) .topbar-box{
+  transform:none;
+  opacity:1;
+}
+.topbar.scrolled .topbar-box{
+  padding:7px 12px;
+  background:rgba(30,30,30,.96);
+  border-color:#000;
+  box-shadow:inset 0 0 0 2px var(--mc-frame),var(--shadow-sm),0 8px 28px rgba(0,0,0,.45);
+  transform:scale(.92);
+}
+.topbar-sep{
+  width:2px;height:28px;background:var(--mc-frame);flex:0 0 auto;
+  transition:height .28s ease,opacity .28s ease;
+}
+.topbar.scrolled .topbar-sep{height:22px;}
+.topbar-meta{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.topbar.form-mode .topbar-meta{display:flex;}
+.topbar-badge.hidden,.topbar-step:not(.visible){display:none;}
+.topbar-logo{
+  width:38px;height:auto;flex:0 0 auto;
+  image-rendering:pixelated;
+  filter:drop-shadow(0 4px 12px rgba(0,0,0,.45));
+  transition:width .28s cubic-bezier(.22,1,.36,1),transform .2s ease;
+}
+.topbar.scrolled .topbar-logo{width:32px;}
+.topbar-logo:hover{transform:scale(1.04);}
+.topbar-badge,.topbar-step{
+  font-family:'FontPrimary',system-ui,sans-serif;
+  font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+  padding:6px 12px;border-radius:0;
+  background:rgba(0,0,0,.35);border:2px solid #000;
+  box-shadow:inset 0 0 0 1px var(--mc-frame);
+  white-space:nowrap;
+}
+.topbar-step.visible{display:inline-flex;align-items:center;}
+.topbar-step.visible .mc-text-active{display:inline;}
+
+.site-header{
+  text-align:center;padding:100px 0 48px;margin-bottom:8px;
+}
+.site-logo{
+  display:block;width:128px;height:auto;margin:0 auto 28px;
+  image-rendering:pixelated;
+  filter:drop-shadow(0 10px 32px rgba(0,0,0,.55));
+}
+.site-title{
+  font-family:'FontPrimary',system-ui,sans-serif;
+  font-size:clamp(22px,4vw,36px);font-weight:400;line-height:1.25;
+  text-transform:uppercase;letter-spacing:.04em;margin:0 0 20px;
+  color:var(--text);max-width:900px;margin-left:auto;margin-right:auto;
+}
+.body-text p,.step-sub,.req-item .txt,.info-chip p,.success-box p{
+  text-shadow:var(--mc-text-shadow);
+}
+.site-sub{
+  font-family:var(--font-inter);
+  font-size:clamp(16px,2vw,18px);font-weight:500;color:var(--text-soft);
+  margin:0 auto 12px;max-width:780px;line-height:1.75;letter-spacing:.01em;
+  text-shadow:var(--mc-text-shadow);
+}
+
+/* MC inventory panel */
+.mc-panel{
+  background:var(--surface);
+  border:2px solid #000;
+  border-radius:0;
+  box-shadow:inset 0 0 0 2px var(--mc-frame),var(--shadow);
+  overflow:hidden;
+}
+.mc-panel-head{
+  font-family:'FontPrimary',system-ui,sans-serif;
+  font-size:14px;line-height:1.4;letter-spacing:.05em;
+  text-transform:uppercase;
+  padding:14px 20px;
+  background:var(--mc-stone);
+  border-bottom:2px solid #000;
+}
+
+.app{height:100%;display:flex;flex-direction:column;position:relative;z-index:3;padding-top:0;}
+.stage{
+  flex:1 1 auto;overflow-y:auto;overflow-x:hidden;
+  scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent;
+  scroll-behavior:smooth;
+}
+.stage::-webkit-scrollbar{width:8px;}
+.stage::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:99px;}
+.stage-inner{max-width:1040px;margin:0 auto;padding:0 40px 140px;min-height:calc(100vh - 120px);}
+
+.screen{display:none;animation:fadeUp .4s cubic-bezier(.22,1,.36,1);}
+.screen.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px) scale(.992);}to{opacity:1;transform:none;}}
+
+.prose{max-width:920px;margin:0 auto;}
+.body-text p{
+  font-family:var(--font-inter);
+  color:var(--text-soft);font-size:clamp(16px,1.8vw,18px);
+  line-height:1.9;margin-bottom:22px;
+}
+.body-text p b{color:var(--text);font-weight:600;}
+.body-text p:last-child{margin-bottom:0;}
+
+.welcome-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:24px;
+  margin:36px 0 40px;align-items:start;
+}
+.welcome-aside{
+  display:flex;flex-direction:column;gap:20px;
+}
+.info-chip{
+  padding:20px 24px;border-radius:0;
+  background:linear-gradient(180deg, rgba(255,193,45,.10) 0%, rgba(255,193,45,.04) 18%, rgba(0,0,0,0) 55%), var(--mc-stone);
+  border:2px solid #000;
+  box-shadow:inset 0 0 0 2px var(--mc-frame),var(--shadow-sm);
+}
+.info-chip h3{
+  font-family:'FontPrimary',system-ui,sans-serif;
+  font-size:.72rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;
+  margin-bottom:10px;
+  background:linear-gradient(#ffc12d 50%,#de8007 50%);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+}
+.info-chip p{
+  font-family:var(--font-inter);
+  font-size:15px;line-height:1.75;color:var(--text-soft);margin:0;
+}
+
+.card,.panel,.form-card{
+  background:linear-gradient(180deg, rgba(255,193,45,.09) 0%, rgba(255,193,45,.03) 20%, rgba(0,0,0,0) 55%), var(--mc-stone);
+  border:2px solid #000;
+  border-radius:0;
+  box-shadow:inset 0 0 0 2px var(--mc-frame),var(--shadow);
+  overflow:hidden;
+  backdrop-filter:none;
+  position:relative;
+}
+.card-title,.panel-title{
+  font-family:'FontPrimary',system-ui,sans-serif;
+  font-size:14px;letter-spacing:.05em;text-transform:uppercase;
+  padding:14px 22px;
+  background:rgba(0,0,0,.25);
+  border-bottom:2px solid #000;
+}
+.req-item{
+  display:flex;gap:16px;align-items:flex-start;padding:18px 26px;
+  border-bottom:1px solid var(--mc-frame);
+}
+.req-item:last-child{border-bottom:none;}
+.req-item img{flex:0 0 auto;width:28px;height:28px;margin-top:3px;}
+.req-item .txt{
+  font-family:var(--font-inter);
+  color:var(--text-soft);font-size:15px;line-height:1.75;
+}
+.req-item .txt b{color:var(--text);font-weight:600;}
+.welcome-panels{margin:0;}
+.center-actions{display:flex;justify-content:center;margin-top:48px;}
+.center-actions .btn{min-width:220px;}
+
+/* dawn-style MC stone buttons */
+.btn{
+  font-family:'FontPrimary',system-ui,sans-serif;
+  font-size:15px;letter-spacing:.05em;text-transform:uppercase;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:14px 28px;border-radius:0;
+  border:2px solid #000;
+  background:var(--mc-stone);
+  box-shadow:inset 0 0 0 2px var(--mc-frame),var(--shadow);
+  cursor:pointer;user-select:none;
+  transition:transform .1s ease,box-shadow .1s ease,filter .1s ease;
+  text-shadow:none;
+  position:relative;
+  overflow:hidden;
+}
+.btn:hover{filter:brightness(1.12);transform:translateY(-1px);}
+.btn::before{
+  content:"";
+  position:absolute;inset:-2px;
+  background:linear-gradient(115deg, transparent 0 38%, rgba(255,255,255,.13) 50%, transparent 62% 100%);
+  transform:translateX(-120%);
+  transition:transform .38s ease;
+  pointer-events:none;
+}
+.btn:hover::before{transform:translateX(120%);}
+.btn:active{
+  transform:translateY(2px);
+  box-shadow:inset 0 0 0 2px var(--mc-frame),0 1px 0 rgba(0,0,0,.55);
+}
+.btn.ghost:hover{filter:brightness(1.08);}
+.btn.disabled{opacity:.45;cursor:not-allowed;pointer-events:none;transform:none!important;filter:none!important;}
+.nav-row{display:flex;justify-content:space-between;gap:16px;margin-top:44px;padding-top:28px;border-top:2px solid var(--mc-frame);}
+
+.form-card{padding:40px 44px 36px;}
+.form-wrap{max-width:100%;margin:0 auto;padding-top:88px;}
+
+.form-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:0 28px;
+}
+.form-grid .fgroup.span-2{grid-column:1/-1;}
+
+.stepper{margin-bottom:36px;padding-bottom:28px;border-bottom:2px solid var(--mc-frame);}
+.stepper-top{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:18px;
+  font-family:var(--font-inter);
+  font-size:.72rem;font-weight:600;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--muted);
+}
+.stepper-top span:first-child{display:inline;}
+.stepper-dots{display:flex;gap:8px;justify-content:center;margin-bottom:18px;}
+.stepper-dots span{
+  width:10px;height:10px;border-radius:0;
+  background:rgba(255,255,255,.12);border:1px solid var(--mc-frame);
+  transition:background .2s ease,transform .2s ease;
+}
+.stepper-dots span.on{background:var(--accent-dark);border-color:#000;transform:scale(1.15);}
+.stepper-dots span.done{background:#8a6020;border-color:#000;}
+.pbar{
+  height:6px;border-radius:0;background:rgba(0,0,0,.45);
+  border:1px solid var(--mc-frame);overflow:hidden;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+}
+.pbar .fill{
+  height:100%;border-radius:0;
+  background:linear-gradient(90deg,var(--accent-dark),var(--accent));
+  transition:width .45s cubic-bezier(.22,1,.36,1);
+}
+h2{
+  font-family:'FontPrimary',system-ui,sans-serif;
+  text-align:left;font-size:clamp(28px,3.5vw,40px);font-weight:400;
+  letter-spacing:.04em;text-transform:uppercase;
+  margin-bottom:10px;color:var(--text);
+  display:flex;align-items:center;gap:12px;
+  line-height:1.15;
+}
+h2 img{width:32px;height:32px;}
+.step-sub{
+  font-family:var(--font-inter);
+  text-align:left;color:var(--muted);font-size:16px;
+  margin-bottom:36px;line-height:1.75;max-width:none;
+}
+
+.fgroup{margin-bottom:28px;}
+.flabel{
+  display:block;
+  font-family:'FontPrimary',system-ui,sans-serif;
+  font-size:13px;
+  font-weight:400;
+  color:rgba(255,255,255,.72);
+  margin-bottom:8px;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  text-shadow:var(--mc-text-shadow);
+}
+.flabel .req{color:var(--accent);}
+.fhint{font-family:var(--font-inter);font-size:14px;color:var(--muted);margin:0 0 11px;line-height:1.7;max-width:720px;}
+.fhint b{color:var(--text-soft);font-weight:600;}
+input[type=text],select,textarea{
+  width:100%;font-family:var(--font-inter);font-size:15px;color:var(--text);
+  background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(0,0,0,0) 40%), var(--input);
+  border:2px solid #000;
+  border-radius:0;padding:13px 15px;outline:none;
+  box-shadow:inset 0 0 0 1px var(--mc-frame);
+  transition:border-color .15s,box-shadow .15s,background .15s;
+}
+input::placeholder,textarea::placeholder{color:var(--faint);}
+textarea{min-height:140px;resize:vertical;line-height:1.75;}
+input:hover,select:hover,textarea:hover{filter:brightness(1.05);}
+input:focus,select:focus,textarea:focus{
+  border-color:#000;
+  box-shadow:inset 0 0 0 1px var(--accent-dark),0 0 0 3px rgba(255,193,45,.2),0 8px 20px rgba(0,0,0,.28);
+  background:rgba(0,0,0,.7);
+}
+select{
+  appearance:none;cursor:pointer;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1.5 6 6.5 11 1.5' stroke='%239a9ca8' stroke-width='2' fill='none' stroke-linecap='round'/></svg>");
+  background-repeat:no-repeat;background-position:calc(100% - 14px) center;
+  padding-right:38px;
+}
+select option{background:#14141a;color:var(--text);}
+.field-error{display:none;font-size:12.5px;font-weight:600;color:var(--red);margin-top:8px;}
+.fgroup.invalid .field-error{display:block;}
+.fgroup.invalid input,.fgroup.invalid select,.fgroup.invalid textarea{border-color:rgba(244,98,107,.65);box-shadow:0 0 0 3px rgba(244,98,107,.12);}
+.charcount{font-size:12px;color:var(--faint);text-align:right;margin-top:6px;font-weight:600;}
+.charcount.ok{color:var(--green);}
+
+/* custom range slider */
+.range-field{--range-pct:36%;--range-color:#de8007;}
+.range-field.too-young{--range-color:#ff5555;}
+.range-value{
+  font-family:'FontPrimary',system-ui,sans-serif;
+  font-size:14px;color:var(--accent);
+  background:rgba(0,0,0,.4);border:2px solid #000;
+  box-shadow:inset 0 0 0 1px var(--mc-frame);
+  padding:6px 12px;border-radius:0;min-width:52px;text-align:center;
+}
+.range-field.too-young .range-value{color:var(--red);}
+.range-track{
+  position:absolute;left:0;right:0;height:8px;border-radius:0;
+  background:rgba(0,0,0,.5);border:1px solid var(--mc-frame);overflow:hidden;pointer-events:none;
+}
+.range-fill{
+  height:100%;width:var(--range-pct);border-radius:0;
+  background:linear-gradient(90deg,var(--range-color),color-mix(in srgb,var(--range-color) 75%,#fff));
+}
+.range-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.range-shell{position:relative;height:32px;display:flex;align-items:center;}
+.range-ticks{
+  position:absolute;left:0;right:0;top:22px;display:flex;justify-content:space-between;
+  font-family:var(--font-inter);font-size:11px;font-weight:600;color:var(--faint);
+  pointer-events:none;padding:0 2px;
+}
+input[type=range].range-input{
+  -webkit-appearance:none;appearance:none;
+  position:relative;z-index:2;width:100%;height:32px;margin:0;
+  background:transparent;cursor:pointer;
+  touch-action:none;
+  outline:none;
+  box-shadow:none;
+  -webkit-tap-highlight-color:transparent;
+}
+input[type=range].range-input:focus,
+input[type=range].range-input:focus-visible{outline:none;box-shadow:none;}
+input[type=range].range-input::-webkit-slider-runnable-track{background:transparent;height:8px;}
+input[type=range].range-input::-moz-range-track{background:transparent;height:8px;border:none;}
+input[type=range].range-input::-webkit-slider-thumb{
+  -webkit-appearance:none;width:18px;height:22px;border-radius:0;
+  background:linear-gradient(180deg,#e8e8e8,#a0a0a0);
+  border:2px solid #000;
+  box-shadow:inset 0 0 0 1px #fff,0 2px 0 rgba(0,0,0,.5);
+  margin-top:-8px;
+}
+input[type=range].range-input::-moz-range-thumb{
+  width:18px;height:22px;border-radius:0;border:2px solid #000;
+  background:linear-gradient(180deg,#e8e8e8,#a0a0a0);
+  box-shadow:inset 0 0 0 1px #fff;
+}
+
+.choices{display:flex;flex-direction:column;gap:10px;}
+.choice{
+  display:flex;gap:14px;align-items:flex-start;cursor:pointer;
+  border:2px solid #000;border-radius:0;
+  padding:16px 18px;background:rgba(0,0,0,.35);
+  box-shadow:inset 0 0 0 1px var(--mc-frame);
+  font-family:var(--font-inter);font-size:15px;line-height:1.75;color:var(--text-soft);
+  transition:filter .15s,background .15s;
+}
+.choice:hover{filter:brightness(1.08);background:rgba(0,0,0,.45);}
+.choice input{display:none;}
+.choice .box{
+  flex:0 0 auto;width:18px;height:18px;margin-top:2px;border-radius:0;
+  border:2px solid #000;background:rgba(0,0,0,.5);position:relative;
+  box-shadow:inset 0 0 0 1px var(--mc-frame);
+}
+.choice input:checked + .box{
+  border-color:#000;
+  background:linear-gradient(180deg,var(--accent),var(--accent-dark));
+  box-shadow:inset 0 0 0 1px #ffe08a;
+}
+.choice input:checked + .box::after{
+  content:"";position:absolute;inset:2px;
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M5 12.5 10 17.5 19 7' stroke='%23000' stroke-width='3.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>") center/10px no-repeat;
+}
+.choice:has(input:checked){background:rgba(255,193,45,.08);border-color:#000;box-shadow:inset 0 0 0 1px var(--accent-dark);}
+.choice:has(input:checked) .ctext{color:var(--text);}
+
+.review-sheet{
+  border:2px solid #000;border-radius:0;overflow:hidden;
+  box-shadow:inset 0 0 0 1px var(--mc-frame),
+    inset 0 0 0 2px rgba(255,193,45,.04);
+  background:linear-gradient(180deg, rgba(255,193,45,.08) 0%, rgba(255,193,45,.03) 20%, rgba(0,0,0,0) 55%), var(--mc-stone);
+}
+.review-item{padding:16px 22px;border-bottom:1px solid var(--mc-frame);background:rgba(0,0,0,.3);}
+.review-item .rk{
+  font-family:'FontPrimary',system-ui,sans-serif;
+  font-size:13px;font-weight:400;letter-spacing:.12em;text-transform:uppercase;
+  color:rgba(255,255,255,.62);margin-bottom:6px;
+  text-shadow:var(--mc-text-shadow);
+}
+
+/* small UI polish */
+.panel,.card,.form-card,.info-chip,.success-box,.review-sheet{
+  transition:filter .15s ease,box-shadow .2s ease,transform .15s ease;
+}
+.panel:hover,.card:hover,.form-card:hover,.info-chip:hover,.review-sheet:hover{
+  filter:brightness(1.04);
+}
+.panel,.card,.info-chip,.review-sheet,.success-box{position:relative;}
+.panel::after,.card::after,.info-chip::after,.review-sheet::after{
+  content:"";
+  position:absolute;inset:0;
+  pointer-events:none;
+  background:linear-gradient(120deg, transparent 0 42%, rgba(255,255,255,.05) 50%, transparent 58% 100%);
+  opacity:0;
+  transition:opacity .22s ease;
+}
+.panel:hover::after,.card:hover::after,.info-chip:hover::after,.review-sheet:hover::after{opacity:1;}
+.review-item .rv{font-family:var(--font-inter);color:var(--text-soft);font-size:15px;white-space:pre-wrap;line-height:1.75;}
+
+.success-box{
+  text-align:center;padding:120px 24px 48px;max-width:720px;margin:0 auto;
+  border:none;border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  position:relative;
+}
+.success-box img{width:96px;height:96px;filter:drop-shadow(0 10px 24px rgba(0,0,0,.45));image-rendering:pixelated;}
+.success-box p{color:var(--muted);font-size:17px;max-width:560px;margin:0 auto 16px;line-height:1.85;}
+.success-box p b{color:var(--text-soft);font-weight:600;}
+.delivery-note{font-family:var(--font-inter);font-size:13px;margin-top:18px;color:var(--faint);}
+.success-box .big{
+  font-family:'FontPrimary',system-ui,sans-serif;
+  font-size:clamp(28px,4vw,36px);font-weight:400;letter-spacing:.04em;
+  text-transform:uppercase;margin:28px 0 18px;
+}
+.success-burst{
+  position:absolute;inset:0;pointer-events:none;overflow:hidden;
+}
+.success-confetti{
+  position:absolute;width:6px;height:6px;image-rendering:pixelated;opacity:0;
+  animation:successPop 1400ms cubic-bezier(.12,.72,.2,1) forwards;
+  will-change:transform,opacity;
+}
+@keyframes successPop{
+  0%{transform:translate3d(0,0,0) scale(.6);opacity:0;}
+  10%{opacity:.95;}
+  100%{transform:translate3d(var(--dx,0px),var(--dy,-120px),0) scale(1);opacity:0;}
+}
+.apply-footer-hub{
+  width:100%;
+  margin:72px 0 0;
+  padding:28px 0 18px;
+  border-top:1px solid rgba(255,255,255,.1);
+  background:linear-gradient(180deg, rgba(6,8,12,.88), rgba(4,6,10,.96));
+}
+.apply-footer-inner{
+  width:100%;
+  max-width:none;
+  margin:0;
+  padding:0 40px;
+}
+.apply-footer-grid{
+  display:grid;
+  grid-template-columns:1.2fr 1fr 1fr 1fr;
+  gap:24px;
+}
+.apply-footer-brand img{
+  width:72px;height:auto;image-rendering:pixelated;margin-bottom:8px;
+}
+.apply-footer-brand p{
+  font-family:var(--font-inter);font-size:13px;line-height:1.7;color:var(--muted);
+}
+.apply-footer-kicker{
+  margin-top:8px;
+  font-family:var(--font-inter);font-size:10px;font-weight:700;
+  letter-spacing:.14em;text-transform:uppercase;color:#8f8f98;
+}
+.apply-footer-col h4{
+  font-family:var(--font-inter);
+  font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+  color:#9d9da5;margin-bottom:8px;
+}
+.apply-footer-links{display:flex;flex-direction:column;gap:6px;}
+.apply-footer-links a,.apply-footer-links span{
+  color:var(--text-soft);text-decoration:none;
+  font-family:var(--font-inter);font-size:13px;line-height:1.55;
+}
+.apply-footer-links a:hover{color:var(--accent);}
+.apply-footer-bottom{
+  margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,.07);
+  font-family:var(--font-inter);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#8f8f98;
+}
+footer{
+  flex:0 0 auto;text-align:center;padding:14px 16px;
+  font-family:var(--font-inter);
+  font-size:12px;font-weight:500;color:var(--faint);
+  border-top:2px solid #000;
+  background:rgba(0,0,0,.55);
+  text-shadow:var(--mc-text-shadow);
+}
+@media (max-width:900px){
+  .welcome-grid{grid-template-columns:1fr;}
+  .form-grid{grid-template-columns:1fr;}
+  .form-grid .fgroup.span-2{grid-column:auto;}
+}
+@media (max-width:640px){
+  .dawn-bee.b1 img{width:64px;height:64px;}
+  .dawn-bee.b2 img{width:56px;height:56px;}
+  .dawn-bee.b3 img{width:48px;height:48px;}
+  .topbar{padding:14px 16px 0;}
+  .topbar.scrolled{padding:8px 12px 0;}
+  .topbar-box{padding:10px 12px;gap:10px;}
+  .topbar.scrolled .topbar-box{padding:7px 10px;}
+  .topbar-logo{width:44px;}
+  .topbar.scrolled .topbar-logo{width:32px;}
+  .topbar-badge,.topbar-step{font-size:10px;padding:6px 10px;}
+  .topbar-sep{height:22px;}
+  .site-header{padding:88px 0 32px;}
+  .site-logo{width:100px;}
+  .form-card{padding:28px 20px 24px;}
+  .form-wrap{padding-top:72px;}
+  .stage-inner{padding:0 20px 80px;}
+  .apply-footer-hub{padding:18px 0 14px;}
+  .apply-footer-inner{padding:0 20px;}
+  .apply-footer-grid{grid-template-columns:1fr;gap:14px;}
+  h2{font-size:24px;}
+  .nav-row{flex-direction:column-reverse;}
+  .btn{width:100%;}
+}
+</style>
+</head>
+<body>
+
+<div class="mc-bg dawn-bg" aria-hidden="true">
+  <div class="dawn-bg-inner">
+    <img class="dawn-layer rear pixelated" src="assets/dawn/rear.png" alt="">
+    <img class="dawn-layer sea pixelated" src="assets/dawn/sea-anim.webp" alt="">
+    <img class="dawn-layer fg pixelated" src="assets/dawn/foreground.png" alt="">
+    <img class="dawn-layer flower pixelated" src="assets/dawn/flower-anim.webp" alt="">
+    <div class="dawn-bee-layer">
+      <div class="dawn-bee b1"><img src="assets/dawn/bee1.webp" alt=""></div>
+      <div class="dawn-bee b2"><img src="assets/dawn/bee2.webp" alt=""></div>
+      <div class="dawn-bee b3"><img src="assets/dawn/bee1.webp" alt=""></div>
+    </div>
+  </div>
+</div>
+<div class="mc-scrim" aria-hidden="true"></div>
+<div class="mc-particle-layer" id="mcParticles" aria-hidden="true"></div>
+
+<div class="app">
+  <header class="topbar" id="topbar">
+    <div class="topbar-wrap">
+      <div class="topbar-box">
+        <img class="topbar-logo" src="logo.png" alt="RarSMP">
+        <span class="topbar-sep" aria-hidden="true"></span>
+        <div class="topbar-meta">
+          <span class="topbar-badge"><span class="mc-text">Staff Application</span></span>
+          <span class="topbar-step" id="topbarStep"><span class="mc-text-active"></span></span>
+        </div>
+      </div>
+    </div>
+  </header>
+  <div class="stage" id="stage">
+    <div class="stage-inner">
+      <form id="appForm" novalidate>
+
+      <!-- SCREEN 0 : welcome -->
+      <div class="screen active" data-screen="0">
+        <header class="site-header">
+          <img class="site-logo" src="logo.png" alt="RarSMP">
+          <h1 class="site-title"><span class="mc-text">Staff </span><span class="mc-text-active">Application</span></h1>
+          <p class="site-sub">Helper is currently the only open position. Apply below if you meet the requirements and want to help grow the server.</p>
+        </header>
+        <div class="prose body-text">
+          <p>We're excited that you're interested in joining the team. Helpers are the first line of support on RarSMP, answering questions, welcoming new players, and escalating rule breaking to the moderators when it happens.</p>
+        </div>
+        <div class="welcome-grid">
+          <div class="welcome-panels">
+            <div class="panel">
+              <div class="panel-title"><span class="mc-text-active">Requirements</span></div>
+              <div class="req-item"><img class="mcitem" src="assets/cake.png" alt=""><span class="txt"><b>Minimum age of 13.</b> The age slider in this form will not let you apply below that.</span></div>
+              <div class="req-item"><img class="mcitem" src="assets/clock.png" alt=""><span class="txt"><b>20+ hours of playtime</b> on RarSMP and active in the last 2 weeks. We check the logs.</span></div>
+              <div class="req-item"><img class="mcitem" src="assets/book.png" alt=""><span class="txt"><b>A member of the RarSMP Discord.</b> Your result is sent by bot DM, so your username must be typed exactly right.</span></div>
+              <div class="req-item"><img class="mcitem" src="assets/chestplate.png" alt=""><span class="txt"><b>A clean record.</b> No bans or mutes on RarSMP in the last 60 days.</span></div>
+              <div class="req-item"><img class="mcitem" src="assets/gapple.png" alt=""><span class="txt"><b>Real effort.</b> Lazy or AI written answers are rejected immediately, so take your time.</span></div>
+            </div>
+          </div>
+          <div class="welcome-aside">
+            <div class="info-chip">
+              <h3 class="text-meta">What you'll do</h3>
+              <p>Answer player questions in chat, help newcomers find their way around, and ping moderators when something needs a higher rank. You're the friendly face of RarSMP.</p>
+            </div>
+            <div class="info-chip">
+              <h3 class="text-meta">Review timeline</h3>
+              <p>Applications can take up to <b style="color:var(--text)">14 days</b>. If we're interested, we'll reach out on Discord. Asking staff about your application is an instant deny.</p>
+            </div>
+            <div class="info-chip">
+              <h3 class="text-meta">Before you start</h3>
+              <p>Take your time and complete everything thoroughly. Half-hearted applications are rejected immediately. Quality over speed.</p>
+            </div>
+          </div>
+        </div>
+        <div class="center-actions">
+          <button type="button" class="btn primary" id="btnStart"><span class="mc-text-active">Start Application</span></button>
+        </div>
+      </div>
+
+      <!-- SCREEN 1 : personal -->
+      <div class="screen" data-screen="1">
+        <div class="form-wrap">
+        <div class="form-card">
+          <div class="stepper" data-step="1">
+            <div class="stepper-top"><span>Progress</span><span>Step 1 of 4</span></div>
+            <div class="stepper-dots"><span class="on"></span><span></span><span></span><span></span></div>
+            <div class="pbar"><div class="fill" style="width:22%"></div></div>
+          </div>
+          <h2><img class="mcitem" src="assets/nametag.png" alt=""><span class="mc-text-active">Personal Info</span></h2>
+          <div class="step-sub">Who are you in the world of RarSMP? Fill in your details below. We use these to verify playtime and send your result.</div>
+
+          <div class="form-grid">
+          <div class="fgroup" data-rule="ign">
+            <label class="flabel">Minecraft Username <span class="req">*</span></label>
+            <div class="fhint">Your exact Java Edition or Bedrock Edition name. We look up your playtime with it.</div>
+            <input type="text" name="ign" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Steve_123">
+            <div class="field-error">Enter a valid username (3 to 16 letters, numbers or _)</div>
+          </div>
+
+          <div class="fgroup" data-rule="min:2">
+            <label class="flabel">Discord Username <span class="req">*</span></label>
+            <div class="fhint">Your <b>actual @username</b>, not your display name.</div>
+            <input type="text" name="discord" maxlength="40" autocomplete="off" spellcheck="false" placeholder="username">
+            <div class="field-error">Enter your Discord username</div>
+          </div>
+
+          <div class="fgroup range-field span-2" data-rule="age" id="ageField">
+            <div class="range-head">
+              <label class="flabel" style="margin:0;">Age <span class="req">*</span></label>
+              <span class="range-value" id="ageValue">16</span>
+            </div>
+            <div class="range-shell">
+              <div class="range-track"><div class="range-fill" id="ageFill"></div></div>
+              <input type="range" name="age" min="8" max="30" step="1" value="16" id="ageRange" class="range-input" aria-valuemin="8" aria-valuemax="30" aria-valuenow="16">
+            </div>
+            <div class="range-ticks" aria-hidden="true"></div>
+            <div class="field-error">You must be 13 or older to apply</div>
+          </div>
+
+          <div class="fgroup" data-rule="pick">
+            <label class="flabel">Timezone <span class="req">*</span></label>
+            <select name="timezone">
+              <option value="">Select your timezone</option>
+              <option>UTC-8 (US Pacific)</option><option>UTC-6 (US Central)</option>
+              <option>UTC-5 (US Eastern)</option><option>UTC+0 (UK)</option>
+              <option>UTC+1 (Central Europe)</option><option>UTC+2 (Eastern Europe)</option>
+              <option>UTC+3 (Moscow / Middle East)</option><option>UTC+5:30 (India)</option>
+              <option>UTC+8 (China / SEA)</option><option>UTC+10 (Australia East)</option>
+              <option>Other / mixed</option>
+            </select>
+            <div class="field-error">Select your timezone</div>
+          </div>
+
+          <div class="fgroup" data-rule="pick">
+            <label class="flabel">Weekly Availability <span class="req">*</span></label>
+            <div class="fhint">Be realistic. Overpromising and vanishing gets Helpers removed fast.</div>
+            <select name="hours">
+              <option value="">Hours per week you can actually be online</option>
+              <option>3 to 6 hours</option><option>7 to 12 hours</option>
+              <option>13 to 20 hours</option><option>More than 20 hours</option>
+            </select>
+            <div class="field-error">Select your availability</div>
+          </div>
+          </div>
+
+          <div class="nav-row">
+            <button type="button" class="btn ghost" data-back><span class="mc-text">Back</span></button>
+            <button type="button" class="btn primary" data-next><span class="mc-text-active">Continue</span></button>
+          </div>
+        </div>
+        </div>
+      </div>
+
+      <!-- SCREEN 2 : experience -->
+      <div class="screen" data-screen="2">
+        <div class="form-wrap">
+        <div class="form-card">
+          <div class="stepper" data-step="2">
+            <div class="stepper-top"><span>Progress</span><span>Step 2 of 4</span></div>
+            <div class="stepper-dots"><span class="done"></span><span class="on"></span><span></span><span></span></div>
+            <div class="pbar"><div class="fill" style="width:47%"></div></div>
+          </div>
+          <h2><img class="mcitem" src="assets/book.png" alt=""><span class="mc-text-active">Experience</span></h2>
+          <div class="step-sub">Honesty beats a fake resume. We verify what we can.</div>
+
+          <div class="fgroup" data-rule="minlen:80">
+            <label class="flabel">Previous Staff Experience <span class="req">*</span></label>
+            <div class="fhint">Server names, your rank, how long, and why you left. If you have none, say so and tell us what you'd bring instead.</div>
+            <textarea name="experience" maxlength="1200"></textarea>
+            <div class="charcount" data-min="80">0 / 80 min</div>
+            <div class="field-error">Write at least 80 characters</div>
+          </div>
+
+          <div class="fgroup" data-rule="pick">
+            <label class="flabel">Have you been punished on RarSMP? <span class="req">*</span></label>
+            <div class="fhint">We can see the history anyway. Owning it honestly counts in your favor.</div>
+            <select name="punished">
+              <option value="">Choose one</option>
+              <option>Never</option><option>Warned only</option>
+              <option>Muted before</option><option>Banned before (appealed or expired)</option>
+            </select>
+            <div class="field-error">Answer this question</div>
+          </div>
+
+          <div class="fgroup" data-rule="minlen:60">
+            <label class="flabel">Why should we pick you? <span class="req">*</span></label>
+            <div class="fhint">One real strength with an example, not a list of buzzwords.</div>
+            <textarea name="whyyou" maxlength="900"></textarea>
+            <div class="charcount" data-min="60">0 / 60 min</div>
+            <div class="field-error">Write at least 60 characters</div>
+          </div>
+
+          <div class="nav-row">
+            <button type="button" class="btn ghost" data-back><span class="mc-text">Back</span></button>
+            <button type="button" class="btn primary" data-next><span class="mc-text-active">Continue</span></button>
+          </div>
+        </div>
+        </div>
+      </div>
+
+      <!-- SCREEN 3 : scenarios -->
+      <div class="screen" data-screen="3">
+        <div class="form-wrap">
+        <div class="form-card">
+          <div class="stepper" data-step="3">
+            <div class="stepper-top"><span>Progress</span><span>Step 3 of 4</span></div>
+            <div class="stepper-dots"><span class="done"></span><span class="done"></span><span class="on"></span><span></span></div>
+            <div class="pbar"><div class="fill" style="width:72%"></div></div>
+          </div>
+          <h2><img class="mcitem" src="assets/sword.png" alt=""><span class="mc-text-active">Scenarios</span></h2>
+          <div class="step-sub">How you would act on duty. There are right and wrong answers, so think first.</div>
+          <div id="scenarioBox"></div>
+          <div class="nav-row">
+            <button type="button" class="btn ghost" data-back><span class="mc-text">Back</span></button>
+            <button type="button" class="btn primary" data-next><span class="mc-text-active">Continue</span></button>
+          </div>
+        </div>
+        </div>
+      </div>
+
+      <!-- SCREEN 4 : review -->
+      <div class="screen" data-screen="4">
+        <div class="form-wrap">
+        <div class="form-card">
+          <div class="stepper" data-step="4">
+            <div class="stepper-top"><span>Progress</span><span>Step 4 of 4</span></div>
+            <div class="stepper-dots"><span class="done"></span><span class="done"></span><span class="done"></span><span class="on"></span></div>
+            <div class="pbar"><div class="fill" style="width:95%"></div></div>
+          </div>
+          <h2><img class="mcitem" src="assets/quill.png" alt=""><span class="mc-text-active">Review &amp; Submit</span></h2>
+          <div class="step-sub">Read it one last time. After a denial, reapplying is locked for 30 days.</div>
+          <div class="review-sheet" id="reviewSheet"></div>
+          <div class="fgroup" data-rule="check" style="margin-top:24px;">
+            <label class="choice">
+              <input type="checkbox" name="confirm"><span class="box"></span>
+              <span class="ctext">I confirm every answer is true and my own writing, my Discord username is my real @username, and I understand that lying or AI written answers mean an instant deny.</span>
+            </label>
+            <div class="field-error">You must confirm before submitting</div>
+          </div>
+          <div class="nav-row">
+            <button type="button" class="btn ghost" data-back><span class="mc-text">Back</span></button>
+            <button type="button" class="btn primary" id="btnSubmit"><span class="mc-text-active">Submit Application</span></button>
+          </div>
+        </div>
+        </div>
+      </div>
+
+      <!-- SCREEN 5 : success -->
+      <div class="screen" data-screen="5">
+        <div class="success-box">
+          <div class="success-burst" id="successBurst" aria-hidden="true"></div>
+          <img class="mcitem" src="assets/totem.png" alt="">
+          <div class="big"><span class="mc-text-active">Application Sent</span></div>
+          <p>Nice work. Your application has been saved and placed in the review queue for the RarSMP staff team.</p>
+          <p>When a decision is made you will receive a <b>Discord DM from the RarSMP bot</b>, so make sure your DMs are open for members of the RarSMP server and that your username is correct.</p>
+          <p><b>Please do not ask staff about your application.</b> Doing so will instantly void this submission.</p>
+          <div class="delivery-note" id="deliveryNote"></div>
+          <div class="nav-row" style="margin-top:36px;border-top:none;padding-top:0;justify-content:center;">
+            <button type="button" class="btn primary" onclick="show(0)"><span class="mc-text-active">Back to home</span></button>
+          </div>
+        </div>
+      </div>
+
+      </form>
+
+    </div>
+
+    <section class="apply-footer-hub">
+      <div class="apply-footer-inner">
+        <div class="apply-footer-grid">
+          <div class="apply-footer-brand">
+            <img src="logo.png" alt="RarSMP">
+            <p>RarSMP applications are reviewed manually by staff to keep standards high and responses fair.</p>
+            <div class="apply-footer-kicker">Applications open for helper</div>
+          </div>
+          <div class="apply-footer-col">
+            <h4>Application</h4>
+            <div class="apply-footer-links">
+              <span>Role: Helper</span>
+              <span>Review time: up to 14 days</span>
+              <span>Result sent via Discord DM</span>
+            </div>
+          </div>
+          <div class="apply-footer-col">
+            <h4>Quick Links</h4>
+            <div class="apply-footer-links">
+              <a href="home.html">Main Website</a>
+              <a href="https://discord.gg/rarsmp" target="_blank" rel="noopener">Discord</a>
+              <a href="https://store.rarsmp.net" target="_blank" rel="noopener">Store</a>
+            </div>
+          </div>
+          <div class="apply-footer-col">
+            <h4>Policy</h4>
+            <div class="apply-footer-links">
+              <span>No AI-written answers</span>
+              <span>No staff DMs for decisions</span>
+              <span>Low-effort apps are denied</span>
+            </div>
+          </div>
+        </div>
+        <div class="apply-footer-bottom">© 2026 RARSMP. APPLICATION SYSTEM.</div>
+      </div>
+    </section>
+
+    <footer>RarSMP • Staff App. Not affiliated with Mojang or Microsoft.</footer>
+  </div>
+</div>
+
+<script>
+/* minecraft ui sounds */
+const clickSnd=new Audio('assets/click.ogg');
+clickSnd.preload='auto';
+const successSnd=new Audio('assets/levelup.ogg');
+successSnd.preload='auto';
+const villagerNoSnds=['assets/villager-no.ogg','assets/villager-no2.ogg','assets/villager-no3.ogg'].map(s=>{const a=new Audio(s);a.preload='auto';return a;});
+function playClick(){
+  try{
+    // reuse preloaded element for instant response
+    clickSnd.pause();
+    clickSnd.currentTime=0;
+    clickSnd.volume=.45;
+    void clickSnd.play();
+  }catch(err){}
+}
+function playVillagerNo(){
+  try{
+    // play immediately from preloaded sounds (clone adds delay)
+    const s=villagerNoSnds[Math.floor(Math.random()*villagerNoSnds.length)];
+    s.pause();
+    s.currentTime=0;
+    s.volume=.72;
+    void s.play();
+  }catch(err){}
+}
+// play click on pointerdown so it feels immediate (no "click" delay)
+document.addEventListener('pointerdown',e=>{
+  if(e.target.closest('.btn'))playClick();
+},{passive:true});
+
+/* subtle minecraft background particles */
+(function(){
+  const layer=document.getElementById('mcParticles');
+  if(!layer)return;
+  const kinds=['spark','mote','mote','soul','mote','spark','mote'];
+  for(let i=0;i<22;i++){
+    const p=document.createElement('div');
+    const kind=kinds[i%kinds.length];
+    p.className='mc-particle '+kind;
+    p.style.left=(2+Math.random()*96)+'%';
+    p.style.bottom='-8vh';
+    p.style.setProperty('--drift-x',((Math.random()-.5)*42)+'px');
+    p.style.animationDuration=(18+Math.random()*22).toFixed(2)+'s';
+    p.style.animationDelay=(-Math.random()*24).toFixed(2)+'s';
+    if(kind==='spark'&&Math.random()>.5){
+      p.style.width='5px';
+      p.style.height='5px';
+    }
+    layer.appendChild(p);
+  }
+})();
+
+const SCENARIOS=[
+  {k:'h1',type:'mc',correct:1,label:'A new player asks in chat how to claim land, but you are in the middle of a boss fight you prepared a week for. What do you do?',
+    opts:['Finish the fight first, they can wait a few minutes.','Retreat and answer them right away, even if it costs the fight. On duty, players come first.','Tell them to read the wiki.','Ignore it, a mod will answer eventually.']},
+  {k:'h2',type:'mc',correct:2,label:'Two players are arguing in chat. No rules broken yet, but it is heating up. As a Helper you have no punishment permissions. Best move?',
+    opts:['Warn them you will ban them if they continue.','Argue back for the player you think is right.','Calm it down politely and ping an online mod now, before it explodes.','Screenshot it and post it in the public Discord.']},
+  {k:'h3',type:'mc',correct:1,label:'A player asks something you genuinely do not know. What do you say?',
+    opts:['Make your best guess so you look competent.','Say you are not sure, then actually find out or point them to someone who knows.','Tell them to ask someone else.','Paste whatever an AI chatbot says.']},
+  {k:'ht',type:'text',min:60,label:'A player whispers you that another player is being creepy in DMs, but gives no proof. What exactly do you do, step by step?'}
+];
+document.getElementById('scenarioBox').innerHTML=SCENARIOS.map(q=>{
+  if(q.type==='mc'){
+    return `<div class="fgroup" data-rule="radio">
+      <label class="flabel">${q.label} <span class="req">*</span></label>
+      <div class="choices">${q.opts.map((o,i)=>`<label class="choice"><input type="radio" name="${q.k}" value="${i}"><span class="box"></span><span class="ctext">${o}</span></label>`).join('')}</div>
+      <div class="field-error">Pick an answer</div>
+    </div>`;
+  }
+  return `<div class="fgroup" data-rule="minlen:${q.min}">
+    <label class="flabel">${q.label} <span class="req">*</span></label>
+    <textarea name="${q.k}" maxlength="1500"></textarea>
+    <div class="charcount" data-min="${q.min}">0 / ${q.min} min</div>
+    <div class="field-error">Write at least ${q.min} characters</div>
+  </div>`;
+}).join('');
+
+/* wizard */
+const form=document.getElementById('appForm');
+const stage=document.getElementById('stage');
+const topbar=document.getElementById('topbar');
+let screen=0;
+function updateTopbarScroll(){
+  if(!topbar||!stage)return;
+  topbar.classList.toggle('scrolled',stage.scrollTop>28);
+  const max=Math.max(1,stage.scrollHeight-stage.clientHeight);
+  const ratio=Math.min(1,Math.max(0,stage.scrollTop/max));
+  const vignetteY=(36+(ratio*22)).toFixed(2)+'%';
+  document.documentElement.style.setProperty('--vig-y',vignetteY);
+}
+if(stage){
+  stage.addEventListener('scroll',updateTopbarScroll,{passive:true});
+  updateTopbarScroll();
+}
+function show(n){
+  screen=n;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',+s.dataset.screen===n));
+  stage.scrollTop=0;
+  updateTopbarScroll();
+  const stepEl=document.getElementById('topbarStep');
+  const stepLabel=stepEl?stepEl.querySelector('.mc-text-active'):null;
+  const badge=document.querySelector('.topbar-badge');
+  if(n>=1&&n<=4){
+    if(topbar)topbar.classList.add('form-mode');
+    if(stepLabel)stepLabel.textContent='';
+    stepEl.classList.remove('visible');
+    if(badge)badge.classList.remove('hidden');
+  }else{
+    if(topbar)topbar.classList.remove('form-mode');
+    stepEl.classList.remove('visible');
+    if(stepLabel)stepLabel.textContent='';
+    if(badge)badge.classList.remove('hidden');
+  }
+  if(n===5){
+    runSuccessCelebration();
+  }
+}
+
+function runSuccessCelebration(){
+  playSuccessSound();
+  const burst=document.getElementById('successBurst');
+  if(!burst)return;
+  burst.innerHTML='';
+  const colors=['#ffc12d','#de8007','#55ff55','#40e0d0','#ffffff','#f7a1ff'];
+  for(let i=0;i<46;i++){
+    const p=document.createElement('span');
+    p.className='success-confetti';
+    p.style.left=(44+Math.random()*12)+'%';
+    p.style.top=(24+Math.random()*20)+'%';
+    p.style.background=colors[i%colors.length];
+    p.style.setProperty('--dx',((Math.random()-.5)*300)+'px');
+    p.style.setProperty('--dy',(-90-Math.random()*220)+'px');
+    p.style.animationDelay=(Math.random()*160).toFixed(0)+'ms';
+    if(Math.random()>.65){
+      p.style.width='4px';
+      p.style.height='8px';
+    }
+    burst.appendChild(p);
+  }
+}
+
+function playSuccessSound(){
+  try{
+    successSnd.pause();
+    successSnd.currentTime=0;
+    successSnd.volume=.72;
+    void successSnd.play();
+  }catch(err){}
+}
+
+/* age slider instant fill, no CSS transition lag */
+const ageInput=document.getElementById('ageRange');
+const ageField=document.getElementById('ageField');
+const ageFill=document.getElementById('ageFill');
+function syncAge(){
+  const min=+ageInput.min,max=+ageInput.max,v=+ageInput.value;
+  const pct=Math.max(0,Math.min(100,((v-min)/(max-min))*100));
+  const label=v>=max?'30+':String(v);
+  const tooYoung=v<13;
+  const color=tooYoung?'#ff5555':'#de8007';
+  document.getElementById('ageValue').textContent=tooYoung?label+' · too young':label;
+  ageField.classList.toggle('too-young',tooYoung);
+  ageField.style.setProperty('--range-pct',pct+'%');
+  ageField.style.setProperty('--range-color',color);
+  if(ageFill)ageFill.style.width=pct+'%';
+  ageInput.setAttribute('aria-valuenow',String(v));
+  if(v>=13)ageField.classList.remove('invalid');
+}
+ageInput.addEventListener('input',syncAge,{passive:true});
+ageInput.addEventListener('change',syncAge);
+syncAge();
+
+/* char counters */
+document.querySelectorAll('.fgroup').forEach(g=>{
+  const ta=g.querySelector('textarea'),cc=g.querySelector('.charcount');
+  if(!ta||!cc)return;
+  const min=+cc.dataset.min;
+  ta.addEventListener('input',()=>{
+    const len=ta.value.trim().length;
+    cc.textContent=`${len} / ${min} min`;
+    cc.classList.toggle('ok',len>=min);
+    if(len>=min)g.classList.remove('invalid');
+  });
+});
+document.addEventListener('change',e=>{
+  const fg=e.target.closest('.fgroup');
+  if(fg&&(e.target.matches('select')||e.target.matches('input[type=radio]')||e.target.matches('input[type=checkbox]')))fg.classList.remove('invalid');
+});
+
+/* validation */
+function validateGroup(g){
+  const rule=g.dataset.rule||'optional';
+  const bad=(()=>{
+    if(rule==='ign')return !/^[A-Za-z0-9_]{3,16}$/.test(g.querySelector('input').value.trim());
+    if(rule==='age')return +ageInput.value<13;
+    if(rule==='pick')return !g.querySelector('select').value;
+    if(rule==='radio')return !g.querySelector('input:checked');
+    if(rule==='check')return !g.querySelector('input[type=checkbox]').checked;
+    if(rule.startsWith('min:'))return g.querySelector('input').value.trim().length<+rule.slice(4);
+    if(rule.startsWith('minlen:'))return g.querySelector('textarea').value.trim().length<+rule.slice(7);
+    return false;
+  })();
+  g.classList.toggle('invalid',bad);
+  return !bad;
+}
+function validateScreen(n){
+  const pane=document.querySelector(`.screen[data-screen="${n}"]`);
+  let ok=true,first=null;
+  pane.querySelectorAll('.fgroup').forEach(g=>{if(!validateGroup(g)){ok=false;if(!first)first=g;}});
+  if(first)first.scrollIntoView({behavior:'smooth',block:'center'});
+  return ok;
+}
+
+/* nav */
+async function startApply(){
+  const b=document.getElementById('btnStart');
+  try{
+    const r=await fetch('/api/check');
+    const j=await r.json();
+    if(j.blocked){
+      b.classList.add('disabled');
+      b.innerHTML='<span class="mc-text" style="color:#ff5555">You are blocked from applying</span>';
+      return;
+    }
+  }catch(e){}
+  show(1);
+}
+document.getElementById('btnStart').addEventListener('click',startApply);
+document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>show(screen-1)));
+document.querySelectorAll('[data-next]').forEach(b=>b.addEventListener('click',()=>{
+  if(!validateScreen(screen)){shake();return;}
+  if(screen===3)buildReview();
+  show(screen+1);
+}));
+function shake(){
+  playVillagerNo();
+  const p=document.querySelector('.screen.active');
+  p.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:160,iterations:2});
+}
+
+/* review */
+function fv(n){const el=form.elements[n];return el?(el.value||'').trim():'';}
+function buildReview(){
+  const rows=[
+    ['Role','Helper'],['Minecraft username',fv('ign')],['Discord username',fv('discord')],
+    ['Age',(+fv('age')>=30?'30+':fv('age'))],['Timezone',fv('timezone')],['Availability',fv('hours')],
+    ['Experience',fv('experience')],['Punishment history',fv('punished')],['Why you',fv('whyyou')],
+  ];
+  SCENARIOS.forEach((q,i)=>{
+    if(q.type==='mc'){
+      const sel=form.querySelector(`input[name="${q.k}"]:checked`);
+      rows.push([`Scenario ${i+1}`,sel?q.opts[+sel.value]:'']);
+    }else rows.push([`Scenario ${i+1} (written)`,fv(q.k)]);
+  });
+  document.getElementById('reviewSheet').innerHTML=rows.map(([k,v])=>
+    `<div class="review-item"><div class="rk">${k}</div><div class="rv">${esc(v||'')}</div></div>`).join('');
+}
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+/* submit */
+document.getElementById('btnSubmit').addEventListener('click',async()=>{
+  for(const n of [1,2,3]){
+    if(!validateScreen(n)){show(n);shake();return;}
+  }
+  if(!validateScreen(4)){shake();return;}
+  const btn=document.getElementById('btnSubmit');
+  btn.classList.add('disabled');btn.innerHTML='<span class="mc-text">Sending...</span>';
+  let score=0,total=0;
+  SCENARIOS.forEach(q=>{
+    if(q.type!=='mc')return;total++;
+    const sel=form.querySelector(`input[name="${q.k}"]:checked`);
+    if(sel&&+sel.value===q.correct)score++;
+  });
+  const data={
+    role:'helper',
+    id:'RAR-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase(),
+    submitted:new Date().toISOString(),
+    scenarioScore:`${score}/${total}`,
+    scenarios:SCENARIOS.map((q,i)=>{
+      if(q.type==='mc'){
+        const sel=form.querySelector(`input[name="${q.k}"]:checked`);
+        return {n:i+1,q:q.label,a:sel?q.opts[+sel.value]:'',correct:sel?(+sel.value===q.correct):false};
+      }
+      return {n:i+1,q:q.label,a:fv(q.k)};
+    }),
+    answers:{
+      ign:fv('ign'),discord:fv('discord'),
+      age:(+fv('age')>=30?'30+':fv('age')),
+      timezone:fv('timezone'),hours:fv('hours'),
+      experience:fv('experience'),punished:fv('punished'),whyyou:fv('whyyou'),
+    }
+  };
+  let res={ok:false,delivered:false};
+  try{
+    const r=await fetch('/api/apply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    res=await r.json();
+  }catch(e){}
+  if(res.blocked){
+    btn.innerHTML='<span class="mc-text" style="color:#ff5555">You are blocked from applying</span>';
+    return;
+  }
+  const note=document.getElementById('deliveryNote');
+  note.textContent=res.delivered?'':'Note: staff delivery is queued. Your application is saved and will be reviewed.';
+  btn.classList.remove('disabled');btn.innerHTML='<span class="mc-text-active">Submit Application</span>';
+  show(5);
+});
+
+show(0);
+</script>
+</body>
+</html>

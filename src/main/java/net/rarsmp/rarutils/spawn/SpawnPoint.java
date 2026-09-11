@@ -30,7 +30,7 @@ public final class SpawnPoint {
             return null;
         }
         String worldName = locSection.getString("world", "world");
-        var world = Bukkit.getWorld(worldName);
+        var world = resolveWorld(worldName);
         if (world == null) {
             return null;
         }
@@ -81,5 +81,21 @@ public final class SpawnPoint {
 
     public boolean isFull(double radius) {
         return nearbyPlayers(radius) >= maxPlayers;
+    }
+
+    private static org.bukkit.World resolveWorld(String worldName) {
+        if (worldName == null || worldName.isBlank()) {
+            return Bukkit.getWorlds().isEmpty() ? null : Bukkit.getWorlds().getFirst();
+        }
+        org.bukkit.World world = Bukkit.getWorld(worldName);
+        if (world != null) {
+            return world;
+        }
+        for (org.bukkit.World candidate : Bukkit.getWorlds()) {
+            if (candidate.getName().equalsIgnoreCase(worldName)) {
+                return candidate;
+            }
+        }
+        return null;
     }
 }

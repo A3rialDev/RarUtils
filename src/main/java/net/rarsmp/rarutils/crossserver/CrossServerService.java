@@ -34,7 +34,8 @@ public final class CrossServerService {
     public void start() throws Exception {
         repository.connect();
         runtimeServerName = plugin.getDatabaseService().getServerName();
-        heartbeatTaskId = Bukkit.getScheduler().scheduleSyncRepeatingTask(plugin, this::heartbeat, 20L, 20L * 30L);
+        heartbeat();
+        heartbeatTaskId = Bukkit.getScheduler().scheduleSyncRepeatingTask(plugin, this::heartbeat, 20L, 20L * 5L);
     }
 
     public void shutdown() {
@@ -160,7 +161,7 @@ public final class CrossServerService {
                 direction);
         repository.savePendingTransferSync(player.getUniqueId(), pending);
 
-        CrossServerMessages.sendTransferring(player, resolveDisplayName(targetServer));
+        // Border crossings switch silently — no "Transferring to ..." message.
         connectPlayer(player, targetServer);
     }
 
@@ -224,7 +225,7 @@ public final class CrossServerService {
         if (serverId == null || serverId.isBlank()) {
             return;
         }
-        repository.heartbeat(serverId, resolveDisplayName(serverId));
+        repository.heartbeat(serverId, plugin.getDatabaseService().getServerDisplayName());
         CrossServerSessionService sessions = plugin.getCrossServerSessionService();
         if (sessions != null) {
             sessions.refreshOnlineSessions();

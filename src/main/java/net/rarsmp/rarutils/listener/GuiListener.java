@@ -86,13 +86,14 @@ public final class GuiListener implements Listener {
             }
             case "open-gui" -> {
                 if ("ranks".equalsIgnoreCase(item.getString("target-gui", ""))) {
+                    navigating.add(player.getUniqueId());
                     plugin.getGuiService().openRanks(player);
                 }
                 return;
             }
-            case "store-link" -> {
+            case "store-link", "ranks-link" -> {
                 player.closeInventory();
-                plugin.getLinkService().sendStore(player);
+                plugin.getLinkService().sendRanks(player);
                 return;
             }
             case "link" -> {

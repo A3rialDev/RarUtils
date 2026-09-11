@@ -7,31 +7,189 @@ sounds:
   ui-click: UI_BUTTON_CLICK
   page-turn: ITEM_BOOK_PAGE_TURN
   volume: 1.0
-  pitch: 1.2
+  pitch: 1.0
 
 messages:
-  teleport-request-enabled:
-    delivery: BOTH
-    message: '{prefix} &aTeleportation requests auto-accept &aenabled'
-  teleport-request-disabled:
-    delivery: BOTH
-    message: '{prefix} &cTeleportation requests auto-accept &cdisabled'
+  actionbar-messages-enabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#b5ff00has been enabled'
+  actionbar-messages-disabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#FF5555has been disabled'
+  chat-messages-enabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#b5ff00has been enabled'
+  chat-messages-disabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#FF5555has been disabled'
+  chat-translation-enabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#b5ff00has been enabled'
+  chat-translation-disabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#FF5555has been disabled'
+  tpa-requests-enabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#b5ff00has been enabled'
+  tpa-requests-disabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#FF5555has been disabled'
+  tpauto-enabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#FFFFFFis now &#b5ff00ON'
+  tpauto-disabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#FFFFFFis now &#888888OFF'
+  scoreboards-enabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#b5ff00has been enabled'
+  scoreboards-disabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#FF5555has been disabled'
+  particles-enabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#b5ff00has been enabled'
+  particles-disabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#FF5555has been disabled'
+  shop-quick-buy-enabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#b5ff00has been enabled'
+  shop-quick-buy-disabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#FF5555has been disabled'
+  announcement-notifications-enabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#b5ff00has been enabled'
+  announcement-notifications-disabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#FF5555has been disabled'
   hide-chat-enabled:
-    delivery: BOTH
-    message: '{prefix} &cPublic chat is now &chidden'
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#b5ff00has been enabled'
   hide-chat-disabled:
-    delivery: BOTH
-    message: '{prefix} &aPublic chat is now &avisible'
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#FF5555has been disabled'
   disable-msg-enabled:
-    delivery: BOTH
-    message: '{prefix} &cPrivate messages are now &cdisabled'
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#b5ff00has been enabled'
   disable-msg-disabled:
-    delivery: BOTH
-    message: '{prefix} &aPrivate messages are now &aenabled'
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#FF5555has been disabled'
+  random-coords-enabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#b5ff00has been enabled'
+  random-coords-disabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#FF5555has been disabled'
+  duel-requests-enabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#b5ff00has been enabled'
+  duel-requests-disabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#FF5555has been disabled'
+  team-invites-enabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#b5ff00has been enabled'
+  team-invites-disabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#FF5555has been disabled'
+  bounty-notifications-enabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#b5ff00has been enabled'
+  bounty-notifications-disabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#FF5555has been disabled'
+  death-messages-enabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#b5ff00has been enabled'
+  death-messages-disabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#FF5555has been disabled'
+  join-messages-enabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#b5ff00has been enabled'
+  join-messages-disabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#FF5555has been disabled'
+  combat-messages-enabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#b5ff00has been enabled'
+  combat-messages-disabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#FF5555has been disabled'
+  store-purchase-alerts-enabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#b5ff00has been enabled'
+  store-purchase-alerts-disabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#FF5555has been disabled'
+  crate-broadcasts-enabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#b5ff00has been enabled'
+  crate-broadcasts-disabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#FF5555has been disabled'
+  coinflip-messages-enabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#b5ff00has been enabled'
+  coinflip-messages-disabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#FF5555has been disabled'
+  quest-reminders-enabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#b5ff00has been enabled'
+  quest-reminders-disabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#FF5555has been disabled'
+  reward-reminders-enabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#b5ff00has been enabled'
+  reward-reminders-disabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#FF5555has been disabled'
+  rtp-messages-enabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#b5ff00has been enabled'
+  rtp-messages-disabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#FF5555has been disabled'
+  tab-header-enabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#b5ff00has been enabled'
+  tab-header-disabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#FF5555has been disabled'
+  nametag-visibility-enabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#b5ff00has been enabled'
+  nametag-visibility-disabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#FF5555has been disabled'
+  name-scrambling-enabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#b5ff00has been enabled'
+  name-scrambling-disabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#FF5555has been disabled'
+  killstreak-messages-enabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#b5ff00has been enabled'
+  killstreak-messages-disabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#FF5555has been disabled'
+  welcome-messages-enabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#b5ff00has been enabled'
+  welcome-messages-disabled:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{feature} &#FF5555has been disabled'
 
 gui:
   title: '&8Settings &7({page}/{pages})'
+  single-page-title: '&8Settings'
   size: 54
+  status-offset: 18
   settings-slots:
     - 10
     - 11
@@ -62,13 +220,38 @@ gui:
     - 42
     - 43
   pages:
-    - teleport-request
+    - chat-messages
+    - chat-translation
+    - tpa-requests
+    - scoreboards
     - hide-chat
     - disable-msg
+    - duel-requests
+    - team-invites
+    - death-messages
+    - join-messages
+    - combat-messages
+    - particles
+    - nametag-visibility
+    - bounty-notifications
+    - name-scrambling
+    - shop-quick-buy
+    - announcement-notifications
+    - random-coords
+    - store-purchase-alerts
+    - crate-broadcasts
+    - coinflip-messages
+    - quest-reminders
+    - reward-reminders
+    - rtp-messages
+    - killstreak-messages
+    - welcome-messages
+    - actionbar-messages
+    - tpauto
 
   controls:
     previous-page:
-      slot: 45
+      slot: 48
       material: ARROW
       name: '&#2ba9fb&lPrevious Page'
       lore:
@@ -88,10 +271,9 @@ gui:
         - '&7'
         - '&#2ba9fbInformation:'
         - '&fPersonalize your gameplay'
-        - '&fToggle features on or off'
-        - '&fClick the dye below each setting'
+        - '&fClick a setting to enable or disable it'
     next-page:
-      slot: 53
+      slot: 50
       material: ARROW
       name: '&#2ba9fb&lNext Page'
       lore:
@@ -104,40 +286,38 @@ gui:
         - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to continue'
 
 settings:
-  teleport-request:
-    prefix: '&#FF5500&lTELEPORT &#888888▶'
+  actionbar-messages:
+    default: true
+    prefix: '&#2ba9fb&lACTIONBAR &#888888▶'
     status-offset: 9
     enabled:
-      material: ENDER_EYE
-      name: '&#FF5500&lTeleportation Request'
+      material: ACTION_BAR
+      name: '&#2ba9fb&lActionbar Messages'
       lore:
         - '&8Settings'
         - '&7'
         - '&#FFFF00Information:'
-        - '&#EFEF22 &fDont like this feature?'
-        - '&#EFEF22 &fDisable by clicking the dye below.'
+        - '&#FFFFFFSee plugin messages on your actionbar'
         - '&7'
-        - '&#55FF55▶ &fStatus: &#55FF55Enabled'
+        - '&#b5ff00▶ &fStatus: &#b5ff00Enabled'
     disabled:
-      material: ENDER_EYE
-      name: '&#FF5500&lTeleportation Request'
+      material: ACTION_BAR
+      name: '&#2ba9fb&lActionbar Messages'
       lore:
         - '&8Settings'
         - '&7'
         - '&#FFFF00Information:'
-        - '&#EFEF22 &fWant this feature back?'
-        - '&#EFEF22 &fEnable it by clicking the dye below.'
+        - '&#FFFFFFSee plugin messages on your actionbar'
         - '&7'
-        - '&#FF0055▶ &fStatus: &#FF0055Disabled'
+        - '&#FF5555▶ &fStatus: &#FF5555Disabled'
     status-on:
       material: LIME_DYE
-      name: '&#55FF55&lEnabled'
+      name: '&#b5ff00&lEnabled'
       lore:
         - '&8Status'
         - '&7'
-        - '&#55FF55Information:'
-        - '&fAuto-accept is &aenabled'
-        - '&fTPA requests are accepted'
+        - '&#b5ff00Information:'
+        - '&fSetting is enabled'
         - '&7'
         - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
     status-off:
@@ -147,12 +327,374 @@ settings:
         - '&8Status'
         - '&7'
         - '&#888888Information:'
-        - '&fAuto-accept is &cdisabled'
-        - '&fYou must accept TPA manually'
+        - '&fSetting is disabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
+
+  chat-messages:
+    default: true
+    prefix: '&#2ba9fb&lCHAT &#888888▶'
+    status-offset: 9
+    enabled:
+      material: WRITABLE_BOOK
+      name: '&#2ba9fb&lChat Messages'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFSee plugin messages in chat'
+        - '&7'
+        - '&#b5ff00▶ &fStatus: &#b5ff00Enabled'
+    disabled:
+      material: WRITABLE_BOOK
+      name: '&#2ba9fb&lChat Messages'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFSee plugin messages in chat'
+        - '&7'
+        - '&#FF5555▶ &fStatus: &#FF5555Disabled'
+    status-on:
+      material: LIME_DYE
+      name: '&#b5ff00&lEnabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#b5ff00Information:'
+        - '&fSetting is enabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
+    status-off:
+      material: GRAY_DYE
+      name: '&#888888&lDisabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#888888Information:'
+        - '&fSetting is disabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
+
+  chat-translation:
+    default: true
+    prefix: '&#55AAFF&lLANGUAGE &#888888▶'
+    status-offset: 9
+    enabled:
+      material: MAP
+      name: '&#55AAFF&lChat Translation'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFTranslate public chat into your language'
+        - '&7'
+        - '&#b5ff00▶ &fStatus: &#b5ff00Enabled'
+    disabled:
+      material: MAP
+      name: '&#55AAFF&lChat Translation'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFTranslate public chat into your language'
+        - '&7'
+        - '&#FF5555▶ &fStatus: &#FF5555Disabled'
+    status-on:
+      material: LIME_DYE
+      name: '&#b5ff00&lEnabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#b5ff00Information:'
+        - '&fSetting is enabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
+    status-off:
+      material: GRAY_DYE
+      name: '&#888888&lDisabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#888888Information:'
+        - '&fSetting is disabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
+
+  tpa-requests:
+    default: true
+    prefix: '&#FF5500&lTPA &#888888▶'
+    status-offset: 9
+    enabled:
+      material: ENDER_PEARL
+      name: '&#FF5500&lTPA Requests'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFReceive teleport requests from players'
+        - '&7'
+        - '&#b5ff00▶ &fStatus: &#b5ff00Enabled'
+    disabled:
+      material: ENDER_PEARL
+      name: '&#FF5500&lTPA Requests'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFReceive teleport requests from players'
+        - '&7'
+        - '&#FF5555▶ &fStatus: &#FF5555Disabled'
+    status-on:
+      material: LIME_DYE
+      name: '&#b5ff00&lEnabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#b5ff00Information:'
+        - '&fSetting is enabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
+    status-off:
+      material: GRAY_DYE
+      name: '&#888888&lDisabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#888888Information:'
+        - '&fSetting is disabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
+
+  tpauto:
+    default: false
+    prefix: '&#FF5500&lTELEPORT &#888888▶'
+    status-offset: 9
+    enabled:
+      material: ENDER_EYE
+      name: '&#FF5500&lTPAUTO'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFAutomatically accept teleport requests'
+        - '&7'
+        - '&#b5ff00▶ &fStatus: &#b5ff00ON'
+    disabled:
+      material: ENDER_EYE
+      name: '&#FF5500&lTPAUTO'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFAutomatically accept teleport requests'
+        - '&7'
+        - '&#888888▶ &fStatus: &#888888OFF'
+    status-on:
+      material: LIME_DYE
+      name: '&#b5ff00&lEnabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#b5ff00Information:'
+        - '&fSetting is enabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
+    status-off:
+      material: GRAY_DYE
+      name: '&#888888&lDisabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#888888Information:'
+        - '&fSetting is disabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
+
+  scoreboards:
+    default: true
+    prefix: '&#FF8C42&lDISPLAY &#888888▶'
+    status-offset: 9
+    enabled:
+      material: MAP
+      name: '&#FF8C42&lScoreboard'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFShow the sidebar scoreboard'
+        - '&7'
+        - '&#b5ff00▶ &fStatus: &#b5ff00Enabled'
+    disabled:
+      material: MAP
+      name: '&#FF8C42&lScoreboard'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFShow the sidebar scoreboard'
+        - '&7'
+        - '&#FF5555▶ &fStatus: &#FF5555Disabled'
+    status-on:
+      material: LIME_DYE
+      name: '&#b5ff00&lEnabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#b5ff00Information:'
+        - '&fSetting is enabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
+    status-off:
+      material: GRAY_DYE
+      name: '&#888888&lDisabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#888888Information:'
+        - '&fSetting is disabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
+
+  particles:
+    default: true
+    prefix: '&#55AAFF&lEFFECTS &#888888▶'
+    status-offset: 9
+    enabled:
+      material: BLAZE_POWDER
+      name: '&#55AAFF&lParticles'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFShow gameplay particle effects'
+        - '&7'
+        - '&#b5ff00▶ &fStatus: &#b5ff00Enabled'
+    disabled:
+      material: BLAZE_POWDER
+      name: '&#55AAFF&lParticles'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFShow gameplay particle effects'
+        - '&7'
+        - '&#FF5555▶ &fStatus: &#FF5555Disabled'
+    status-on:
+      material: LIME_DYE
+      name: '&#b5ff00&lEnabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#b5ff00Information:'
+        - '&fSetting is enabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
+    status-off:
+      material: GRAY_DYE
+      name: '&#888888&lDisabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#888888Information:'
+        - '&fSetting is disabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
+
+  shop-quick-buy:
+    default: false
+    prefix: '&#b5ff00&lSHOP &#888888▶'
+    status-offset: 9
+    enabled:
+      material: CHEST
+      name: '&#b5ff00&lShop Quick Buy'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFClick items to buy instantly in shops'
+        - '&#AAAAAAAlso works with Q and hotbar keys 1-9'
+        - '&7'
+        - '&#b5ff00▶ &fStatus: &#b5ff00Enabled'
+    disabled:
+      material: CHEST
+      name: '&#b5ff00&lShop Quick Buy'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFClick items to buy instantly in shops'
+        - '&#AAAAAAWhen off, shops open the confirm menu'
+        - '&7'
+        - '&#FF5555▶ &fStatus: &#FF5555Disabled'
+    status-on:
+      material: LIME_DYE
+      name: '&#b5ff00&lEnabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#b5ff00Information:'
+        - '&fSetting is enabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
+    status-off:
+      material: GRAY_DYE
+      name: '&#888888&lDisabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#888888Information:'
+        - '&fSetting is disabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
+
+  announcement-notifications:
+    default: true
+    prefix: '&#ff8800&lNETWORK &#888888▶'
+    status-offset: 9
+    enabled:
+      material: BELL
+      name: '&#ff8800&lAnnouncements'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFServer store and discord announcements'
+        - '&7'
+        - '&#b5ff00▶ &fStatus: &#b5ff00Enabled'
+    disabled:
+      material: BELL
+      name: '&#ff8800&lAnnouncements'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFServer store and discord announcements'
+        - '&7'
+        - '&#FF5555▶ &fStatus: &#FF5555Disabled'
+    status-on:
+      material: LIME_DYE
+      name: '&#b5ff00&lEnabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#b5ff00Information:'
+        - '&fSetting is enabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
+    status-off:
+      material: GRAY_DYE
+      name: '&#888888&lDisabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#888888Information:'
+        - '&fSetting is disabled'
         - '&7'
         - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
 
   hide-chat:
+    default: false
     prefix: '&#2ba9fb&lCHAT &#888888▶'
     status-offset: 9
     enabled:
@@ -162,43 +704,42 @@ settings:
         - '&8Settings'
         - '&7'
         - '&#FFFF00Information:'
-        - '&#EFEF22 &fPublic chat is hidden for you'
-        - '&#EFEF22 &fCross-server chat is hidden too'
+        - '&#FFFFFFHide public and cross-server chat'
         - '&7'
-        - '&#55FF55▶ &fStatus: &#55FF55Hidden'
+        - '&#b5ff00▶ &fStatus: &#b5ff00Active'
     disabled:
-      material: OAK_SIGN
+      material: BARRIER
       name: '&#2ba9fb&lHide Chat'
       lore:
         - '&8Settings'
         - '&7'
         - '&#FFFF00Information:'
-        - '&#EFEF22 &fYou see public chat normally'
-        - '&#EFEF22 &fEnable below to hide all chat'
+        - '&#FFFFFFHide public and cross-server chat'
         - '&7'
-        - '&#FF0055▶ &fStatus: &#FF0055Visible'
+        - '&#FF5555▶ &fStatus: &#FF5555Inactive'
     status-on:
       material: LIME_DYE
-      name: '&#55FF55&lHidden'
+      name: '&#b5ff00&lEnabled'
       lore:
         - '&8Status'
         - '&7'
-        - '&#55FF55Information:'
-        - '&fChat is hidden'
+        - '&#b5ff00Information:'
+        - '&fSetting is enabled'
         - '&7'
-        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to show chat'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
     status-off:
       material: GRAY_DYE
-      name: '&#888888&lVisible'
+      name: '&#888888&lDisabled'
       lore:
         - '&8Status'
         - '&7'
         - '&#888888Information:'
-        - '&fChat is visible'
+        - '&fSetting is disabled'
         - '&7'
-        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to hide chat'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
 
   disable-msg:
+    default: false
     prefix: '&#55aaff&lMESSAGES &#888888▶'
     status-offset: 9
     enabled:
@@ -208,38 +749,767 @@ settings:
         - '&8Settings'
         - '&7'
         - '&#FFFF00Information:'
-        - '&#EFEF22 &fYou cannot send or receive /msg'
-        - '&#EFEF22 &fUse the dye below to turn them back on'
+        - '&#FFFFFFBlock private /msg messages'
         - '&7'
-        - '&#FF5555▶ &fStatus: &#FF5555Disabled'
+        - '&#b5ff00▶ &fStatus: &#b5ff00Active'
     disabled:
-      material: WRITABLE_BOOK
+      material: WRITTEN_BOOK
       name: '&#55aaff&lPrivate Messages'
       lore:
         - '&8Settings'
         - '&7'
         - '&#FFFF00Information:'
-        - '&#EFEF22 &fPrivate messages work normally'
-        - '&#EFEF22 &fDisable below to block /msg'
+        - '&#FFFFFFBlock private /msg messages'
         - '&7'
-        - '&#55FF55▶ &fStatus: &#55FF55Enabled'
+        - '&#FF5555▶ &fStatus: &#FF5555Inactive'
     status-on:
       material: LIME_DYE
-      name: '&#FF5555&lDisabled'
+      name: '&#b5ff00&lEnabled'
       lore:
         - '&8Status'
         - '&7'
-        - '&#FF5555Information:'
-        - '&fPrivate messages are off'
-        - '&7'
-        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
-    status-off:
-      material: GRAY_DYE
-      name: '&#55FF55&lEnabled'
-      lore:
-        - '&8Status'
-        - '&7'
-        - '&#55FF55Information:'
-        - '&fPrivate messages are on'
+        - '&#b5ff00Information:'
+        - '&fSetting is enabled'
         - '&7'
         - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
+    status-off:
+      material: GRAY_DYE
+      name: '&#888888&lDisabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#888888Information:'
+        - '&fSetting is disabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
+
+  random-coords:
+    default: false
+    offset-range: 2048
+    prefix: '&#FF9500&lSTREAM &#888888▶'
+    status-offset: 9
+    enabled:
+      material: COMPASS
+      name: '&#FF9500&lRandom Coordinates'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFShows inaccurate XYZ for streamers'
+        - '&#AAAAAADoes not move you — only display text'
+        - '&7'
+        - '&#b5ff00▶ &fStatus: &#b5ff00Enabled'
+    disabled:
+      material: COMPASS
+      name: '&#FF9500&lRandom Coordinates'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFShows inaccurate XYZ for streamers'
+        - '&#AAAAAATurn on before streaming to hide location'
+        - '&7'
+        - '&#FF5555▶ &fStatus: &#FF5555Disabled'
+    status-on:
+      material: LIME_DYE
+      name: '&#b5ff00&lEnabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#b5ff00Information:'
+        - '&fSetting is enabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
+    status-off:
+      material: GRAY_DYE
+      name: '&#888888&lDisabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#888888Information:'
+        - '&fSetting is disabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
+
+  duel-requests:
+    default: true
+    prefix: '&#FF0000&lDUEL &#888888▶'
+    status-offset: 9
+    enabled:
+      material: IRON_SWORD
+      name: '&#FF0000&lDuel Requests'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFReceive duel challenge requests'
+        - '&7'
+        - '&#b5ff00▶ &fStatus: &#b5ff00Enabled'
+    disabled:
+      material: IRON_SWORD
+      name: '&#FF0000&lDuel Requests'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFReceive duel challenge requests'
+        - '&7'
+        - '&#FF5555▶ &fStatus: &#FF5555Disabled'
+    status-on:
+      material: LIME_DYE
+      name: '&#b5ff00&lEnabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#b5ff00Information:'
+        - '&fSetting is enabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
+    status-off:
+      material: GRAY_DYE
+      name: '&#888888&lDisabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#888888Information:'
+        - '&fSetting is disabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
+
+  team-invites:
+    default: true
+    prefix: '&#55AAFF&lTEAM &#888888▶'
+    status-offset: 9
+    enabled:
+      material: WHITE_BANNER
+      name: '&#55AAFF&lTeam Invites'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFReceive team invitations'
+        - '&7'
+        - '&#b5ff00▶ &fStatus: &#b5ff00Enabled'
+    disabled:
+      material: WHITE_BANNER
+      name: '&#55AAFF&lTeam Invites'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFReceive team invitations'
+        - '&7'
+        - '&#FF5555▶ &fStatus: &#FF5555Disabled'
+    status-on:
+      material: LIME_DYE
+      name: '&#b5ff00&lEnabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#b5ff00Information:'
+        - '&fSetting is enabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
+    status-off:
+      material: GRAY_DYE
+      name: '&#888888&lDisabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#888888Information:'
+        - '&fSetting is disabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
+
+  bounty-notifications:
+    default: true
+    prefix: '&#FF5555&lBOUNTY &#888888▶'
+    status-offset: 9
+    enabled:
+      material: GOLD_NUGGET
+      name: '&#FF5555&lBounty Alerts'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFBounty placed and claimed alerts'
+        - '&7'
+        - '&#b5ff00▶ &fStatus: &#b5ff00Enabled'
+    disabled:
+      material: GOLD_NUGGET
+      name: '&#FF5555&lBounty Alerts'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFBounty placed and claimed alerts'
+        - '&7'
+        - '&#FF5555▶ &fStatus: &#FF5555Disabled'
+    status-on:
+      material: LIME_DYE
+      name: '&#b5ff00&lEnabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#b5ff00Information:'
+        - '&fSetting is enabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
+    status-off:
+      material: GRAY_DYE
+      name: '&#888888&lDisabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#888888Information:'
+        - '&fSetting is disabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
+
+  death-messages:
+    default: true
+    prefix: '&#AAAAAA&lCHAT &#888888▶'
+    status-offset: 9
+    enabled:
+      material: SKELETON_SKULL
+      name: '&#AAAAAA&lDeath Messages'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFCustom death messages in chat'
+        - '&7'
+        - '&#b5ff00▶ &fStatus: &#b5ff00Enabled'
+    disabled:
+      material: SKELETON_SKULL
+      name: '&#AAAAAA&lDeath Messages'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFCustom death messages in chat'
+        - '&7'
+        - '&#FF5555▶ &fStatus: &#FF5555Disabled'
+    status-on:
+      material: LIME_DYE
+      name: '&#b5ff00&lEnabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#b5ff00Information:'
+        - '&fSetting is enabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
+    status-off:
+      material: GRAY_DYE
+      name: '&#888888&lDisabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#888888Information:'
+        - '&fSetting is disabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
+
+  join-messages:
+    default: true
+    prefix: '&#b5ff00&lCHAT &#888888▶'
+    status-offset: 9
+    enabled:
+      material: OAK_DOOR
+      name: '&#b5ff00&lJoin Messages'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFReturning player join chat'
+        - '&#AAAAAADoes not affect first-time welcome messages'
+        - '&7'
+        - '&#b5ff00▶ &fStatus: &#b5ff00Enabled'
+    disabled:
+      material: OAK_DOOR
+      name: '&#b5ff00&lJoin Messages'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFReturning player join chat'
+        - '&#AAAAAADoes not affect first-time welcome messages'
+        - '&7'
+        - '&#FF5555▶ &fStatus: &#FF5555Disabled'
+    status-on:
+      material: LIME_DYE
+      name: '&#b5ff00&lEnabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#b5ff00Information:'
+        - '&fSetting is enabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
+    status-off:
+      material: GRAY_DYE
+      name: '&#888888&lDisabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#888888Information:'
+        - '&fSetting is disabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
+
+  combat-messages:
+    default: true
+    prefix: '&#FF5555&lCOMBAT &#888888▶'
+    status-offset: 9
+    enabled:
+      material: SHIELD
+      name: '&#FF5555&lCombat Tag'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFCombat tag actionbar messages'
+        - '&7'
+        - '&#b5ff00▶ &fStatus: &#b5ff00Enabled'
+    disabled:
+      material: SHIELD
+      name: '&#FF5555&lCombat Tag'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFCombat tag actionbar messages'
+        - '&7'
+        - '&#FF5555▶ &fStatus: &#FF5555Disabled'
+    status-on:
+      material: LIME_DYE
+      name: '&#b5ff00&lEnabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#b5ff00Information:'
+        - '&fSetting is enabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
+    status-off:
+      material: GRAY_DYE
+      name: '&#888888&lDisabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#888888Information:'
+        - '&fSetting is disabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
+
+  store-purchase-alerts:
+    default: true
+    prefix: '&#b5ff00&lSTORE &#888888▶'
+    status-offset: 9
+    enabled:
+      material: EMERALD
+      name: '&#b5ff00&lStore Purchases'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFGlobal store purchase broadcasts'
+        - '&7'
+        - '&#b5ff00▶ &fStatus: &#b5ff00Enabled'
+    disabled:
+      material: EMERALD
+      name: '&#b5ff00&lStore Purchases'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFGlobal store purchase broadcasts'
+        - '&7'
+        - '&#FF5555▶ &fStatus: &#FF5555Disabled'
+    status-on:
+      material: LIME_DYE
+      name: '&#b5ff00&lEnabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#b5ff00Information:'
+        - '&fSetting is enabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
+    status-off:
+      material: GRAY_DYE
+      name: '&#888888&lDisabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#888888Information:'
+        - '&fSetting is disabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
+
+  crate-broadcasts:
+    default: true
+    prefix: '&#cc2ffa&lCRATES &#888888▶'
+    status-offset: 9
+    enabled:
+      material: TRIPWIRE_HOOK
+      name: '&#cc2ffa&lCrate Broadcasts'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFCrate reward broadcast messages'
+        - '&7'
+        - '&#b5ff00▶ &fStatus: &#b5ff00Enabled'
+    disabled:
+      material: TRIPWIRE_HOOK
+      name: '&#cc2ffa&lCrate Broadcasts'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFCrate reward broadcast messages'
+        - '&7'
+        - '&#FF5555▶ &fStatus: &#FF5555Disabled'
+    status-on:
+      material: LIME_DYE
+      name: '&#b5ff00&lEnabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#b5ff00Information:'
+        - '&fSetting is enabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
+    status-off:
+      material: GRAY_DYE
+      name: '&#888888&lDisabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#888888Information:'
+        - '&fSetting is disabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
+
+  coinflip-messages:
+    default: true
+    prefix: '&#FFFF55&lGAMBLE &#888888▶'
+    status-offset: 9
+    enabled:
+      material: SUNFLOWER
+      name: '&#FFFF55&lCoinflip Messages'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFCoinflip result notifications'
+        - '&7'
+        - '&#b5ff00▶ &fStatus: &#b5ff00Enabled'
+    disabled:
+      material: SUNFLOWER
+      name: '&#FFFF55&lCoinflip Messages'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFCoinflip result notifications'
+        - '&7'
+        - '&#FF5555▶ &fStatus: &#FF5555Disabled'
+    status-on:
+      material: LIME_DYE
+      name: '&#b5ff00&lEnabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#b5ff00Information:'
+        - '&fSetting is enabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
+    status-off:
+      material: GRAY_DYE
+      name: '&#888888&lDisabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#888888Information:'
+        - '&fSetting is disabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
+
+  quest-reminders:
+    default: true
+    prefix: '&#b5ff00&lQUESTS &#888888▶'
+    status-offset: 9
+    enabled:
+      material: BOOK
+      name: '&#b5ff00&lQuest Reminders'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFQuest progress reminders'
+        - '&7'
+        - '&#b5ff00▶ &fStatus: &#b5ff00Enabled'
+    disabled:
+      material: BOOK
+      name: '&#b5ff00&lQuest Reminders'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFQuest progress reminders'
+        - '&7'
+        - '&#FF5555▶ &fStatus: &#FF5555Disabled'
+    status-on:
+      material: LIME_DYE
+      name: '&#b5ff00&lEnabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#b5ff00Information:'
+        - '&fSetting is enabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
+    status-off:
+      material: GRAY_DYE
+      name: '&#888888&lDisabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#888888Information:'
+        - '&fSetting is disabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
+
+  reward-reminders:
+    default: true
+    prefix: '&#b5ff00&lREWARDS &#888888▶'
+    status-offset: 9
+    enabled:
+      material: GOLD_INGOT
+      name: '&#b5ff00&lReward Reminders'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFPlaytime reward reminders'
+        - '&7'
+        - '&#b5ff00▶ &fStatus: &#b5ff00Enabled'
+    disabled:
+      material: GOLD_INGOT
+      name: '&#b5ff00&lReward Reminders'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFPlaytime reward reminders'
+        - '&7'
+        - '&#FF5555▶ &fStatus: &#FF5555Disabled'
+    status-on:
+      material: LIME_DYE
+      name: '&#b5ff00&lEnabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#b5ff00Information:'
+        - '&fSetting is enabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
+    status-off:
+      material: GRAY_DYE
+      name: '&#888888&lDisabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#888888Information:'
+        - '&fSetting is disabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
+
+  rtp-messages:
+    default: true
+    prefix: '&#b5ff00&lRTP &#888888▶'
+    status-offset: 9
+    enabled:
+      material: COMPASS
+      name: '&#b5ff00&lRTP Messages'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFRTP queue and teleport messages'
+        - '&7'
+        - '&#b5ff00▶ &fStatus: &#b5ff00Enabled'
+    disabled:
+      material: COMPASS
+      name: '&#b5ff00&lRTP Messages'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFRTP queue and teleport messages'
+        - '&7'
+        - '&#FF5555▶ &fStatus: &#FF5555Disabled'
+    status-on:
+      material: LIME_DYE
+      name: '&#b5ff00&lEnabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#b5ff00Information:'
+        - '&fSetting is enabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
+    status-off:
+      material: GRAY_DYE
+      name: '&#888888&lDisabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#888888Information:'
+        - '&fSetting is disabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
+
+  nametag-visibility:
+    default: false
+    prefix: '&#FF8C42&lNAMETAG &#888888▶'
+    enabled:
+      material: NAME_TAG
+      name: '&#FF8C42&lNametag Visibility'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFSee your own nametag in third-person (F5)'
+        - '&7'
+        - '&#b5ff00▶ &fStatus: &#b5ff00Enabled'
+    disabled:
+      material: NAME_TAG
+      name: '&#FF8C42&lNametag Visibility'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFSee your own nametag in third-person (F5)'
+        - '&7'
+        - '&#FF5555▶ &fStatus: &#FF5555Disabled'
+
+  name-scrambling:
+    default: false
+    prefix: '&#C084FC&lHIDE &#888888▶'
+    enabled:
+      material: ENDER_EYE
+      name: '&#C084FC&lName Visibility'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFReplace your nametag with an obfuscated name only'
+        - '&#AAAAAAWhen off, your full nametag is shown again'
+        - '&7'
+        - '&#b5ff00▶ &fStatus: &#b5ff00Enabled'
+    disabled:
+      material: ENDER_EYE
+      name: '&#C084FC&lName Visibility'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFReplace your nametag with an obfuscated name only'
+        - '&#AAAAAAWhen off, your full nametag is shown again'
+        - '&7'
+        - '&#FF5555▶ &fStatus: &#FF5555Disabled'
+
+  killstreak-messages:
+    default: true
+    prefix: '&#E11B34&lKILLSTREAK &#888888▶'
+    status-offset: 9
+    enabled:
+      material: DIAMOND_SWORD
+      name: '&#E11B34&lKillstreak Messages'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFKillstreak milestone broadcasts'
+        - '&7'
+        - '&#b5ff00▶ &fStatus: &#b5ff00Enabled'
+    disabled:
+      material: DIAMOND_SWORD
+      name: '&#E11B34&lKillstreak Messages'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFKillstreak milestone broadcasts'
+        - '&7'
+        - '&#FF5555▶ &fStatus: &#FF5555Disabled'
+    status-on:
+      material: LIME_DYE
+      name: '&#b5ff00&lEnabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#b5ff00Information:'
+        - '&fSetting is enabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
+    status-off:
+      material: GRAY_DYE
+      name: '&#888888&lDisabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#888888Information:'
+        - '&fSetting is disabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
+
+  welcome-messages:
+    default: true
+    prefix: '&#FF9500&lWELCOME &#888888▶'
+    status-offset: 9
+    enabled:
+      material: GOLDEN_APPLE
+      name: '&#FF9500&lWelcome Messages'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFFirst-time join welcome broadcasts'
+        - '&7'
+        - '&#b5ff00▶ &fStatus: &#b5ff00Enabled'
+    disabled:
+      material: GOLDEN_APPLE
+      name: '&#FF9500&lWelcome Messages'
+      lore:
+        - '&8Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFFirst-time join welcome broadcasts'
+        - '&7'
+        - '&#FF5555▶ &fStatus: &#FF5555Disabled'
+    status-on:
+      material: LIME_DYE
+      name: '&#b5ff00&lEnabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#b5ff00Information:'
+        - '&fSetting is enabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
+    status-off:
+      material: GRAY_DYE
+      name: '&#888888&lDisabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#888888Information:'
+        - '&fSetting is disabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
+

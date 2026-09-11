@@ -1,26 +1,35 @@
 package net.rarsmp.rarutils.tpa;
 
 import net.rarsmp.rarutils.RarUtils;
+import net.rarsmp.rarutils.util.MessageUtil;
+import net.rarsmp.rarutils.util.TextUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class TpaRequestService {
+
+    public static final String TPAUTO_SETTING_KEY = "tpauto";
+    public static final String LEGACY_TPAUTO_SETTING_KEY = "teleport-request";
 
     private final RarUtils plugin;
     private final Map<String, TpaRequest> requests = new ConcurrentHashMap<>();
     private final Map<UUID, List<String>> sentRequests = new ConcurrentHashMap<>();
     private final Map<UUID, List<String>> receivedRequests = new ConcurrentHashMap<>();
     private final Map<UUID, Boolean> autoAcceptCache = new ConcurrentHashMap<>();
+    private final Set<UUID> tpAutoActionbarPlayers = ConcurrentHashMap.newKeySet();
     private final Map<UUID, Long> sendCooldowns = new ConcurrentHashMap<>();
     private BukkitTask expiryTask;
+    private BukkitTask tpAutoActionbarTask;
 
     public TpaRequestService(RarUtils plugin) {
         this.plugin = plugin;
@@ -40,10 +49,12 @@ public final class TpaRequestService {
         if (expiryTask != null) {
             expiryTask.cancel();
         }
+        stopTpAutoActionbarTask();
         requests.clear();
         sentRequests.clear();
         receivedRequests.clear();
         autoAcceptCache.clear();
+        tpAutoActionbarPlayers.clear();
         sendCooldowns.clear();
     }
 
@@ -160,6 +171,80 @@ public final class TpaRequestService {
 
     public void toggleAutoAccept(Player player, boolean enabled) {
         setAutoAccept(player.getUniqueId(), enabled);
+        refreshTpAutoActionbar(player, enabled);
+    }
+
+    public void loadPlayerState(Player player) {
+        if (player == null || plugin.getPlayerSettingsService() == null) {
+            return;
+        }
+        boolean enabled = plugin.getPlayerSettingsService().resolveEnabled(
+                player.getUniqueId(), plugin.getSettingsConfig(), TPAUTO_SETTING_KEY);
+        if (!enabled) {
+            // Backward compatibility with previously stored teleport-request setting.
+            enabled = plugin.getPlayerSettingsService().resolveEnabled(
+                    player.getUniqueId(), plugin.getSettingsConfig(), LEGACY_TPAUTO_SETTING_KEY);
+        }
+        setAutoAccept(player.getUniqueId(), enabled);
+        refreshTpAutoActionbar(player, enabled);
+    }
+
+    public void refreshTpAutoActionbar(Player player, boolean enabled) {
+        UUID uuid = player.getUniqueId();
+        if (enabled) {
+            tpAutoActionbarPlayers.add(uuid);
+            sendTpAutoActionbar(player);
+            ensureTpAutoActionbarTask();
+            return;
+        }
+        tpAutoActionbarPlayers.remove(uuid);
+        player.sendActionBar(TextUtil.parse(""));
+        if (tpAutoActionbarPlayers.isEmpty()) {
+            stopTpAutoActionbarTask();
+        }
+    }
+
+    private void ensureTpAutoActionbarTask() {
+        if (tpAutoActionbarTask != null && !tpAutoActionbarTask.isCancelled()) {
+            return;
+        }
+        long interval = plugin.getTpaConfig().getLong("teleport.tpauto-actionbar-interval-ticks", 40L);
+        tpAutoActionbarTask = Bukkit.getScheduler().runTaskTimer(plugin, this::tickTpAutoActionbar, interval, interval);
+    }
+
+    private void stopTpAutoActionbarTask() {
+        if (tpAutoActionbarTask != null) {
+            tpAutoActionbarTask.cancel();
+            tpAutoActionbarTask = null;
+        }
+    }
+
+    private void tickTpAutoActionbar() {
+        if (tpAutoActionbarPlayers.isEmpty()) {
+            stopTpAutoActionbarTask();
+            return;
+        }
+        Iterator<UUID> iterator = tpAutoActionbarPlayers.iterator();
+        while (iterator.hasNext()) {
+            UUID uuid = iterator.next();
+            if (!getAutoAccept(uuid)) {
+                iterator.remove();
+                continue;
+            }
+            Player player = Bukkit.getPlayer(uuid);
+            if (player == null || !player.isOnline()) {
+                iterator.remove();
+                continue;
+            }
+            sendTpAutoActionbar(player);
+        }
+        if (tpAutoActionbarPlayers.isEmpty()) {
+            stopTpAutoActionbarTask();
+        }
+    }
+
+    private void sendTpAutoActionbar(Player player) {
+        MessageUtil.sendFeature(player, plugin.getTpaConfig(), "tpauto-actionbar");
     }
 
     public void tryAutoAccept(Player receiver, TpaRequest request) {
@@ -179,6 +264,7 @@ public final class TpaRequestService {
                 removeRequest(request.getId());
             }
         }
+        tpAutoActionbarPlayers.remove(uuid);
         autoAcceptCache.remove(uuid);
         sendCooldowns.remove(uuid);
     }

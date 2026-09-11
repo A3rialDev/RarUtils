@@ -1,6 +1,7 @@
 # RarUtils — chat filter, caps, and moderation tools
 
 prefix: '&#2ba9fb&lCHAT &#888888▶'
+accent: '&#2ba9fb'
 
 sounds:
   ui-click: UI_BUTTON_CLICK
@@ -10,60 +11,100 @@ sounds:
 
 similar-messages:
   enabled: true
+  exact-only: true
   delivery: BOTH
-  message: '{prefix} &#FF5555Please do not send repeated or similar messages.'
+  message: '{prefix} &#FF5555Please do not repeat the same message.'
   sound: ENTITY_VILLAGER_NO
-  similarity-threshold: 0.82
+  similarity-threshold: 1.0
 
 spam:
   cooldown-seconds: 1
   delivery: CHAT
-  message: '{prefix} &#FFFFFFPlease wait &#2ba9fb{time}&#FFFFFF.'
+  message: '{prefix} {accent}Please wait {accent}{time}{accent}.'
   warning-cooldown-seconds: 1
 
 warning:
+  delivery: BOTH
+  message: '{prefix} &#FF5555Please do not swear in chat.'
+  cooldown-message: '{prefix} {accent}Please wait {accent}{time}{accent}.'
+  sound: ENTITY_VILLAGER_NO
+
+language-only-english:
+  enabled: true
   delivery: CHAT
-  message: '{prefix} &#FF5555This word is against the rules.'
-  cooldown-message: '{prefix} &#FFFFFFPlease wait &#2ba9fb{time}&#FFFFFF.'
+  message: '{prefix} &#FF5555Please speak only in English.'
+  sound: ENTITY_VILLAGER_NO
+
+link-blocker:
+  enabled: true
+  bypass-permission: rarutils.chatfilter.link.bypass
+  delivery: BOTH
+  message: '{prefix} &#FF5555Links are not allowed in chat.'
+  sound: ENTITY_VILLAGER_NO
+  allowed:
+    - discord.gg/rarsmp
+    - store.rarsmp.net
+    - rarsmp.net
+    - tiktok.com/@rarsmp
+
+live-promotion:
+  enabled: true
+  media-groups:
+    - media
+  bypass-permission: rarutils.chatfilter.live.bypass
+  delivery: BOTH
+  message: '{prefix} &#FF5555You need media rank to promote in chat.'
   sound: ENTITY_VILLAGER_NO
 
 caps:
   enabled: true
-  auto-capitalize-first: true
-  max-uppercase-ratio: 0.10
+  auto-capitalize-first: false
+  # Above this ratio of shouting caps (excluding first letter of each word), warn once then block repeats
+  max-uppercase-ratio: 0.60
   warn-all-caps: true
+  # After the first caps warning, further caps messages are blocked until this expires (seconds)
+  strike-reset-seconds: 600
   all-caps-warning:
-    delivery: CHAT
-    message: '{prefix} &#FF5555Please refrain from using Caps lock.'
+    delivery: BOTH
+    message: '{prefix} &#FF5555Please stop using caps.'
     sound: ENTITY_VILLAGER_NO
     volume: 1.0
     pitch: 1.0
-    cooldown-seconds: 3
-  uppercase-ratio-threshold: 0.10
-  warning:
-    delivery: CHAT
-    message: '{prefix} &#2ba9fbPlease refrain from using Caps lock.'
+  block-repeat:
+    delivery: BOTH
+    message: '{prefix} &#FF5555Your message was blocked stop using too many caps.'
     sound: ENTITY_VILLAGER_NO
     volume: 1.0
     pitch: 1.0
-    cooldown-seconds: 3
 
 blocked-words:
-  - ass
   - asshole
   - bastard
   - bitch
+  - bollocks
+  - cock
   - crap
-  - damn
+  - cunt
   - dick
+  - dyke
+  - fag
+  - faggot
   - fuck
+  - fucker
   - fucking
-  - hell
   - idiot
+  - kike
   - moron
+  - nigga
+  - nigger
+  - paki
   - piss
+  - pussy
+  - retard
   - shit
   - slut
+  - twat
+  - wanker
   - whore
 
 gui:
@@ -77,11 +118,12 @@ gui:
       lore:
         - '&8Violation'
         - '&7'
-        - '&#ff5555Information'
-        - '&fWord: &c{word}'
+        - '&#FFFF00Information:'
+        - '&fWord: &#ff5555{word}'
         - '&fMessage: &f{message}'
-        - '&fDate: &7{date}'
-        - '&fWhen: &7{time}'
+        - '&7'
+        - '&#ff5555▶ &fDate: &7{date}'
+        - '&#ff5555▶ &fWhen: &7{time}'
         - '&7'
         - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to view'
     controls:
@@ -92,26 +134,18 @@ gui:
         lore:
           - '&8Navigation'
           - '&7'
-          - '&#2ba9fbInformation'
+          - '&#FFFF00Information:'
           - '&fGo to the previous page'
+          - '&fView older violations'
           - '&7'
           - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to go back'
         disabled-lore:
           - '&8Navigation'
           - '&7'
-          - '&#2ba9fbInformation'
+          - '&#888888Information:'
           - '&fYou are on the first page'
-      filter:
-        slot: 47
-        material: COMPASS
-        name: '&#2ba9fb&lFilter'
-        lore:
-          - '&8Filter'
           - '&7'
-          - '&#2ba9fbInformation'
-          - '&fCurrent: &7{filter}'
-          - '&7'
-          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to cycle'
+          - '&#888888▶ &fNo older pages'
       search:
         slot: 48
         material: OAK_SIGN
@@ -119,8 +153,9 @@ gui:
         lore:
           - '&8Search'
           - '&7'
-          - '&#2ba9fbInformation'
-          - '&fCurrent: &7{search}'
+          - '&#FFFF00Information:'
+          - '&fSearch by word or message'
+          - '&fCurrent: &#2ba9fb{search}'
           - '&7'
           - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to search'
       refresh:
@@ -130,8 +165,9 @@ gui:
         lore:
           - '&8Refresh'
           - '&7'
-          - '&#2ba9fbInformation'
+          - '&#FFFF00Information:'
           - '&fReload the latest violations'
+          - '&fShows the newest entries'
           - '&7'
           - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to refresh'
       sort:
@@ -141,8 +177,9 @@ gui:
         lore:
           - '&8Sort'
           - '&7'
-          - '&#2ba9fbInformation'
-          - '&fCurrent: &7{sort}'
+          - '&#FFFF00Information:'
+          - '&fChange sort and filter'
+          - '&fCurrent: &#2ba9fb{sort}'
           - '&7'
           - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to cycle'
       next-page:
@@ -152,15 +189,18 @@ gui:
         lore:
           - '&8Navigation'
           - '&7'
-          - '&#2ba9fbInformation'
+          - '&#FFFF00Information:'
           - '&fGo to the next page'
+          - '&fView newer violations'
           - '&7'
           - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to continue'
         disabled-lore:
           - '&8Navigation'
           - '&7'
-          - '&#2ba9fbInformation'
+          - '&#888888Information:'
           - '&fYou are on the last page'
+          - '&7'
+          - '&#888888▶ &fNo newer pages'
 
   monitor:
     title: '&8Chat monitor {page}/{pages}'
@@ -172,12 +212,13 @@ gui:
       lore:
         - '&8Violation'
         - '&7'
-        - '&#ff5555Information'
-        - '&fPlayer: &c{player}'
-        - '&fWord: &c{word}'
+        - '&#FFFF00Information:'
+        - '&fPlayer: &#ff5555{player}'
+        - '&fWord: &#ff5555{word}'
         - '&fMessage: &f{message}'
-        - '&fDate: &7{date}'
-        - '&fWhen: &7{time}'
+        - '&7'
+        - '&#ff5555▶ &fDate: &7{date}'
+        - '&#ff5555▶ &fWhen: &7{time}'
         - '&7'
         - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to view'
     controls:
@@ -188,26 +229,17 @@ gui:
         lore:
           - '&8Navigation'
           - '&7'
-          - '&#2ba9fbInformation'
+          - '&#FFFF00Information:'
           - '&fGo to the previous page'
           - '&7'
           - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to go back'
         disabled-lore:
           - '&8Navigation'
           - '&7'
-          - '&#2ba9fbInformation'
+          - '&#888888Information:'
           - '&fYou are on the first page'
-      filter:
-        slot: 47
-        material: COMPASS
-        name: '&#2ba9fb&lFilter'
-        lore:
-          - '&8Filter'
           - '&7'
-          - '&#2ba9fbInformation'
-          - '&fCurrent: &7{filter}'
-          - '&7'
-          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to cycle'
+          - '&#888888▶ &fNo older pages'
       search:
         slot: 48
         material: OAK_SIGN
@@ -215,8 +247,8 @@ gui:
         lore:
           - '&8Search'
           - '&7'
-          - '&#2ba9fbInformation'
-          - '&fCurrent: &7{search}'
+          - '&#FFFF00Information:'
+          - '&fCurrent: &#2ba9fb{search}'
           - '&7'
           - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to search'
       refresh:
@@ -226,7 +258,7 @@ gui:
         lore:
           - '&8Refresh'
           - '&7'
-          - '&#2ba9fbInformation'
+          - '&#FFFF00Information:'
           - '&fReload the latest violations'
           - '&7'
           - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to refresh'
@@ -237,8 +269,9 @@ gui:
         lore:
           - '&8Sort'
           - '&7'
-          - '&#2ba9fbInformation'
-          - '&fCurrent: &7{sort}'
+          - '&#FFFF00Information:'
+          - '&fChange sort and filter'
+          - '&fCurrent: &#2ba9fb{sort}'
           - '&7'
           - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to cycle'
       next-page:
@@ -248,15 +281,17 @@ gui:
         lore:
           - '&8Navigation'
           - '&7'
-          - '&#2ba9fbInformation'
+          - '&#FFFF00Information:'
           - '&fGo to the next page'
           - '&7'
           - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to continue'
         disabled-lore:
           - '&8Navigation'
           - '&7'
-          - '&#2ba9fbInformation'
+          - '&#888888Information:'
           - '&fYou are on the last page'
+          - '&7'
+          - '&#888888▶ &fNo newer pages'
 
   detail:
     title: '&8Violation #{id}'
@@ -271,21 +306,22 @@ gui:
       lore:
         - '&8Close'
         - '&7'
-        - '&#FF0000Information:'
-        - '&fClick to close this view'
+        - '&#FFFF00Information:'
+        - '&fReturn to the violation list'
         - '&fYou can press Escape to close'
         - '&7'
-        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to close'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to go back'
     mute:
-      material: RED_DYE
-      name: '&#ff5555&lMute Player'
+      material: ORANGE_DYE
+      name: '&#FFAA00&lExtend Mute'
       lore:
         - '&8Punishment'
         - '&7'
-        - '&fTarget: &c{player}'
-        - '&fWord: &c{word}'
+        - '&#FFAA00Information:'
+        - '&fTarget: &#FFAA00{player}'
+        - '&fAdds 1 day if they are muted.'
         - '&7'
-        - '&7Coming soon'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to extend mute'
 
 messages:
   player-not-found: '{prefix} &cPlayer not found.'
@@ -293,3 +329,6 @@ messages:
   usage-history: '{prefix} &fUsage: &7/chathistory &a<player>'
   usage-monitor: '{prefix} &fUsage: &7/chatmonitor'
   no-violations: '{prefix} &fNo violations found for &a{player}'
+  no-permission: '{prefix} &cYou do not have permission.'
+  mute-none: '{prefix} &c{player} does not have an active mute.'
+  mute-extended: '{prefix} &aExtended mute for &f{player} &7(&f{id}&7) by 1 day.'

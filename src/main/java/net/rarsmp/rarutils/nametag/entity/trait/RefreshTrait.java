@@ -34,7 +34,7 @@ public class RefreshTrait extends Trait {
                 if (!this.isPaused()) {
 
                     // If the tag is not currently spawned in then we shouldn't process
-                    if (!getTag().getPassenger().isSpawned()) {
+                    if (!getTag().getPassenger().isSpawned() || getTag().isPassengerHidden()) {
                         return;
                     }
 

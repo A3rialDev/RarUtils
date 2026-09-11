@@ -1,0 +1,403 @@
+# RarUtils — /killeffects unified buy & equip shop
+# Cosmetic particle animations played at your victim's location when you kill them.
+# Buy and equip in one place (like /chatcolor). Purely visual: no damage,
+# knockback, or fire is ever produced.
+
+prefix: '&#ff0000&lKILL FX &#888888▶'
+accent: '&#ff0000'
+
+sounds:
+  ui-click:
+    sound: UI_BUTTON_CLICK
+    volume: 0.8
+    pitch: 0.9
+  page-turn: ITEM_BOOK_PAGE_TURN
+  select:
+    sound: ITEM_BUNDLE_INSERT
+    volume: 0.9
+    pitch: 1.0
+  purchase: ENTITY_EXPERIENCE_ORB_PICKUP
+  clear: BLOCK_NOTE_BLOCK_BASS
+  fail: ENTITY_VILLAGER_NO
+
+messages:
+  player-only:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Only players can use this command.'
+  effect-equipped:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFFEquipped {effect}'
+  effect-purchased:
+    delivery: CHAT
+    message: '{prefix} &#b5ff00Purchased &#FFFFFF{effect} &#888888for &#b347ff{price} &#888888gems &#888888— click it again to equip'
+  effect-cleared:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFFKill effect cleared'
+  effect-preview:
+    delivery: CHAT
+    message: '{prefix} &#FFD166Previewing &#FFFFFF{effect}'
+  insufficient-gems:
+    delivery: BOTH
+    message: '{prefix} &cYou need more gems to purchase this effect.'
+    actionbar: '&cYou do not have enough gems'
+
+gui:
+  size: 54
+  filler: GRAY_STAINED_GLASS_PANE
+  title: '&8Kill Effects {page}/{pages}'
+  controls:
+    clear-slot: 3
+    info-slot: 4
+    equipped-slot: 5
+    prev-slot: 48
+    close-slot: 49
+    next-slot: 50
+  content-slots:
+    - 10
+    - 11
+    - 12
+    - 13
+    - 14
+    - 15
+    - 16
+    - 19
+    - 20
+    - 21
+    - 22
+    - 23
+    - 24
+    - 25
+    - 28
+    - 29
+    - 30
+    - 31
+    - 32
+    - 33
+    - 34
+    - 37
+    - 38
+    - 39
+    - 40
+    - 41
+    - 42
+    - 43
+  items:
+    prev:
+      material: ARROW
+      name: '&#ff0000&lPrevious Page'
+      lore:
+        - '&8Kill Effects'
+        - '&7'
+        - '&#ff0000Information:'
+        - '&#FFFFFFGo to the previous page'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to go back'
+    next:
+      material: ARROW
+      name: '&#ff0000&lNext Page'
+      lore:
+        - '&8Kill Effects'
+        - '&7'
+        - '&#ff0000Information:'
+        - '&#FFFFFFGo to the next page'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to continue'
+    clear:
+      material: BELL
+      name: '&#ff0000&lClear Effect'
+      lore:
+        - '&8Kill Effects'
+        - '&7'
+        - '&#ff0000Information:'
+        - '&#FFFFFFRemove your equipped kill effect'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to clear'
+    info:
+      material: BOOK
+      name: '&#ff0000&lInformation'
+      lore:
+        - '&8Kill Effects'
+        - '&7'
+        - '&#ff0000Information:'
+        - '&#FFFFFFEffects play at your victim''s'
+        - '&#FFFFFFlocation when you get a kill.'
+        - '&7'
+        - '&#FFFFFF• Click an effect you own to equip'
+        - '&#FFFFFF• Click unowned effects to buy'
+        - '&#FFFFFF• Shift-click any effect to preview'
+        - '&7'
+        - '&#b347ffUse &#FFFFFF/gems &#b347ffto check balance'
+    equipped:
+      material: BARRIER
+      name: '&#ff0000&lCurrently Equipped'
+      lore:
+        - '&8Kill Effects'
+        - '&7'
+        - '&#ff0000Information:'
+        - '{equipped}'
+
+# animation keys: spark, smoke, blood, flame, slash, lightning, soul, nova,
+#                 explosion, spiral, vortex, firework, galaxy, totem, embers,
+#                 venom, shadow, frost, static, inferno, comet, abyss, prism,
+#                 radiant, hearts, notes, warp, dragon
+effects:
+  # ---- Basic tier ----
+  spark:
+    material: FLINT_AND_STEEL
+    display: '&#FFFFFF&l✦ Spark'
+    description: 'A quick burst of critical sparks'
+    tier: 'Basic'
+    animation: spark
+    color: '#FFFFFF'
+    sound: ENTITY_EXPERIENCE_ORB_PICKUP
+    default-owned: true
+    price: 0
+  smoke:
+    material: GUNPOWDER
+    display: '&#888888&l☁ Smokescreen'
+    description: 'A cloud of dark smoke'
+    tier: 'Basic'
+    animation: smoke
+    color: '#555555'
+    sound: ENTITY_GENERIC_EXTINGUISH_FIRE
+    price: 40
+  blood:
+    material: REDSTONE
+    display: '&#CC0000&l✚ Bloodburst'
+    description: 'A splatter of crimson'
+    tier: 'Basic'
+    animation: blood
+    color: '#CC0000'
+    sound: ENTITY_PLAYER_HURT
+    price: 50
+  flame:
+    material: BLAZE_POWDER
+    display: '&#FF6A00&l🔥 Flame Ring'
+    description: 'A ring of roaring fire'
+    tier: 'Basic'
+    animation: flame
+    color: '#FF6A00'
+    sound: ITEM_FIRECHARGE_USE
+    price: 60
+  ember:
+    material: MAGMA_CREAM
+    display: '&#FF3300&l☄ Ember'
+    description: 'A shower of rising embers'
+    tier: 'Basic'
+    animation: embers
+    color: '#FF3300'
+    sound: ITEM_FIRECHARGE_USE
+    price: 55
+  venom:
+    material: LIME_DYE
+    display: '&#39B54A&l☠ Venom'
+    description: 'A toxic splash of dripping poison'
+    tier: 'Basic'
+    animation: venom
+    color: '#39B54A'
+    sound: ENTITY_SPIDER_HURT
+    price: 50
+  shadow:
+    material: BLACK_DYE
+    display: '&#333333&l❂ Shadow'
+    description: 'A collapsing veil of darkness'
+    tier: 'Basic'
+    animation: shadow
+    color: '#333333'
+    sound: ENTITY_WITHER_SHOOT
+    price: 45
+  hearts:
+    material: POPPY
+    display: '&#FF5577&l❤ Heartbreaker'
+    description: 'A flurry of broken hearts'
+    tier: 'Basic'
+    animation: hearts
+    color: '#FF5577'
+    sound: ENTITY_VILLAGER_HURT
+    price: 60
+
+  # ---- Advanced tier ----
+  slash:
+    material: IRON_SWORD
+    display: '&#E0E0E0&l⚔ Slash'
+    description: 'A sweeping blade arc'
+    tier: 'Advanced'
+    animation: slash
+    color: '#E0E0E0'
+    sound: ENTITY_PLAYER_ATTACK_SWEEP
+    price: 120
+  lightning:
+    material: LIGHTNING_ROD
+    display: '&#FFFF66&l⚡ Thunderstrike'
+    description: 'A bolt of lightning from the sky'
+    tier: 'Advanced'
+    animation: lightning
+    color: '#FFFF66'
+    sound: ENTITY_LIGHTNING_BOLT_THUNDER
+    price: 150
+  soul:
+    material: SOUL_LANTERN
+    display: '&#33CCCC&l👻 Soul Harvest'
+    description: 'Rising souls of the fallen'
+    tier: 'Advanced'
+    animation: soul
+    color: '#33CCCC'
+    sound: PARTICLE_SOUL_ESCAPE
+    price: 160
+  nova:
+    material: HEART_OF_THE_SEA
+    display: '&#66CCFF&l◎ Shock Nova'
+    description: 'An expanding shockwave ring'
+    tier: 'Advanced'
+    animation: nova
+    color: '#66CCFF'
+    sound: ENTITY_GENERIC_EXPLODE
+    price: 175
+  frost:
+    material: PACKED_ICE
+    display: '&#AADDFF&l❆ Frostwave'
+    description: 'A ring of biting snow and ice'
+    tier: 'Advanced'
+    animation: frost
+    color: '#AADDFF'
+    sound: BLOCK_GLASS_BREAK
+    price: 165
+  static:
+    material: COPPER_INGOT
+    display: '&#CCFFFF&l⚡ Static'
+    description: 'A crackling electric discharge'
+    tier: 'Advanced'
+    animation: static
+    color: '#CCFFFF'
+    sound: ENTITY_LIGHTNING_BOLT_IMPACT
+    price: 155
+  notes:
+    material: NOTE_BLOCK
+    display: '&#55FFAA&l♪ Requiem'
+    description: 'A final song of colorful notes'
+    tier: 'Advanced'
+    animation: notes
+    color: '#55FFAA'
+    sound: BLOCK_NOTE_BLOCK_CHIME
+    price: 170
+
+  # ---- Elite tier ----
+  explosion:
+    material: TNT
+    display: '&#FF3300&l💥 Detonation'
+    description: 'A violent explosive blast'
+    tier: 'Elite'
+    animation: explosion
+    color: '#FF3300'
+    sound: ENTITY_GENERIC_EXPLODE
+    price: 300
+  spiral:
+    material: END_ROD
+    display: '&#AADDFF&l🌀 Ascension'
+    description: 'A double helix spiral of light'
+    tier: 'Elite'
+    animation: spiral
+    color: '#AADDFF'
+    sound: BLOCK_BEACON_ACTIVATE
+    price: 325
+  vortex:
+    material: ENDER_EYE
+    display: '&#AA00FF&l⌾ Vortex'
+    description: 'A collapsing vortex that implodes'
+    tier: 'Elite'
+    animation: vortex
+    color: '#AA00FF'
+    sound: BLOCK_PORTAL_TRAVEL
+    price: 350
+  firework:
+    material: FIREWORK_ROCKET
+    display: '&#FF66CC&l✷ Celebration'
+    description: 'A dazzling firework burst'
+    tier: 'Elite'
+    animation: firework
+    color: '#FF66CC'
+    sound: ENTITY_FIREWORK_ROCKET_BLAST
+    price: 375
+  inferno:
+    material: FIRE_CHARGE
+    display: '&#8B0000&l🔥 Inferno'
+    description: 'A hellish blast of soulfire'
+    tier: 'Elite'
+    animation: inferno
+    color: '#8B0000'
+    sound: ENTITY_GENERIC_EXPLODE
+    price: 320
+  comet:
+    material: SNOWBALL
+    display: '&#66AAFF&l☄ Comet'
+    description: 'An icy comet trail streaking skyward'
+    tier: 'Elite'
+    animation: comet
+    color: '#66AAFF'
+    sound: ENTITY_PLAYER_LEVELUP
+    price: 330
+  abyss:
+    material: OBSIDIAN
+    display: '&#6A0DAD&l⌾ Abyss'
+    description: 'A dark rift that swallows the light'
+    tier: 'Elite'
+    animation: abyss
+    color: '#6A0DAD'
+    sound: BLOCK_PORTAL_TRIGGER
+    price: 340
+  warp:
+    material: ENDER_PEARL
+    display: '&#CC66FF&l✧ Warp'
+    description: 'An unstable end portal rift'
+    tier: 'Elite'
+    animation: warp
+    color: '#CC66FF'
+    sound: ENTITY_ENDERMAN_TELEPORT
+    price: 360
+
+  # ---- Legendary tier ----
+  galaxy:
+    material: NETHER_STAR
+    display: '&#E040FB&l✷ Galaxy'
+    description: 'A rotating three-arm galaxy'
+    tier: 'Legendary'
+    animation: galaxy
+    color: '#E040FB'
+    sound: BLOCK_BEACON_POWER_SELECT
+    price: 750
+  totem:
+    material: TOTEM_OF_UNDYING
+    display: '&#FFD700&l✦ Undying'
+    description: 'A radiant totem of golden light'
+    tier: 'Legendary'
+    animation: totem
+    color: '#FFD700'
+    sound: ITEM_TOTEM_USE
+    price: 800
+  prism:
+    material: PRISMARINE_CRYSTALS
+    display: '&#00FFCC&l✷ Prism'
+    description: 'A shimmering spectrum of light'
+    tier: 'Legendary'
+    animation: prism
+    color: '#00FFCC'
+    sound: BLOCK_AMETHYST_BLOCK_CHIME
+    price: 775
+  radiant:
+    material: GLOWSTONE
+    display: '&#FFF3B0&l✦ Radiant'
+    description: 'A blinding pillar of holy light'
+    tier: 'Legendary'
+    animation: radiant
+    color: '#FFF3B0'
+    sound: ITEM_TOTEM_USE
+    price: 780
+  dragon:
+    material: DRAGON_BREATH
+    display: '&#BB44FF&l🐉 Dragon''s Wrath'
+    description: 'A scorching cloud of dragon''s breath'
+    tier: 'Legendary'
+    animation: dragon
+    color: '#BB44FF'
+    sound: ENTITY_ENDER_DRAGON_GROWL
+    price: 850

@@ -3,6 +3,7 @@ package net.rarsmp.rarutils.shop;
 import net.kyori.adventure.text.Component;
 import net.rarsmp.rarutils.RarUtils;
 import net.rarsmp.rarutils.economy.EconomyService;
+import net.rarsmp.rarutils.language.LanguageRenderContext;
 import net.rarsmp.rarutils.util.GuiCloseItems;
 import net.rarsmp.rarutils.util.GuiUtil;
 import net.rarsmp.rarutils.util.TextUtil;
@@ -49,14 +50,18 @@ public final class ShopGuiService {
     }
 
     public void openMain(Player player) {
+        LanguageRenderContext.withViewer(player, () -> openMainLocalized(player));
+    }
+
+    private void openMainLocalized(Player player) {
         FileConfiguration config = plugin.getShopConfig();
         int size = config.getInt("gui.main.size", 27);
         ShopHolder holder = new ShopHolder(ShopHolder.View.MAIN);
-        Component title = TextUtil.parse(config.getString("gui.main.title", "&8Shop"));
+        Component title = TextUtil.parseGuiTitle(config.getString("gui.main.title", "Shop"));
         Inventory inventory = Bukkit.createInventory(holder, size, title);
         holder.bind(inventory);
 
-        GuiUtil.applyOutlineFillers(inventory, fillerPane());
+        // No filler panes — items only.
 
         ConfigurationSection categories = config.getConfigurationSection("gui.main.categories");
         if (categories != null) {
@@ -78,6 +83,10 @@ public final class ShopGuiService {
     }
 
     public void openCategory(Player player, String categoryId, int page) {
+        LanguageRenderContext.withViewer(player, () -> openCategoryLocalized(player, categoryId, page));
+    }
+
+    private void openCategoryLocalized(Player player, String categoryId, int page) {
         int pages = catalog.pages(categoryId);
         int safePage = Math.max(1, Math.min(page, pages));
         int size = catalog.size(categoryId);
@@ -87,15 +96,20 @@ public final class ShopGuiService {
                 .replace("{pages}", String.valueOf(pages));
 
         ShopHolder holder = new ShopHolder(ShopHolder.View.CATEGORY, categoryId, safePage);
-        Inventory inventory = Bukkit.createInventory(holder, size, TextUtil.parse(titleText));
+        Inventory inventory = Bukkit.createInventory(holder, size, TextUtil.parseGuiTitle(titleText));
         holder.bind(inventory);
 
-        fillCategory(inventory, config(), categoryId, safePage, pages);
+        fillCategory(inventory, config(), categoryId, safePage, pages, player);
 
         player.openInventory(inventory);
     }
 
     public void openPurchase(Player player, String categoryId, int page, String itemId, int quantity, int stackMultiplier) {
+        LanguageRenderContext.withViewer(player, () ->
+                openPurchaseLocalized(player, categoryId, page, itemId, quantity, stackMultiplier));
+    }
+
+    private void openPurchaseLocalized(Player player, String categoryId, int page, String itemId, int quantity, int stackMultiplier) {
         ShopItem item = catalog.item(categoryId, itemId).orElse(null);
         if (item == null) {
             openCategory(player, categoryId, page);
@@ -109,7 +123,7 @@ public final class ShopGuiService {
         ShopHolder holder = new ShopHolder(ShopHolder.View.PURCHASE, categoryId, page, itemId, qty, stacks);
         Inventory inventory = Bukkit.createInventory(holder,
                 config().getInt("gui.purchase.size", 27),
-                TextUtil.parse(config().getString("gui.purchase.title", "&8Confirm Purchase")));
+                TextUtil.parseGuiTitle(config().getString("gui.purchase.title", "Confirm Purchase")));
         holder.bind(inventory);
         populatePurchase(inventory, holder, item, player);
         player.openInventory(inventory);
@@ -126,7 +140,7 @@ public final class ShopGuiService {
         ShopHolder holder = new ShopHolder(ShopHolder.View.STACK_SELECT, categoryId, page, itemId, quantity, 1);
         Inventory inventory = Bukkit.createInventory(holder,
                 config.getInt("gui.stack-select.size", 27),
-                TextUtil.parse(config.getString("gui.stack-select.title", "&8Choose Stacks")));
+                TextUtil.parseGuiTitle(config.getString("gui.stack-select.title", "Choose Stacks")));
         holder.bind(inventory);
         populateStackSelect(inventory, holder, item, player);
         player.openInventory(inventory);
@@ -134,9 +148,11 @@ public final class ShopGuiService {
 
     public void populateStackSelect(Inventory inventory, ShopHolder holder, ShopItem item, Player player) {
         FileConfiguration config = config();
-        GuiUtil.applyOutlineFillers(inventory, fillerPane());
+        // No filler panes — items only.
 
-        int qty = holder.quantity();
+        // One "stack" is always a full stack of the item (64, or 16 for pearls etc.),
+        // independent of the quantity picked in the purchase screen.
+        int stackSize = stackSize(item);
         EconomyService economy = plugin.getEconomyService();
         double balance = economy != null ? economy.getBalance(player) : 0;
         int maxStacks = config.getInt("gui.purchase.max-stacks", 9);
@@ -150,14 +166,14 @@ public final class ShopGuiService {
             if (slot < 0 || slot >= inventory.getSize()) {
                 continue;
             }
-            double total = item.totalPrice(qty, stacks);
+            double total = item.totalPrice(stackSize, stacks);
             boolean affordable = balance >= total;
             List<String> lore = new ArrayList<>();
             lore.add("&8Bulk Purchase");
             lore.add("&7");
             lore.add("&#FF8900Information:");
             lore.add("&#FFFFFFStacks: &#FF8900" + stacks + "x");
-            lore.add("&#FFFFFFTotal items: &#FF8900" + (qty * stacks));
+            lore.add("&#FFFFFFTotal items: &#FF8900" + (stackSize * stacks));
             lore.add("&#FFFFFFPrice: &#55FF55" + formatMoney(total));
             if (!affordable) {
                 lore.add("&#FFFFFFNeed: &#FFFFFF" + formatMoney(total - balance) + " &#AAAAAAmore");
@@ -175,7 +191,7 @@ public final class ShopGuiService {
 
     public void populatePurchase(Inventory inventory, ShopHolder holder, ShopItem item, Player player) {
         FileConfiguration config = config();
-        GuiUtil.applyOutlineFillers(inventory, fillerPane());
+        // No filler panes — items only.
 
         int qty = holder.quantity();
         int stacks = holder.stackMultiplier();
@@ -196,13 +212,17 @@ public final class ShopGuiService {
                         "&8Purchase",
                         "&7",
                         "&#FF0000Information:",
-                        "&fCancel this purchase")));
+                        "&fCancel this purchase",
+                        "&7",
+                        TextUtil.guiClickLine("to cancel"))));
         inventory.setItem(config.getInt("gui.purchase.confirm-slot", 23), dyeButton(
-                Material.LIME_DYE, "&#55FF55&lConfirm", List.of(
+                Material.LIME_DYE, TextUtil.GUI_CONFIRM_COLOR + "&lConfirm", List.of(
                         "&8Purchase",
                         "&7",
-                        "&#55FF55Information:",
-                        "&fBuy for &#55FF55" + formatMoney(total))));
+                        TextUtil.guiConfirmInformationHeader(),
+                        "&fBuy for " + TextUtil.GUI_CONFIRM_COLOR + formatMoney(total),
+                        "&7",
+                        TextUtil.guiConfirmClickLine("to confirm"))));
 
         inventory.setItem(config.getInt("gui.purchase.back-slot", 18),
                 GuiCloseItems.build(plugin));
@@ -210,47 +230,47 @@ public final class ShopGuiService {
 
     private void applyAdjustButtons(Inventory inventory, FileConfiguration config, ShopItem item, int qty) {
         int max = item.maxQuantity();
-        boolean fullStack = max >= 64;
         List<Integer> minusSlots = config.getIntegerList("gui.purchase.minus-slots");
         List<Integer> minusAmounts = config.getIntegerList("gui.purchase.minus-amounts");
         List<Integer> plusSlots = config.getIntegerList("gui.purchase.plus-slots");
         List<Integer> plusAmounts = config.getIntegerList("gui.purchase.plus-amounts");
 
+        boolean single = max <= 1;
         for (int i = 0; i < minusSlots.size() && i < minusAmounts.size(); i++) {
             int amount = minusAmounts.get(i);
-            if (amount > max) {
-                continue;
-            }
-            boolean show = (amount == 64 && fullStack) || qty >= amount;
-            if (show) {
+            // Only show when removing actually changes the quantity (min 1).
+            // Non-stackable items (max 1) get fillers instead of dead buttons;
+            // stackable items just leave the slot empty when a button is hidden.
+            if (!single && qty - amount >= 1) {
                 inventory.setItem(minusSlots.get(i), dyeButton(Material.RED_DYE,
-                        "&#FF0000&lREMOVE", List.of(
+                        "&#FF0000&lREMOVE " + amount, List.of(
                                 "&8Purchase",
                                 "&7",
                                 "&#FF0000Information:",
-                                "&fRemove &#FFFFFF" + amount)));
+                                "&fRemove &#FFFFFF" + amount,
+                                "&7",
+                                "&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to remove")));
+            } else if (single) {
+                inventory.setItem(minusSlots.get(i), fillerPane());
+            } else {
+                inventory.setItem(minusSlots.get(i), null);
             }
         }
         for (int i = 0; i < plusSlots.size() && i < plusAmounts.size(); i++) {
             int amount = plusAmounts.get(i);
-            if (amount > max) {
-                continue;
-            }
-            boolean isLast = i == plusAmounts.size() - 1;
-            if ((amount == 64 && fullStack) || qty + amount <= max) {
+            if (!single && qty + amount <= max) {
                 inventory.setItem(plusSlots.get(i), dyeButton(Material.LIME_DYE,
-                        "&#55FF55&lADD", List.of(
+                        TextUtil.GUI_CONFIRM_COLOR + "&lADD " + amount, List.of(
                                 "&8Purchase",
                                 "&7",
-                                "&#55FF55Information:",
-                                "&fAdd &#FFFFFF" + amount)));
-            } else if (qty < max && isLast) {
-                inventory.setItem(plusSlots.get(i), dyeButton(Material.LIME_DYE,
-                        "&#55FF55&lADD", List.of(
-                                "&8Purchase",
+                                TextUtil.guiConfirmInformationHeader(),
+                                "&fAdd &#FFFFFF" + amount,
                                 "&7",
-                                "&#55FF55Information:",
-                                "&fSet to max &#FFFFFF" + max)));
+                                "&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to add")));
+            } else if (single) {
+                inventory.setItem(plusSlots.get(i), fillerPane());
+            } else {
+                inventory.setItem(plusSlots.get(i), null);
             }
         }
     }
@@ -294,15 +314,21 @@ public final class ShopGuiService {
         return Math.max(1, Math.min(quantity, item.maxQuantity()));
     }
 
-    private void fillCategory(Inventory inventory, FileConfiguration config, String categoryId, int page, int pages) {
-        GuiUtil.applyOutlineFillers(inventory, fillerPane());
+    /** Items per "stack" in bulk purchases: a full vanilla stack, capped by max-quantity. */
+    public int stackSize(ShopItem item) {
+        return Math.max(1, Math.min(item.material().getMaxStackSize(), item.maxQuantity()));
+    }
+
+    private void fillCategory(Inventory inventory, FileConfiguration config, String categoryId, int page, int pages,
+                              Player player) {
+        // No filler panes — items only.
 
         EconomyService economy = plugin.getEconomyService();
         for (ShopItem item : catalog.itemsOnPage(categoryId, page)) {
             if (item.slot() < 0 || item.slot() >= inventory.getSize()) {
                 continue;
             }
-            inventory.setItem(item.slot(), shopItemStack(item, economy));
+            inventory.setItem(item.slot(), shopItemStack(item, economy, player));
         }
 
         if (inventory.getSize() >= 54) {
@@ -314,7 +340,7 @@ public final class ShopGuiService {
         }
     }
 
-    private ItemStack shopItemStack(ShopItem item, EconomyService economy) {
+    private ItemStack shopItemStack(ShopItem item, EconomyService economy, Player player) {
         ItemStack stack = new ItemStack(item.material());
         ItemMeta meta = stack.getItemMeta();
         if (meta != null) {
@@ -324,12 +350,23 @@ public final class ShopGuiService {
             lore.add("&7");
             lore.add("&#FF8900Information:");
             lore.add("&#FFFFFFPrice: &#55FF55" + formatMoney(item.price()) + " &#AAAAAAeach");
+            appendQuickBuyLore(lore, player);
             lore.add("&7");
-            lore.add("&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to purchase");
+            if (isQuickBuyEnabled(player)) {
+                lore.add("&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to quick buy");
+            } else {
+                lore.add("&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to purchase");
+            }
             meta.lore(TextUtil.parseGuiLoreList(lore));
             stack.setItemMeta(meta);
         }
         return stack;
+    }
+
+    private boolean isQuickBuyEnabled(Player player) {
+        return player != null
+                && plugin.getPlayerSettingsService() != null
+                && plugin.getPlayerSettingsService().getBooleanOrDefault(player, "shop-quick-buy", false);
     }
 
     private ItemStack buildConfiguredItem(ConfigurationSection section, String accent) {
@@ -405,5 +442,23 @@ public final class ShopGuiService {
             }
         }
         return null;
+    }
+
+    private void appendQuickBuyLore(List<String> lore, Player player) {
+        lore.add("&7");
+        boolean enabled = isQuickBuyEnabled(player);
+        List<String> lines = config().getStringList(enabled ? "gui.quick-buy.lines" : "gui.quick-buy.lines-disabled");
+        if (lines.isEmpty()) {
+            if (enabled) {
+                lore.add("&#FF8900Quick buy:");
+                lore.add("&#FFFFFF&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to quick buy");
+                lore.add("&#FFFFFFOr press &#FF8900Q &#FFFFFF/ keys &#FF89001-9");
+            } else {
+                lore.add("&#888888Quick buy: &7Disabled");
+                lore.add("&#888888Enable in &#FFFFFF/settings");
+            }
+            return;
+        }
+        lore.addAll(lines);
     }
 }

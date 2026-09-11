@@ -1,11 +1,11 @@
 # RarUtils — economy transaction history (admin GUI)
 
-prefix: '&#2bfb33&lMONEY HISTORY &#888888▶'
+prefix: '&#b5ff00&lMONEY HISTORY &#888888▶'
 
 messages:
   usage:
     delivery: CHAT
-    message: '{prefix} &#AAAAAAUsage: &#2bfb33/moneyhistory &#FFFFFF<player>'
+    message: '{prefix} &#AAAAAAUsage: &#b5ff00/moneyhistory &#FFFFFF<player>'
   player-only:
     delivery: CHAT
     message: '{prefix} &#FF5555Only players can use this command.'
@@ -27,57 +27,66 @@ gui:
   content-slots: 45
   title: '&8Money history: {user} {page}/{pages}'
   colors:
-    positive: '2bfb33'
+    positive: 'b5ff00'
     negative: 'ff5555'
     admin: 'f69a29'
   entry-lore:
     - '&8Transaction'
     - '&7'
-    - '&#{color}Information'
+    - '&#{color}Information:'
     - '&fType: &#{color}{type}'
     - '&fAmount: &#{color}{amount}'
     - '&fBalance: &#{color}{balance}'
-    - '&fBy: &7{actor}'
-    - '&fWhen: &7{time}'
+    - '&7'
+    - '&#{color}▶ &fBy: &7{actor}'
+    - '&#{color}▶ &fWhen: &7{time}'
     - '&7'
     - '&7{detail}'
   controls:
     previous-page:
       slot: 45
       material: ARROW
-      name: '&#2bfb33&lPrevious Page'
+      name: '&#b5ff00&lPrevious Page'
       lore:
         - '&8Navigation'
         - '&7'
-        - '&#2bfb33Information'
+        - '&#FFFF00Information:'
         - '&fView older transactions'
         - '&7'
-        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00for previous page'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to go back'
       disabled-lore:
         - '&8Navigation'
-        - '&7You are on the first page'
+        - '&7'
+        - '&#888888Information:'
+        - '&fYou are on the first page'
+        - '&7'
+        - '&#888888▶ &fNo older pages'
     refresh:
       slot: 49
       material: EMERALD
-      name: '&#2bfb33&lRefresh'
+      name: '&#b5ff00&lRefresh'
       lore:
         - '&8Refresh'
         - '&7'
-        - '&#2bfb33Information'
+        - '&#FFFF00Information:'
         - '&fReload the latest transactions'
         - '&7'
         - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to refresh'
     next-page:
       slot: 53
       material: ARROW
-      name: '&#2bfb33&lNext Page'
+      name: '&#b5ff00&lNext Page'
       lore:
         - '&8Navigation'
         - '&7'
-        - '&#2bfb33Information'
+        - '&#FFFF00Information:'
         - '&fView newer transactions'
         - '&7'
-        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00for next page'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to continue'
       disabled-lore:
         - '&8Navigation'
-        - '&7You are on the last page'
+        - '&7'
+        - '&#888888Information:'
+        - '&fYou are on the last page'
+        - '&7'
+        - '&#888888▶ &fNo newer pages'

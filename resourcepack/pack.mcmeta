@@ -1,0 +1,7 @@
+{
+  "pack": {
+    "description": "§6RarSMP§r — crate keys, mouse glyphs & mythic gear",
+    "pack_format": 64,
+    "supported_formats": { "min_inclusive": 46, "max_inclusive": 99 }
+  }
+}

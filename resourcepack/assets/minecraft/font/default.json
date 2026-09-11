@@ -1,0 +1,50 @@
+{
+  "providers": [
+    {
+      "type": "reference",
+      "id": "minecraft:include/default"
+    },
+    {
+      "type": "bitmap",
+      "file": "rarsmp:font/mouse_left.png",
+      "ascent": 8,
+      "height": 10,
+      "chars": ["\uE001"]
+    },
+    {
+      "type": "bitmap",
+      "file": "rarsmp:font/mouse_right.png",
+      "ascent": 8,
+      "height": 10,
+      "chars": ["\uE002"]
+    },
+    {
+      "type": "bitmap",
+      "file": "rarsmp:font/mouse_both.png",
+      "ascent": 8,
+      "height": 10,
+      "chars": ["\uE003"]
+    },
+    {
+      "type": "bitmap",
+      "file": "rarsmp:font/mouse_shift.png",
+      "ascent": 8,
+      "height": 10,
+      "chars": ["\uE004"]
+    },
+    {
+      "type": "bitmap",
+      "file": "rarsmp:font/key.png",
+      "ascent": 8,
+      "height": 10,
+      "chars": ["\uE005"]
+    },
+    {
+      "type": "bitmap",
+      "file": "rarsmp:font/crate.png",
+      "ascent": 8,
+      "height": 10,
+      "chars": ["\uE006"]
+    }
+  ]
+}

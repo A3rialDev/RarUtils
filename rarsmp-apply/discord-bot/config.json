@@ -1,0 +1,8 @@
+{
+  "token": "PASTE_YOUR_BOT_TOKEN_HERE",
+  "guildId": "PASTE_YOUR_SERVER_ID_HERE",
+  "port": 8130,
+  "secret": "c139f5e4075c8ab404dc7a0ece6768de9c71767881d08c7d",
+  "helperRoleName": "Helper",
+  "trialDurationText": "2 weeks"
+}

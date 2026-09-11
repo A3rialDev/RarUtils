@@ -3,6 +3,8 @@ package net.rarsmp.rarutils.tpa.command;
 import net.rarsmp.rarutils.RarUtils;
 import net.rarsmp.rarutils.tpa.TpaType;
 import net.rarsmp.rarutils.util.MessageUtil;
+import net.rarsmp.rarutils.util.PlayerCommandAccess;
+import net.rarsmp.rarutils.util.SpoofPlayerUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -14,7 +16,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
 
 public final class TpaHereCommand implements CommandExecutor, TabCompleter {
 
@@ -30,7 +31,7 @@ public final class TpaHereCommand implements CommandExecutor, TabCompleter {
             MessageUtil.sendFeature(sender, plugin.getTpaConfig(), "player-only");
             return true;
         }
-        if (!player.hasPermission("rarutils.tpahere")) {
+        if (!PlayerCommandAccess.canUse(player, plugin, "rarutils.tpahere", "tpahere")) {
             MessageUtil.sendFeature(player, plugin.getTpaConfig(), "no-permission");
             return true;
         }
@@ -53,6 +54,12 @@ public final class TpaHereCommand implements CommandExecutor, TabCompleter {
 
         Player target = Bukkit.getPlayer(args[0]);
         if (target == null || !target.isOnline()) {
+            var bot = SpoofPlayerUtil.find(plugin, args[0]);
+            if (bot != null) {
+                MessageUtil.sendFeature(player, plugin.getTpaConfig(), "request-sent-tpahere",
+                        "{player}", bot.name());
+                return true;
+            }
             MessageUtil.sendFeature(player, plugin.getTpaConfig(), "player-not-found");
             return true;
         }
@@ -68,11 +75,7 @@ public final class TpaHereCommand implements CommandExecutor, TabCompleter {
     @Override
     public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String alias, @NotNull String[] args) {
         if (args.length == 1) {
-            String prefix = args[0].toLowerCase(Locale.ROOT);
-            return Bukkit.getOnlinePlayers().stream()
-                    .map(Player::getName)
-                    .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(prefix))
-                    .toList();
+            return SpoofPlayerUtil.matchNames(plugin, args[0]);
         }
         return Collections.emptyList();
     }

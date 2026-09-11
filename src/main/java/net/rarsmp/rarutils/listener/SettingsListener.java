@@ -3,7 +3,7 @@ package net.rarsmp.rarutils.listener;
 import net.rarsmp.rarutils.RarUtils;
 import net.rarsmp.rarutils.gui.SettingsGuiLayout;
 import net.rarsmp.rarutils.settings.SettingsHolder;
-import net.rarsmp.rarutils.util.MessageDelivery;
+import net.rarsmp.rarutils.util.GuiUtil;
 import net.rarsmp.rarutils.util.MessageUtil;
 import net.rarsmp.rarutils.util.SoundUtil;
 import org.bukkit.configuration.ConfigurationSection;
@@ -36,9 +36,9 @@ public final class SettingsListener implements Listener {
 
         FileConfiguration config = plugin.getSettingsConfig();
         int slot = event.getSlot();
-        int previousSlot = controlSlot(config, "previous-page", 45);
+        int previousSlot = controlSlot(config, "previous-page", 48);
         int infoSlot = controlSlot(config, "information", 49);
-        int nextSlot = controlSlot(config, "next-page", 53);
+        int nextSlot = controlSlot(config, "next-page", 50);
 
         String settingKey = plugin.getSettingsGuiService().settingKeyForSlot(holder.page(), slot);
 
@@ -49,45 +49,80 @@ public final class SettingsListener implements Listener {
         if (slot != previousSlot && slot != nextSlot && settingKey == null) {
             return;
         }
+        if (!GuiUtil.hasTopInventoryItem(event)) {
+            return;
+        }
 
         SoundUtil.play(player, config, "ui-click");
 
         if (slot == previousSlot && holder.page() > 0) {
             SoundUtil.play(player, config, "page-turn");
-            plugin.getSettingsGuiService().open(player, holder.page() - 1);
+            reopen(player, holder, holder.page() - 1);
             return;
         }
         if (slot == nextSlot && hasNextPage(holder)) {
             SoundUtil.play(player, config, "page-turn");
-            plugin.getSettingsGuiService().open(player, holder.page() + 1);
+            reopen(player, holder, holder.page() + 1);
             return;
         }
-        if (settingKey != null && SettingsGuiLayout.isStatusSlot(config, holder.page(), slot)) {
-            toggleSetting(player, settingKey, holder.page());
+        if (settingKey != null) {
+            toggleSetting(player, holder, settingKey, holder.page());
         }
     }
 
-    private void toggleSetting(Player player, String settingKey, int page) {
-        FileConfiguration config = plugin.getSettingsConfig();
-
-        boolean enabled = plugin.getPlayerSettingsService().toggle(player, settingKey);
-
-        String messageKey = enabled ? settingKey + "-enabled" : settingKey + "-disabled";
-        sendToggleMessage(player, config, settingKey, messageKey);
-
-        plugin.getSettingsGuiService().open(player, page);
+    private void reopen(Player player, SettingsHolder holder, int page) {
+        plugin.getSettingsGuiService().open(
+                player,
+                holder.editingOther() ? holder.resolveTarget(player) : null,
+                holder.editingOther() ? holder.resolveTargetName(player) : null,
+                page);
     }
 
-    private void sendToggleMessage(Player player, FileConfiguration config, String settingKey, String messageKey) {
-        ConfigurationSection messageSection = config.getConfigurationSection("messages." + messageKey);
-        String prefix = plugin.getSettingsGuiService().prefixForSetting(settingKey);
-        String body = messageSection != null
-                ? messageSection.getString("message", "{prefix} &fSetting updated.")
-                : "{prefix} &fSetting updated.";
-        MessageDelivery delivery = messageSection != null
-                ? MessageDelivery.fromConfig(messageSection.getString("delivery", "BOTH"))
-                : MessageDelivery.BOTH;
-        MessageUtil.sendPrefixed(player, prefix, body, delivery);
+    private void toggleSetting(Player player, SettingsHolder holder, String settingKey, int page) {
+        FileConfiguration config = plugin.getSettingsConfig();
+
+        boolean enabled = plugin.getPlayerSettingsService().toggle(holder.resolveTarget(player), settingKey);
+
+        String messageKey = enabled ? settingKey + "-enabled" : settingKey + "-disabled";
+        MessageUtil.sendSettingToggle(player, plugin.getSettingsGuiService().prefixForSetting(settingKey),
+                enabled, config, messageKey);
+
+        if ("scoreboards".equals(settingKey) && plugin.getTabService() != null) {
+            plugin.getTabService().setScoreboardVisible(player, enabled);
+        }
+        if (plugin.getNameTagService() instanceof net.rarsmp.rarutils.nametag.NameTagService nameTagService) {
+            if ("nametag-visibility".equals(settingKey)) {
+                nameTagService.refreshSelfVisibility(player);
+            }
+            if ("name-scrambling".equals(settingKey)) {
+                nameTagService.refreshAppearance(player);
+            }
+        }
+        if ("random-coords".equals(settingKey) && plugin.getRandomCoordsService() != null) {
+            if (enabled) {
+                plugin.getRandomCoordsService().refreshOffset(player);
+            } else {
+                plugin.getRandomCoordsService().clear(player.getUniqueId());
+            }
+        }
+        if (("tpauto".equals(settingKey) || "teleport-request".equals(settingKey))
+                && plugin.getTpaRequestService() != null) {
+            Player target = plugin.getServer().getPlayer(holder.resolveTarget(player));
+            if (target != null && target.isOnline()) {
+                plugin.getTpaRequestService().toggleAutoAccept(target, enabled);
+            } else {
+                plugin.getTpaRequestService().setAutoAccept(holder.resolveTarget(player), enabled);
+            }
+            // Keep both setting keys in sync for backward compatibility.
+            plugin.getPlayerSettingsService().setEnabled(holder.resolveTarget(player), "tpauto", enabled);
+            plugin.getPlayerSettingsService().setEnabled(holder.resolveTarget(player), "teleport-request", enabled);
+        }
+
+        plugin.getSettingsGuiService().open(
+                player,
+                holder.editingOther() ? holder.resolveTarget(player) : null,
+                holder.editingOther() ? holder.resolveTargetName(player) : null,
+                page);
     }
 
     private boolean hasNextPage(SettingsHolder holder) {

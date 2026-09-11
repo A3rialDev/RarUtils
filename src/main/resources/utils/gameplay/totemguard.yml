@@ -1,0 +1,75 @@
+# RarUtils — TotemGuard-style AutoTotem detection (native, inspired by Bram1903/TotemGuard)
+# Detects auto-totem mods: impossible re-totem speed, impossible click consistency,
+# suspicious packet sequences and interactions during inventory close.
+
+prefix: '&#FF0000&lANTICHEAT &7▶'
+
+enabled: true
+bypass-permission: rarutils.totemguard.bypass
+# Skip Bedrock players (Geyser username prefix) — different input model, false positive risk
+geyser-prefix: '.'
+# Subtract player ping from measured re-totem times
+ping-compensation: true
+
+checks:
+  # A — re-totem faster than humanly possible (pop -> totem back in offhand)
+  retotem-time:
+    enabled: true
+    # Below this many ms (after ping compensation) = flag
+    min-ms: 220
+    vl: 3
+  # D — totem click almost instantly after the pop packet (suspicious sequence)
+  packet-sequence:
+    enabled: true
+    min-ms: 75
+    vl: 4
+  # B — impossible consistency: standard deviation of re-totem times too low
+  low-standard-deviation:
+    enabled: true
+    min-samples: 4
+    # Humans vary by 50ms+; bots are metronomes
+    max-deviation-ms: 20
+    vl: 3
+  # E — impossible low outlier: fastest re-totem in the sample window
+  low-outlier:
+    enabled: true
+    min-samples: 4
+    min-ms: 120
+    vl: 2
+  # F — totem moved while the inventory was just closed (client desync = mod clicks)
+  inventory-close:
+    enabled: true
+    window-ms: 50
+    vl: 4
+  # Off-hand F-key swap immediately after pop (hotbar auto-swap mods)
+  swap-sequence:
+    enabled: true
+    min-ms: 75
+    vl: 3
+
+# Violation level decays over time so legit players never accumulate
+vl-decay:
+  amount: 1
+  interval-seconds: 30
+
+# Flag into /sus (silent, staff monitor)
+flag-sus: true
+
+# Staff alert per flag
+alerts:
+  enabled: true
+  permission: rarutils.totemguard.notify
+  message: '{prefix} &f{player} &7failed &#FF0000AutoTotem{check} &7({detail}&7) &7[&#FF0000{vl}&7]'
+
+# Auto punish through RarUtils punishment system (strict)
+auto-punish:
+  enabled: true
+  staff-name: Anticheat
+  cooldown-ms: 60000
+  kick:
+    min-vl: 6
+    reason: 'Suspicious totem usage'
+  ban:
+    min-vl: 14
+    duration: 7d
+    reason: 'AutoTotem (unfair advantage)'

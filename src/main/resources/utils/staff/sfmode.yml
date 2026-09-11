@@ -1,0 +1,87 @@
+# RarUtils — /sfmode stream-safe command tab hiding
+# Hides staff commands from tab completion while streaming; typed commands still work with your permissions.
+
+prefix: '&#FF5555&lSF MODE &#888888▶'
+use-permission: rarutils.owner.sfmode
+
+sounds:
+  toggle: UI_BUTTON_CLICK
+  volume: 0.8
+  pitch: 1.0
+
+messages:
+  enabled:
+    delivery: ACTIONBAR
+    message: '{prefix} &#FF5555Owner mode on — commands hidden from tab on stream'
+  disabled:
+    delivery: ACTIONBAR
+    message: '{prefix} &#b5ff00Owner mode off — tab commands visible again'
+  no-permission:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Only server owners can use this.'
+
+# Commands still shown in tab while sfmode is on (safe / public commands).
+# Defaults mirror commandblocker always-allowed; add sfmode so you can toggle off.
+tab-visible:
+  - help
+  - ?
+  - list
+  - me
+  - msg
+  - tell
+  - w
+  - whisper
+  - reply
+  - r
+  - spawn
+  - afk
+  - shards
+  - gems
+  - home
+  - tpa
+  - tpaccept
+  - tpdeny
+  - rules
+  - discord
+  - dc
+  - store
+  - ranks
+  - buy
+  - media
+  - links
+  - settings
+  - tpauto
+  - tags
+  - chatcolors
+  - chatcolor
+  - cc
+  - quests
+  - rewards
+  - leaderboards
+  - lb
+  - shardshop
+  - gemshop
+  - tagshop
+  - rtp
+  - rtpqueue
+  - stats
+  - statistics
+  - shop
+  - sell
+  - worth
+  - money
+  - pay
+  - warps
+  - warp
+  - guide
+  - coinflip
+  - duel
+  - bounties
+  - bounty
+  - homes
+  - tpahere
+  - tpadeny
+  - tpacancel
+  - hidechat
+  - togglemsg
+  - sfmode

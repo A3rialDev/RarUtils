@@ -47,6 +47,11 @@ public final class RtpGuiListener implements Listener {
             return;
         }
 
+        if (event.getSlot() == plugin.getRtpGuiService().mainCloseSlot()) {
+            closeFully(player);
+            return;
+        }
+
         RtpTargetWorld type = plugin.getRtpGuiService().typeForSlot(event.getSlot());
         if (type == null) {
             return;
@@ -56,6 +61,20 @@ public final class RtpGuiListener implements Listener {
             plugin.getRtpGuiService().markNavigating(player);
             plugin.getRtpGuiService().openOverworldRegions(player);
             return;
+        }
+
+        if (type == RtpTargetWorld.SPAWN) {
+            // Only the spawn-point flavour uses the hardcoded spawn teleport; a STATIC
+            // spawn item (e.g. "OVERWORLD 0,0") goes through the normal RTP pipeline.
+            net.rarsmp.rarutils.rtp.RtpRegionSettings spawnRegion =
+                    net.rarsmp.rarutils.rtp.RtpRegionSettings.fromConfig(plugin.getRtpConfig(), RtpTargetWorld.SPAWN);
+            if (spawnRegion == null || !spawnRegion.isStaticMode()) {
+                if (plugin.getRtpTeleportService() != null) {
+                    plugin.getRtpTeleportService().enqueueHardcodedSpawnTeleport(player);
+                }
+                closeFully(player);
+                return;
+            }
         }
 
         beginTeleport(player, type, null);

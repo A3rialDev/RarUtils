@@ -1,6 +1,7 @@
 package net.rarsmp.rarutils.invsee;
 
 import net.rarsmp.rarutils.RarUtils;
+import net.rarsmp.rarutils.util.GuiUtil;
 import net.rarsmp.rarutils.util.MessageUtil;
 import net.rarsmp.rarutils.util.SoundUtil;
 import org.bukkit.Bukkit;
@@ -110,6 +111,31 @@ public final class InvSeeListener implements Listener {
         }
     }
 
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onInventoryClickSync(InventoryClickEvent event) {
+        if (!(event.getInventory().getHolder() instanceof InvSeeHolder holder)) {
+            return;
+        }
+        scheduleInvSeeSync(event.getInventory(), holder);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onInventoryDragSync(InventoryDragEvent event) {
+        if (!(event.getInventory().getHolder() instanceof InvSeeHolder holder)) {
+            return;
+        }
+        scheduleInvSeeSync(event.getInventory(), holder);
+    }
+
+    private void scheduleInvSeeSync(org.bukkit.inventory.Inventory gui, InvSeeHolder holder) {
+        plugin.getServer().getScheduler().runTask(plugin, () -> {
+            Player target = Bukkit.getPlayer(holder.targetUuid());
+            if (target != null && target.isOnline()) {
+                PlayerInventoryLayout.copyFromGui(gui, target);
+            }
+        });
+    }
+
     private void handleInvSeeClick(InventoryClickEvent event) {
         int rawSlot = event.getRawSlot();
         if (rawSlot >= 0 && rawSlot < PlayerInventoryLayout.GUI_SIZE && !PlayerInventoryLayout.isMappedGuiSlot(rawSlot)) {
@@ -118,12 +144,21 @@ public final class InvSeeListener implements Listener {
         }
         if (event.isShiftClick() && event.getClickedInventory() != event.getView().getTopInventory()) {
             event.setCancelled(true);
+            return;
+        }
+        if (event.getClickedInventory() == event.getView().getBottomInventory()
+                && event.getWhoClicked() instanceof Player viewer
+                && viewer.getUniqueId().equals(((InvSeeHolder) event.getInventory().getHolder()).targetUuid())) {
+            event.setCancelled(true);
         }
     }
 
     private void handleRollbackClick(InventoryClickEvent event, Player staff, InvRollbackHolder holder) {
         event.setCancelled(true);
         if (event.getClickedInventory() == null || event.getClickedInventory() != event.getView().getTopInventory()) {
+            return;
+        }
+        if (!GuiUtil.hasTopInventoryItem(event)) {
             return;
         }
 

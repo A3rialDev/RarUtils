@@ -45,8 +45,98 @@ public final class RarUtilsReloadCommand implements CommandExecutor, TabComplete
             case "move" -> handleMove(sender, args);
             case "state" -> handleState(sender);
             case "crossserver" -> handleCrossServer(sender, args);
+            case "theme" -> handleTheme(sender, args);
+            case "prefix" -> handlePrefix(sender, args);
             default -> {
                 PluginMessages.send(plugin, sender, "rarutils-usage");
+                yield true;
+            }
+        };
+    }
+
+    private boolean handleTheme(CommandSender sender, String[] args) {
+        if (!sender.hasPermission("rarutils.theme.manage")) {
+            PluginMessages.send(plugin, sender, "no-permission");
+            return true;
+        }
+        var theme = plugin.getThemeService();
+        if (theme == null) {
+            sender.sendMessage(TextUtil.parse(plugin.getMessagesConfig().getString("prefix", "")
+                    + " &cTheme service is unavailable."));
+            return true;
+        }
+        if (args.length < 2) {
+            sender.sendMessage(TextUtil.parse(plugin.getMessagesConfig().getString("prefix", "")
+                    + " &#AAAAAAUsage: &#55aaff/rarutils theme &#FFFFFF<enable|revert|status>"));
+            return true;
+        }
+        return switch (args[1].toLowerCase(Locale.ROOT)) {
+            case "enable", "on" -> {
+                theme.enable(sender);
+                yield true;
+            }
+            case "revert", "disable", "off" -> {
+                if (args.length < 3) {
+                    sender.sendMessage(TextUtil.parse(plugin.getMessagesConfig().getString("prefix", "")
+                            + " &#AAAAAAUsage: &#55aaff/rarutils theme revert &#FFFFFF<pin>"));
+                    yield true;
+                }
+                yield theme.disableWithPin(sender, args[2]);
+            }
+            case "status" -> {
+                String state = theme.enabled() ? "&#FF8C42enabled" : "&#888888disabled (default colors)";
+                sender.sendMessage(TextUtil.parse(plugin.getMessagesConfig().getString("prefix", "")
+                        + " &7Orange theme is " + state + "&7."));
+                yield true;
+            }
+            default -> {
+                sender.sendMessage(TextUtil.parse(plugin.getMessagesConfig().getString("prefix", "")
+                        + " &#AAAAAAUsage: &#55aaff/rarutils theme &#FFFFFF<enable|revert|status>"));
+                yield true;
+            }
+        };
+    }
+
+    private boolean handlePrefix(CommandSender sender, String[] args) {
+        if (!sender.hasPermission("rarutils.theme.manage")) {
+            PluginMessages.send(plugin, sender, "no-permission");
+            return true;
+        }
+        var theme = plugin.getThemeService();
+        if (theme == null) {
+            sender.sendMessage(TextUtil.parse(plugin.getMessagesConfig().getString("prefix", "")
+                    + " &cTheme service is unavailable."));
+            return true;
+        }
+        if (args.length < 2) {
+            sender.sendMessage(TextUtil.parse(plugin.getMessagesConfig().getString("prefix", "")
+                    + " &#AAAAAAUsage: &#55aaff/rarutils prefix &#FFFFFF<enable|revert|status>"));
+            return true;
+        }
+        return switch (args[1].toLowerCase(Locale.ROOT)) {
+            case "enable", "on" -> {
+                theme.enablePrefixes(sender);
+                yield true;
+            }
+            case "revert", "disable", "off" -> {
+                if (args.length < 3) {
+                    sender.sendMessage(TextUtil.parse(plugin.getMessagesConfig().getString("prefix", "")
+                            + " &#AAAAAAUsage: &#55aaff/rarutils prefix revert &#FFFFFF<pin>"));
+                    yield true;
+                }
+                yield theme.disablePrefixesWithPin(sender, args[2]);
+            }
+            case "status" -> {
+                String state = theme.prefixesEnabled()
+                        ? "&#888888hidden (no feature tags)"
+                        : "&#55FF55visible (default tags)";
+                sender.sendMessage(TextUtil.parse(plugin.getMessagesConfig().getString("prefix", "")
+                        + " &7Message prefixes are " + state + "&7."));
+                yield true;
+            }
+            default -> {
+                sender.sendMessage(TextUtil.parse(plugin.getMessagesConfig().getString("prefix", "")
+                        + " &#AAAAAAUsage: &#55aaff/rarutils prefix &#FFFFFF<enable|revert|status>"));
                 yield true;
             }
         };
@@ -175,7 +265,13 @@ public final class RarUtilsReloadCommand implements CommandExecutor, TabComplete
             return Collections.emptyList();
         }
         if (args.length == 1) {
-            return filter(List.of("reload", "move", "state", "crossserver"), args[0]);
+            return filter(List.of("reload", "move", "state", "crossserver", "theme", "prefix"), args[0]);
+        }
+        if (args.length == 2 && args[0].equalsIgnoreCase("theme")) {
+            return filter(List.of("enable", "revert", "status"), args[1]);
+        }
+        if (args.length == 2 && args[0].equalsIgnoreCase("prefix")) {
+            return filter(List.of("enable", "revert", "status"), args[1]);
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("move")) {
             List<String> servers = new ArrayList<>(plugin.getProxyServerNames());

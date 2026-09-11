@@ -1,0 +1,25 @@
+# RarUtils — Feather client integration (requires the FeatherServerAPI plugin)
+# https://docs.feathermc.com/
+
+enabled: true
+
+# Custom background behind this server's entry in the Feather multiplayer list.
+# PNG only — recommended 909x102, max 1009x202 / 512KB.
+server-list-background:
+  enabled: true
+  file: backgrounds/server-background.png
+  # Optional higher-res source; if unset, `file` is used as the source image.
+  source-file: ''
+  # Lower = less zoom/stretch when fitting the banner (was 1.12 in old branding script).
+  scale-multiplier: 1.0
+  # 1.0 = full brightness, lower = slightly dimmer.
+  brightness: 0.90
+
+# Discord Rich Presence for players on Feather. Shows as "Playing Minecraft"
+# with the image, then details on top and state under it.
+discord:
+  enabled: true
+  image: 'https://panel.valoriaffa.net/rarsmp-logo.png'
+  image-text: 'RarSMP'
+  details: 'Playing RarSMP'
+  state: 'Join us at rarsmp.net'

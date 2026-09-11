@@ -1,0 +1,123 @@
+# RarUtils — portal zones (/zone)
+
+prefix: '&#AA55FF&lPORTAL &7▶'
+accent: '&#AA55FF'
+
+sounds:
+  volume: 1.0
+  pitch: 1.0
+  ui-click:
+    sound: UI_BUTTON_CLICK
+    volume: 0.7
+    pitch: 0.7
+  countdown-tick:
+    sound: ENTITY_ENDERMAN_TELEPORT
+    volume: 1.0
+    pitch: 1.0
+  teleport-success:
+    sound: ENTITY_ENDERMAN_TELEPORT
+    volume: 1.0
+    pitch: 1.0
+
+teleport:
+  countdown: 5
+  cooldown-seconds: 3
+
+wand:
+  material: BLAZE_ROD
+  name: '&#AA55FF&lPORTAL WAND'
+  lore:
+    - '&8Portal Zones'
+    - '&7'
+    - '&#AA55FFInformation:'
+    - '&fLeft-click: position 1'
+    - '&fRight-click: position 2'
+    - '&7'
+    - '&#FFFF00Use &f/zone create <name>'
+
+messages:
+  pos1-set:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAPosition 1 set to &#FFFFFF{x}&#AAAAAA, &#FFFFFF{y}&#AAAAAA, &#FFFFFF{z}'
+  pos2-set:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAPosition 2 set to &#FFFFFF{x}&#AAAAAA, &#FFFFFF{y}&#AAAAAA, &#FFFFFF{z}'
+  no-selection:
+    delivery: CHAT
+    message: '{prefix} &cSet both positions with the portal wand first.'
+  zone-created:
+    delivery: BOTH
+    message: '{prefix} &#AAAAAAPortal zone &#AA55FF{name} &#AAAAAAhas been created.'
+  zone-deleted:
+    delivery: BOTH
+    message: '{prefix} &#AAAAAAPortal zone &#AA55FF{name} &#AAAAAAhas been deleted.'
+  zone-not-found:
+    delivery: CHAT
+    message: '{prefix} &cPortal zone &f{name} &cdoes not exist.'
+  command-set:
+    delivery: BOTH
+    message: '{prefix} &#AAAAAACommand for &#AA55FF{name} &#AAAAAAset to &#FFFFFF/{command}'
+  invalid-command:
+    delivery: CHAT
+    message: '{prefix} &cOnly RTP, warp, and AFK commands are allowed.'
+  no-command:
+    delivery: CHAT
+    message: '{prefix} &cThis portal has no command configured.'
+  countdown:
+    delivery: ACTIONBAR
+    message: '&7Teleporting in &#FF8900{seconds}s'
+  already-teleporting:
+    delivery: ACTIONBAR
+    message: '&cYou are already teleporting.'
+  player-only:
+    delivery: CHAT
+    message: '{prefix} &cOnly players can use this command.'
+  no-permission:
+    delivery: CHAT
+    message: '{prefix} &cYou do not have permission to use this.'
+  usage-zone:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAUsage: &#AA55FF/zone &#FFFFFF<wand|create|set|settings|delete|list>'
+
+settings-gui:
+  title: '&8Portal Zone Settings'
+  size: 27
+  info-slot: 4
+  countdown-slot: 13
+  close-slot: 18
+  info:
+    material: NETHER_STAR
+    name: '&#AA55FF&l{zone}'
+    lore:
+      - '&8Portal Zone'
+      - '&7'
+      - '&#AA55FFInformation:'
+      - '&fCommand: &#FFFFFF/{command}'
+      - '&fCountdown: &#FFFFFF{countdown}'
+  countdown:
+    enabled:
+      material: LIME_DYE
+      name: '&#b5ff00&lCOUNTDOWN'
+      lore:
+        - '&8Portal Zone'
+        - '&7'
+        - '&#b5ff00Information:'
+        - '&fPlayers wait before the command runs'
+        - '&fState: &#b5ff00Enabled'
+    disabled:
+      material: RED_DYE
+      name: '&#FF5555&lCOUNTDOWN'
+      lore:
+        - '&8Portal Zone'
+        - '&7'
+        - '&#FF5555Information:'
+        - '&fCommand runs instantly on entry'
+        - '&fState: &#FF5555Disabled'
+  close:
+    material: GUSTER_BANNER_PATTERN
+    name: '&#FF0000&lCLOSE'
+    lore:
+      - '&8Portal Zone'
+      - '&7'
+      - '&#FF6969Information:'
+      - '&fClick to close this menu'

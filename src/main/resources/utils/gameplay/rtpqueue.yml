@@ -1,0 +1,109 @@
+# RarUtils — /rtpqueue random-teleport PvP queue
+
+prefix: '&#FF6B22&lRTPQUEUE &#888888▶'
+accent: '&#FF6B22'
+
+settings:
+  countdown-seconds: 5
+  countdown-fade-in-ms: 500
+  countdown-fade-out-ms: 500
+  beam-height: 30
+  beam-duration-seconds: 3
+  sky-drop-height: 30
+  sky-drop-slow-falling-seconds: 3
+  player-separation: 14
+  flat-check-radius: 3
+  max-height-delta: 2
+  queue-join-cooldown-seconds: 3
+
+sounds:
+  volume: 1.0
+  pitch: 1.0
+  countdown-tick:
+    sound: BLOCK_NOTE_BLOCK_HAT
+    volume: 0.8
+    pitch: 1.0
+  ui-click:
+    sound: UI_BUTTON_CLICK
+    volume: 0.7
+    pitch: 0.7
+  ding:
+    sound: BLOCK_NOTE_BLOCK_PLING
+    volume: 1.0
+    pitch: 1.2
+
+messages:
+  player-only:
+    delivery: CHAT
+    message: '{prefix} &fOnly players can use this command.'
+  in-match:
+    delivery: CHAT
+    message: '{prefix} &fYou are already in an RTP queue match.'
+  requeue-left-match:
+    delivery: CHAT
+    message: '{prefix} &fYour previous match was ended - joining a new queue.'
+  requeue-in-combat:
+    delivery: CHAT
+    message: '{prefix} &cYou cannot re-queue while in combat!'
+  opponent-requeued:
+    delivery: CHAT
+    message: '{prefix} &f{player} &7left your match to re-queue.'
+  in-duel:
+    delivery: CHAT
+    message: '{prefix} &fYou cannot queue while in a duel.'
+  already-in-queue:
+    delivery: CHAT
+    message: '{prefix} &cYou are already in a queue.'
+  already-queued:
+    delivery: CHAT
+    message: '{prefix} &fYou are already in an RTP queue. &fClick that world again or use &f/rtpqueue leave'
+  join-cooldown:
+    delivery: CHAT
+    message: '{prefix} &cPlease wait &#FFFFFF{time}s &cbefore joining the queue again.'
+  not-queued:
+    delivery: CHAT
+    message: '{prefix} &fYou are not in an RTP queue.'
+  busy:
+    delivery: CHAT
+    message: '{prefix} &fYou cannot queue while teleporting.'
+  invalid-world:
+    delivery: CHAT
+    message: '{prefix} &fThat world cannot be used for RTP queue.'
+  world-closed:
+    delivery: CHAT
+    message: '{prefix} &fThe {accent}{world} &fqueue is closed.'
+  queue-waiting:
+    delivery: ACTIONBAR
+    message: '{prefix} {accent}{wait_time} &f for duel {leave_hint}'
+  leave-hint: '&7(/rtpqueue leave)'
+  queue-left:
+    delivery: CHAT
+    message: '{prefix} &fLeft the RTP queue.'
+  queue-added-actionbar:
+    delivery: ACTIONBAR
+    message: ''
+  queue-added:
+    delivery: CHAT
+    message: ''
+  queue-started-broadcast:
+    delivery: CHAT
+    message: '{prefix} {accent}{player} &fstarted an {accent}RTP Queue &fin {accent}{world}&f! &fUse {accent}/rtpqueue &fto join.'
+  queue-match:
+    delivery: CHAT
+    message: '{prefix} &fMatch found vs {accent}{player} &fin {accent}{world}&f!'
+  countdown-title:
+    delivery: TITLE
+    message: '{accent}&lRTPQUEUE'
+  countdown-subtitle:
+    delivery: TITLE
+    message: '&#FFFFFFTeleporting in &#FFFFFF{seconds}'
+  fight-title:
+    delivery: TITLE
+    message: '{accent}&lFIGHT!'
+
+gui:
+  title: '&8RTP Queue'
+  world-slots:
+    overworld: 11
+    nether: 13
+    end: 15

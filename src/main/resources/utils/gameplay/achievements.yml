@@ -1,0 +1,75 @@
+# RarUtils — toast "achievements" for using RarUtils commands.
+# Shown ONLY as the advancement popup (top right) — never in chat and never
+# in the advancements screen.
+#
+# Each trigger:
+#   commands: command names that fire it (no slash, no namespace)
+#   events:   internal event keys (e.g. rtp-success, warp-success, tpa-success)
+#   icon:     item material shown in the toast
+#   title:    toast text (supports & and &#RRGGBB colors)
+#   frame:    TASK (normal), GOAL (rounded), CHALLENGE (purple + fanfare sound)
+#   once:     true = only the first time ever per player (persisted)
+
+enabled: true
+
+triggers:
+  home:
+    commands: [sethome]
+    icon: RED_BED
+    title: '&aHome Sweet Home'
+    frame: TASK
+    once: true
+  adventurer:
+    events: [rtp-success]
+    icon: GRASS_BLOCK
+    title: '&aInto the Wild'
+    frame: TASK
+    once: true
+  free-shards:
+    commands: [freegems, freeshards, freerewards, freemoney]
+    icon: AMETHYST_SHARD
+    title: '&dFree Gems!'
+    frame: GOAL
+    once: true
+  duelist:
+    commands: [duel]
+    icon: IRON_SWORD
+    title: '&cDuelist'
+    frame: TASK
+    once: true
+  gambler:
+    commands: [coinflip]
+    icon: GOLD_NUGGET
+    title: '&6Feeling Lucky'
+    frame: TASK
+    once: true
+  merchant:
+    commands: [market, shop, sell]
+    icon: EMERALD
+    title: '&aMerchant'
+    frame: TASK
+    once: true
+  traveler:
+    events: [warp-success]
+    icon: ENDER_PEARL
+    title: '&5Traveler'
+    frame: TASK
+    once: true
+  social:
+    events: [tpa-success]
+    icon: ENDER_EYE
+    title: '&bBest Friends'
+    frame: TASK
+    once: true
+  bounty-hunter:
+    commands: [bounty, bounties]
+    icon: TNT
+    title: '&cBounty Hunter'
+    frame: CHALLENGE
+    once: true
+  kitted:
+    commands: [kit, kits]
+    icon: CHEST
+    title: '&eKitted Out'
+    frame: TASK
+    once: true

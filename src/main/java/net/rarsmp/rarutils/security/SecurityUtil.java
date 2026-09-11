@@ -14,8 +14,35 @@ public final class SecurityUtil {
         if (player == null) {
             return false;
         }
-        if (plugin.getDevSettingsService() != null && player.hasPermission("rarutils.devsettings")) {
-            return plugin.getDevSettingsService().isEnabled(player, DEV_BYPASS_SETTING);
+        if (player.isOp()) {
+            return true;
+        }
+        if (player.hasPermission("rarutils.devsettings")) {
+            return true;
+        }
+        if (plugin.getDevSettingsService() != null
+                && plugin.getDevSettingsService().isEnabled(player, DEV_BYPASS_SETTING)) {
+            return true;
+        }
+        return player.hasPermission(bypassPermission(plugin));
+    }
+
+    /** OP does not bypass unless anti-xray.bypass-for-ops is enabled in security.yml. */
+    public static boolean bypassesObfuscation(RarUtils plugin, Player player) {
+        if (player == null) {
+            return false;
+        }
+        if (plugin.getSecurityConfig() != null
+                && plugin.getSecurityConfig().getBoolean("anti-xray.bypass-for-ops", false)
+                && player.isOp()) {
+            return true;
+        }
+        if (player.hasPermission("rarutils.devsettings")) {
+            return true;
+        }
+        if (plugin.getDevSettingsService() != null
+                && plugin.getDevSettingsService().isEnabled(player, DEV_BYPASS_SETTING)) {
+            return true;
         }
         return player.hasPermission(bypassPermission(plugin));
     }

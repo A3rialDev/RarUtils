@@ -3,6 +3,7 @@ package net.rarsmp.rarutils.tpa.command;
 import net.rarsmp.rarutils.RarUtils;
 import net.rarsmp.rarutils.tpa.TpaRequest;
 import net.rarsmp.rarutils.util.MessageUtil;
+import net.rarsmp.rarutils.util.PlayerCommandAccess;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -30,7 +31,7 @@ public final class TpaCancelCommand implements CommandExecutor, TabCompleter {
             MessageUtil.sendFeature(sender, plugin.getTpaConfig(), "player-only");
             return true;
         }
-        if (!player.hasPermission("rarutils.tpacancel")) {
+        if (!PlayerCommandAccess.canUse(player, plugin, "rarutils.tpacancel", "tpacancel")) {
             MessageUtil.sendFeature(player, plugin.getTpaConfig(), "no-permission");
             return true;
         }

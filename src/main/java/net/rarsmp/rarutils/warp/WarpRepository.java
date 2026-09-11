@@ -1,23 +1,20 @@
 package net.rarsmp.rarutils.warp;
 
 import net.rarsmp.rarutils.RarUtils;
+import net.rarsmp.rarutils.storage.JdbcConnections;
 import net.rarsmp.rarutils.util.AsyncExecutor;
 
-import java.io.File;
-import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
 
 public final class WarpRepository {
 
-    private static final String CREATE = """
+    private static final String CREATE_SQLITE = """
             CREATE TABLE IF NOT EXISTS rarutils_warps (
                 name TEXT PRIMARY KEY,
                 server TEXT NOT NULL,
@@ -29,72 +26,95 @@ public final class WarpRepository {
                 pitch REAL NOT NULL
             )
             """;
+    private static final String CREATE_MYSQL = """
+            CREATE TABLE IF NOT EXISTS rarutils_warps (
+                name VARCHAR(64) PRIMARY KEY,
+                server VARCHAR(64) NOT NULL,
+                world VARCHAR(255) NOT NULL,
+                x DOUBLE NOT NULL,
+                y DOUBLE NOT NULL,
+                z DOUBLE NOT NULL,
+                yaw DOUBLE NOT NULL,
+                pitch DOUBLE NOT NULL
+            )
+            """;
 
     private final RarUtils plugin;
     private final AsyncExecutor asyncExecutor;
-    private final File databaseFile;
-    private Connection connection;
+    private final JdbcConnections jdbc;
 
     public WarpRepository(RarUtils plugin, AsyncExecutor asyncExecutor) {
         this.plugin = plugin;
         this.asyncExecutor = asyncExecutor;
-        String fileName = plugin.getDatabaseService().getConfig().getString("sqlite.file", "rarsmp.db");
-        this.databaseFile = new File(plugin.getDataFolder(), fileName);
+        this.jdbc = new JdbcConnections(plugin);
     }
 
     public void connect() throws Exception {
-        if (!databaseFile.getParentFile().exists()) {
-            databaseFile.getParentFile().mkdirs();
-        }
-        connection = DriverManager.getConnection("jdbc:sqlite:" + databaseFile.getAbsolutePath());
-        try (PreparedStatement statement = connection.prepareStatement(CREATE)) {
-            statement.executeUpdate();
-        }
+        jdbc.connect();
+        jdbc.run(connection -> {
+            try (PreparedStatement statement = connection.prepareStatement(
+                    jdbc.isMysql() ? CREATE_MYSQL : CREATE_SQLITE)) {
+                statement.executeUpdate();
+            }
+        });
     }
 
     public void close() {
-        if (connection != null) {
-            try {
-                connection.close();
-            } catch (Exception ex) {
-                plugin.getLogger().log(Level.WARNING, "Failed to close warp SQLite connection", ex);
-            }
-            connection = null;
-        }
+        jdbc.close();
     }
 
     public CompletableFuture<Collection<Warp>> loadAll() {
         return asyncExecutor.supplyAsync(() -> {
-            List<Warp> warps = new ArrayList<>();
-            try (PreparedStatement statement = connection.prepareStatement("SELECT * FROM rarutils_warps");
-                 ResultSet result = statement.executeQuery()) {
-                while (result.next()) {
-                    warps.add(read(result));
-                }
+            try {
+                return jdbc.query(connection -> {
+                    List<Warp> warps = new ArrayList<>();
+                    try (PreparedStatement statement = connection.prepareStatement("SELECT * FROM rarutils_warps");
+                         ResultSet result = statement.executeQuery()) {
+                        while (result.next()) {
+                            warps.add(read(result));
+                        }
+                    }
+                    return warps;
+                });
             } catch (Exception ex) {
                 plugin.getLogger().log(Level.SEVERE, "Failed to load warps", ex);
+                return List.of();
             }
-            return warps;
         });
     }
 
     public CompletableFuture<Void> saveWarp(Warp warp) {
         return asyncExecutor.supplyAsync(() -> {
-            String sql = """
-                    INSERT INTO rarutils_warps(name, server, world, x, y, z, yaw, pitch)
-                    VALUES(?, ?, ?, ?, ?, ?, ?, ?)
-                    ON CONFLICT(name) DO UPDATE SET
-                        server=excluded.server,
-                        world=excluded.world,
-                        x=excluded.x,
-                        y=excluded.y,
-                        z=excluded.z,
-                        yaw=excluded.yaw,
-                        pitch=excluded.pitch
-                    """;
-            try (PreparedStatement statement = connection.prepareStatement(sql)) {
-                bind(statement, warp);
-                statement.executeUpdate();
+            try {
+                jdbc.run(connection -> {
+                    String sql = jdbc.isMysql() ? """
+                            INSERT INTO rarutils_warps(name, server, world, x, y, z, yaw, pitch)
+                            VALUES(?, ?, ?, ?, ?, ?, ?, ?)
+                            ON DUPLICATE KEY UPDATE
+                                server=VALUES(server),
+                                world=VALUES(world),
+                                x=VALUES(x),
+                                y=VALUES(y),
+                                z=VALUES(z),
+                                yaw=VALUES(yaw),
+                                pitch=VALUES(pitch)
+                            """ : """
+                            INSERT INTO rarutils_warps(name, server, world, x, y, z, yaw, pitch)
+                            VALUES(?, ?, ?, ?, ?, ?, ?, ?)
+                            ON CONFLICT(name) DO UPDATE SET
+                                server=excluded.server,
+                                world=excluded.world,
+                                x=excluded.x,
+                                y=excluded.y,
+                                z=excluded.z,
+                                yaw=excluded.yaw,
+                                pitch=excluded.pitch
+                            """;
+                    try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                        bind(statement, warp);
+                        statement.executeUpdate();
+                    }
+                });
             } catch (Exception ex) {
                 plugin.getLogger().log(Level.SEVERE, "Failed to save warp " + warp.getName(), ex);
             }
@@ -104,9 +124,14 @@ public final class WarpRepository {
 
     public CompletableFuture<Void> deleteWarp(String name) {
         return asyncExecutor.supplyAsync(() -> {
-            try (PreparedStatement statement = connection.prepareStatement("DELETE FROM rarutils_warps WHERE name = ?")) {
-                statement.setString(1, name.toLowerCase());
-                statement.executeUpdate();
+            try {
+                jdbc.run(connection -> {
+                    try (PreparedStatement statement = connection.prepareStatement(
+                            "DELETE FROM rarutils_warps WHERE name = ?")) {
+                        statement.setString(1, name.toLowerCase());
+                        statement.executeUpdate();
+                    }
+                });
             } catch (Exception ex) {
                 plugin.getLogger().log(Level.SEVERE, "Failed to delete warp " + name, ex);
             }

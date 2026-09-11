@@ -1,20 +1,20 @@
 # RarUtils — /rtp random teleport GUI
 
-prefix: '&#22ff5f&lRTP &#888888▶'
+prefix: '&#FF8900&lRTP &7▶'
 
 sounds:
   volume: 1.0
   pitch: 1.0
   countdown-tick:
-    sound: BLOCK_NOTE_BLOCK_PLING
-    volume: 0.8
+    sound: ENTITY_ENDERMAN_TELEPORT
+    volume: 1.0
     pitch: 1.0
   teleport-success:
     sound: ENTITY_ENDERMAN_TELEPORT
     volume: 1.0
     pitch: 1.0
   teleport-cancel:
-    sound: ENTITY_VILLAGER_NO
+    sound: ENTITY_ITEM_BREAK
     volume: 1.0
     pitch: 1.0
   already-teleporting:
@@ -23,47 +23,86 @@ sounds:
     pitch: 1.0
 
 messages:
+  queued-added-actionbar:
+    delivery: ACTIONBAR
+    message: '&#FF8900You are in pos &#FFFFFF#{position} &#FF8900in the queue'
   queued:
-    delivery: CHAT
-    message: '{prefix} &#22ff5fYou are in queue position &f#{position}'
+    delivery: ACTIONBAR
+    message: '{prefix} &#b5ff00You are in pos &#FFFFFF#{position} &#b5ff00in the queue'
   countdown:
     delivery: ACTIONBAR
-    message: '{prefix} &7Teleporting in &#22ff5f{seconds}&#22ff5fs'
+    message: '&7Teleporting in &#FF8900{seconds}s'
+  countdown-overworld:
+    delivery: ACTIONBAR
+    message: '&7Teleporting in &#FF8900{seconds}s'
+  countdown-nether:
+    delivery: ACTIONBAR
+    message: '&7Teleporting in &#FF8900{seconds}s'
+  countdown-end:
+    delivery: ACTIONBAR
+    message: '&7Teleporting in &#FF8900{seconds}s'
+  countdown-spawn:
+    delivery: ACTIONBAR
+    message: '&7Teleporting in &#FF8900{seconds}s'
   cancel-moved:
     delivery: BOTH
-    message: '{prefix} &cTeleport cancelled. You moved.'
+    message: '{prefix} &cTeleport cancelled because you moved'
   success:
     delivery: BOTH
-    message: '{prefix} &7You have successfully teleported'
+    message: '{prefix} &7Teleported successfully'
+  success-overworld:
+    delivery: BOTH
+    message: '{prefix} &7Teleported successfully'
+  success-nether:
+    delivery: BOTH
+    message: '{prefix} &7Teleported successfully'
+  success-end:
+    delivery: BOTH
+    message: '{prefix} &7Teleported successfully'
+  success-spawn:
+    delivery: BOTH
+    message: '{prefix} &7Teleported successfully'
   already-teleporting:
     delivery: CHAT
-    message: '{prefix} &cYou are already teleporting.'
+    message: '{prefix} &cYou are already teleporting'
   cooldown:
     delivery: BOTH
     message: '{prefix} &cPlease wait &f{seconds}s &cbefore using RTP again'
   falling:
     delivery: BOTH
-    message: '{prefix} &cYou cannot RTP while falling.'
+    message: '{prefix} &cYou cannot RTP while falling'
+  blocked-in-afk:
+    delivery: BOTH
+    message: '{prefix} &cYou cannot RTP while in an AFK area'
   no-safe-location:
     delivery: CHAT
-    message: '{prefix} &cNo safe location could be found. Try again.'
+    message: '{prefix} &cNo safe location could be found try again'
   world-closed:
     delivery: BOTH
-    message: '{prefix} &cThe &f{world} &cis currently closed.'
+    message: '{prefix} &cThe &f{world} &cis currently closed'
   player-only:
     delivery: CHAT
-    message: '{prefix} &cOnly players can use this command.'
+    message: '{prefix} &cOnly players can use this command'
   no-permission:
     delivery: CHAT
-    message: '{prefix} &cYou do not have permission to use this.'
+    message: '{prefix} &cYou do not have permission to use this'
   transferring:
     delivery: BOTH
-    message: '{prefix} &#AAAAAATeleporting to &#22ff5f{region}&#AAAAAA...'
+    # Blank = no message; the countdown goes straight into the server switch.
+    message: ''
 
 cross-server:
-  preload-radius-chunks: 2
-  join-teleport-timeout-ms: 2500
+  enabled: false
+  # Chunks preloaded (and pinned) around the destination spot in every
+  # direction before the player arrives — bigger = less "Loading Terrain".
+  preload-radius-chunks: 5
+  # How long after the switch starts the arrival teleport is still honored.
+  # Must exceed the proxy transfer + "Reconfiguring" phase.
+  join-teleport-timeout-ms: 15000
   hide-during-teleport: true
+  # Briefly shrink the arriving player's view distance so the client needs only
+  # a few chunks to dismiss "Loading Terrain", then restore it (~4s later).
+  fast-view-distance: true
   # The destination server resolves the safe spot and preloads its chunks during
   # the countdown, then the player spawns directly there on arrival (no second
   # "Loading Terrain"). This is the max extra wait after the countdown if the
@@ -72,7 +111,7 @@ cross-server:
   prepare-timeout-ms: 3000
   # How long the destination keeps a prepared spot (and its chunks pinned)
   # waiting for the player to arrive before giving it up.
-  prepared-expiry-seconds: 30
+  prepared-expiry-seconds: 60
 
 gui:
   title: '&8Random Teleport'
@@ -81,27 +120,40 @@ gui:
 
   fillers:
     enabled: false
-    material: GRAY_STAINED_GLASS_PANE
+    material: BLACK_STAINED_GLASS_PANE
     name: ' '
+
+  close:
+    slot: 18
+    material: GUSTER_BANNER_PATTERN
+    name: '&#FF0000&lCLOSE'
+    lore:
+      - '&8Description'
+      - '&7'
+      - '&#FF6969Information:'
+      - '&fClick here to close'
+      - '&fthis menu'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to Close'
 
   items:
     overworld:
       enabled: true
-      opens-cross-server-gui: true
-      material: GRASS_BLOCK
+      opens-cross-server-gui: false
+      material: PLAYER_HEAD
+      # Grass Block head (minecraft-heads.com #50099)
+      texture: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMTZiYjlmYjk3YmE4N2NiNzI3Y2QwZmY0NzdmNzY5MzcwYmVhMTljY2JmYWZiNTgxNjI5Y2Q1NjM5ZjJmZWMyYiJ9fX0=
       slot: 11
-      name: '&#22ff5f&lOverworld'
+      min-radius: 1000
+      max-radius: 10000
+      name: '&#b5ff00&lOVERWORLD'
       lore:
-        - '&8Random Teleport'
+        - '&8Description'
         - '&7'
-        - '&#22ff5fInformation:'
-        - '&#EFEF22&#FFFFFFTeleport to a random safe location'
-        - '&#EFEF22&#FFFFFFin the overworld.'
-        - '&7'
-        - '&#22ff5f▸ &#AAAAAAPlayers &#22ff5f» &#22ff5f{players}'
-        - '&#22ff5f▸ &#AAAAAAPing &#22ff5f» &#22ff5f{ping}ms'
-        - '&7'
-        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to choose a region'
+        - '&#b5ff00Information:'
+        - '&7Teleports you randomly in the &#b5ff00&lOVERWORLD'
+        - '&7Between a radius of &#b5ff00{min-radius} &7to &#b5ff00{max-radius} &7Blocks'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to Teleport'
       radius: 5000
       send-to:
         type: WORLD
@@ -112,7 +164,7 @@ gui:
         close:
           slot: 22
           material: SKULL_BANNER_PATTERN
-          name: '&#FF0000&lClose'
+          name: '&#FF0000&lCLOSE'
           lore:
             - '&8Close'
             - '&7'
@@ -124,38 +176,41 @@ gui:
         regions:
           eu:
             slot: 11
-            name: '&#22ff5f&lEU'
+            name: '&#b5ff00&lEU'
             material: GRASS_BLOCK
             radius: 5000
             lore:
               - '&8Random Teleport'
               - '&7'
-              - '&#22ff5fInformation:'
-              - '&#EFEF22&#FFFFFFTeleport to a random safe location'
-              - '&#EFEF22&#FFFFFFin the EU overworld.'
+              - '&#b5ff00Information:'
+              - '&#b5ff00Teleport to a random safe location'
+              - '&#b5ff00in the EU overworld.'
               - '&7'
-              - '&#22ff5f▸ &#AAAAAAPlayers &#22ff5f» &#22ff5f{players}'
-              - '&#22ff5f▸ &#AAAAAAPing &#22ff5f» &#22ff5f{ping}ms'
+              - '&fPlayers: &f{players}'
+              - '&fPing: &#b5ff00{ping}ms'
               - '&7'
               - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to teleport'
             send-to:
               type: SERVER
+              # target = the destination's cross-server.server-name (database.yml)
+              # proxy  = the server's name in velocity.toml / bungee config
               target: survival-eu
+              proxy: survival-eu
               world: world
           na:
             slot: 13
-            name: '&#22ff5f&lNA'
+            name: '&#b5ff00&lNA'
             material: GRASS_BLOCK
             radius: 5000
             lore:
               - '&8Random Teleport'
               - '&7'
-              - '&#22ff5fInformation:'
-              - '&#EFEF22&#FFFFFFTeleport to a random safe location'
-              - '&#EFEF22&#FFFFFFin the NA overworld.'
+              - '&#b5ff00Information:'
+              - '&#b5ff00Teleport to a random safe location'
+              - '&#b5ff00in the NA overworld.'
               - '&7'
-              - '&#22ff5f▸ &#AAAAAAPlayers &#22ff5f» &#22ff5f{players}'
-              - '&#22ff5f▸ &#AAAAAAPing &#22ff5f» &#22ff5f{ping}ms'
+              - '&fPlayers: &f{players}'
+              - '&fPing: &#b5ff00{ping}ms'
               - '&7'
               - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to teleport'
             send-to:
@@ -164,18 +219,18 @@ gui:
               world: world
           asia:
             slot: 15
-            name: '&#22ff5f&lASIA'
+            name: '&#b5ff00&lASIA'
             material: GRASS_BLOCK
             radius: 5000
             lore:
               - '&8Random Teleport'
               - '&7'
-              - '&#22ff5fInformation:'
-              - '&#EFEF22&#FFFFFFTeleport to a random safe location'
-              - '&#EFEF22&#FFFFFFin the Asia overworld.'
+              - '&#b5ff00Information:'
+              - '&#b5ff00Teleport to a random safe location'
+              - '&#b5ff00in the Asia overworld.'
               - '&7'
-              - '&#22ff5f▸ &#AAAAAAPlayers &#22ff5f» &#22ff5f{players}'
-              - '&#22ff5f▸ &#AAAAAAPing &#22ff5f» &#22ff5f{ping}ms'
+              - '&fPlayers: &f{players}'
+              - '&fPing: &#b5ff00{ping}ms'
               - '&7'
               - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to teleport'
             send-to:
@@ -187,20 +242,19 @@ gui:
       enabled: true
       restriction-to-enter: true
       fallback-world: world
-      material: CRIMSON_NYLIUM
-      slot: 13
-      name: '&#FF6A00&lNether'
+      material: PLAYER_HEAD
+      texture: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvOTljNmEzNzhhNzJkYTE3NTgzMWM5Mzk0ZmE0NWViNzM0M2YzMWQ3ZDA1OGZhNzZhOWE2NDZiZTAwN2I3ODg4ZCJ9fX0=
+      slot: 12
+      min-radius: 500
+      max-radius: 2000
+      name: '&#ff0000&lNETHER'
       lore:
-        - '&8Random Teleport'
+        - '&8Description'
         - '&7'
-        - '&#FF6A00Information:'
-        - '&#EFEF22&#FFFFFFTeleport to a random safe location'
-        - '&#EFEF22&#FFFFFFin the nether.'
-        - '&7'
-        - '&#FF6A00▸ &#AAAAAAPlayers &#FF6A00» &#FF6A00{players}'
-        - '&#FF6A00▸ &#AAAAAAPing &#FF6A00» &#FF6A00{ping}ms'
-        - '&7'
-        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to teleport'
+        - '&#ff0000Information:'
+        - '&7Teleports you randomly in the &#ff0000&lNETHER'
+        - '&7Between a radius of &#ff0000{min-radius} &7to &#ff0000{max-radius} &7Blocks'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to Teleport'
       radius: 2000
       send-to:
         type: WORLD
@@ -211,20 +265,19 @@ gui:
       enabled: true
       restriction-to-enter: true
       fallback-world: world
-      material: END_STONE
-      slot: 15
-      name: '&#ffdd44&lEnd'
+      material: PLAYER_HEAD
+      texture: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZmJiZWMzNzJkZGI0ZjcwMzI2YzQwMWI5Y2U3NmMxNjY4NTQxYmU2MzgxOTBjZDEzZjMyYjE1MWVjMTgyNjUzZiJ9fX0=
+      slot: 13
+      min-radius: 1000
+      max-radius: 3000
+      name: '&#ffdd44&lEND'
       lore:
-        - '&8Random Teleport'
+        - '&8Description'
         - '&7'
         - '&#ffdd44Information:'
-        - '&#EFEF22&#FFFFFFTeleport to a random safe location'
-        - '&#EFEF22&#FFFFFFin the end.'
-        - '&7'
-        - '&#ffdd44▸ &#AAAAAAPlayers &#ffdd44» &#ffdd44{players}'
-        - '&#ffdd44▸ &#AAAAAAPing &#ffdd44» &#ffdd44{ping}ms'
-        - '&7'
-        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to teleport'
+        - '&7Teleports you randomly in the &#ffdd44&lEND'
+        - '&7Between a radius of &#ffdd44{min-radius} &7to &#ffdd44{max-radius} &7Blocks'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to Teleport'
       radius: 3000
       send-to:
         type: WORLD
@@ -232,37 +285,41 @@ gui:
         world: world_the_end
 
     spawn:
-      enabled: false
-      material: BEACON
-      slot: 22
-      name: '&#22ff5f&lSpawn'
-      lore:
-        - '&8Random Teleport'
-        - '&7'
-        - '&#22ff5fInformation:'
-        - '&#EFEF22&#FFFFFFTeleport to the server spawn.'
-        - '&7'
-        - '&#22ff5f▸ &#AAAAAAPlayers &#22ff5f» &#22ff5f{players}'
-        - '&#22ff5f▸ &#AAAAAAPing &#22ff5f» &#22ff5f{ping}ms'
-        - '&7'
-        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to teleport'
+      enabled: true
+      material: PLAYER_HEAD
+      # Grass Block head (minecraft-heads.com #50099)
+      texture: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMTZiYjlmYjk3YmE4N2NiNzI3Y2QwZmY0NzdmNzY5MzcwYmVhMTljY2JmYWZiNTgxNjI5Y2Q1NjM5ZjJmZWMyYiJ9fX0=
+      slot: 15
       mode: STATIC
-      radius: 0
       static:
         x: 0.5
-        y: 64.0
+        y: 118
         z: 0.5
-        yaw: 0.0
-        pitch: 0.0
+      name: '&#b5ff00&lOVERWORLD 0,0'
+      lore:
+        - '&8Description'
+        - '&7'
+        - '&#b5ff00Information:'
+        - '&7Teleports you to &#b5ff00&l0, 118, 0'
+        - '&7in the &#b5ff00&lOVERWORLD'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to Teleport'
+      radius: 0
       send-to:
         type: WORLD
-        target: survival
         world: world
 
 teleport:
   countdown: 5
   cooldown: 30
   max-tries: 40
+  # Teleport above build height first so the client dismisses "Loading Terrain"
+  # instantly, then drop with a same-dimension teleport (no loading screen).
+  sky-join: true
+  # Chunks preloaded around the landing spot before the player arrives.
+  preload-radius-chunks: 3
   queue:
     max-concurrent: 1
     min-interval-ms: 750
+    # After countdown / while still searching for a safe spot (or waiting in the RTP
+    # queue), show a one-time orange actionbar excuse if RTP is taking longer than usual.
+    stuck-at-one-after-seconds: 5

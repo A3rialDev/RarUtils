@@ -1,0 +1,240 @@
+# RarUtils — security monitor hub GUI
+
+prefix: '&#cc2ffa&lMONITOR &#888888▶'
+
+sounds:
+  open: UI_BUTTON_CLICK
+  ui-click: UI_BUTTON_CLICK
+  volume: 1.0
+  pitch: 1.2
+
+messages:
+  usage: '{prefix} &fUsage: &7/monitor &a<player>'
+  player-only: '{prefix} &#FF0000Only players can use this command.'
+  no-permission: '{prefix} &#FF0000You do not have permission.'
+  player-not-found: '{prefix} &#FF0000Player not found.'
+  multiple-players: '{prefix} &#FF0000Multiple players match that name.'
+  target-offline: '{prefix} &#FF0000That player must be online for invsee.'
+  no-alts: '{prefix} &fNo linked accounts found for &a{player}'
+  alts-header: '{prefix} &fLinked accounts for &a{player}'
+  no-team: 'None'
+  team-info: '{prefix} &fTeam for &a{player}&7: &#FF9500{team}'
+
+gui:
+  size: 54
+  title: '&8Monitor: &f{player}'
+  head-slot: 4
+  colors:
+    accent: cc2ffa
+  head:
+    material: PLAYER_HEAD
+    name: '&#cc2ffa&l{player}'
+    lore:
+      - '&8Security Monitor'
+      - '&7'
+      - '&#FFFF00Information:'
+      - '&fReview all security data'
+      - '&ffor this player in one place'
+      - '&7'
+      - '&#FFFF00Status:'
+      - '&#FFFF00▶ &fBan: {ban_status}'
+      - '&#FFFF00▶ &fMute: {mute_status}'
+      - '&#FFFF00▶ &fActive warns: &#cc2ffa{warns}'
+  items:
+    staff-history:
+      slot: 20
+      material: COMMAND_BLOCK
+      permission: rarutils.staffhistory
+      action: staff_history
+      name: '&#cc2ffa&lStaff History'
+      lore:
+        - '&8Monitor'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&fView commands and staff actions'
+        - '&flogged for this player'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open'
+    chat-history:
+      slot: 21
+      material: WRITABLE_BOOK
+      permission: rarutils.chathistory
+      action: chat_history
+      name: '&#cc2ffa&lChat History'
+      lore:
+        - '&8Monitor'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&fView blocked words and insults'
+        - '&ffor this player'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open'
+    ban-history:
+      slot: 22
+      material: IRON_BARS
+      permission: rarutils.punish.history
+      action: ban_history
+      name: '&#cc2ffa&lBan History'
+      lore:
+        - '&8Monitor'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&fView every ban on record'
+        - '&ffor this player'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open'
+    mute-history:
+      slot: 23
+      material: OAK_SIGN
+      permission: rarutils.punish.history
+      action: mute_history
+      name: '&#cc2ffa&lMute History'
+      lore:
+        - '&8Monitor'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&fView every mute on record'
+        - '&ffor this player'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open'
+    warn-history:
+      slot: 24
+      material: YELLOW_DYE
+      permission: rarutils.punish.history
+      action: warn_history
+      name: '&#cc2ffa&lWarn History'
+      lore:
+        - '&8Monitor'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&fView every warn on record'
+        - '&ffor this player'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open'
+    alts:
+      slot: 29
+      material: PLAYER_HEAD
+      permission: rarutils.alts
+      action: alts
+      name: '&#cc2ffa&lAlt Accounts'
+      lore:
+        - '&8Monitor'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&fCheck linked accounts and IPs'
+        - '&ffor this player'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to check'
+    homes:
+      slot: 30
+      material: RED_BED
+      permission: rarutils.hadmin
+      action: homes
+      name: '&#cc2ffa&lHomes'
+      lore:
+        - '&8Monitor'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&fView and manage player homes'
+        - '&fwith the admin homes GUI'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open'
+    team-info:
+      slot: 33
+      material: ORANGE_BANNER
+      permission: rarutils.team.admin
+      action: team_info
+      name: '&#FF9500&lTeam Info'
+      lore:
+        - '&8Monitor'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&fView team membership and details'
+        - '&ffor this player'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to view'
+    invsee:
+      slot: 31
+      material: CHEST
+      permission: rarutils.invsee
+      action: invsee
+      name: '&#cc2ffa&lInventory'
+      lore:
+        - '&8Monitor'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&fOpen live inventory view'
+        - '&frequires player online'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open'
+    invrollback:
+      slot: 32
+      material: ENDER_CHEST
+      permission: rarutils.invrollback
+      action: invrollback
+      name: '&#cc2ffa&lInv Rollback'
+      lore:
+        - '&8Monitor'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&fRestore past inventory snapshots'
+        - '&ffor this player'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open'
+    money-history:
+      slot: 33
+      material: GOLD_INGOT
+      permission: rarutils.moneyhistory
+      action: money_history
+      name: '&#cc2ffa&lMoney History'
+      lore:
+        - '&8Monitor'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&fView economy transactions'
+        - '&ffor this player'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open'
+    check-ban:
+      slot: 38
+      material: BARRIER
+      permission: rarutils.punish.use
+      action: check_ban
+      name: '&#cc2ffa&lCheck Ban'
+      lore:
+        - '&8Monitor'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&fCheck active ban status'
+        - '&fin chat for this player'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to check'
+    check-mute:
+      slot: 40
+      material: BELL
+      permission: rarutils.punish.use
+      action: check_mute
+      name: '&#cc2ffa&lCheck Mute'
+      lore:
+        - '&8Monitor'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&fCheck active mute status'
+        - '&fin chat for this player'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to check'
+    chat-monitor:
+      slot: 42
+      material: SPYGLASS
+      permission: rarutils.chatmonitor
+      action: chat_monitor
+      name: '&#cc2ffa&lChat Monitor'
+      lore:
+        - '&8Monitor'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&fOpen global chat filter monitor'
+        - '&fpre-filtered to this player'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open'
+  controls: {}

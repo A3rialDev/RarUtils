@@ -5,6 +5,8 @@ import net.rarsmp.rarutils.chatfilter.ChatHistoryHolder;
 import net.rarsmp.rarutils.chatfilter.ChatViolation;
 import net.rarsmp.rarutils.chatfilter.ChatViolationFilter;
 import net.rarsmp.rarutils.chatfilter.ChatViolationSort;
+import net.rarsmp.rarutils.chatfilter.ChatViolationView;
+import net.rarsmp.rarutils.util.GuiUtil;
 import net.rarsmp.rarutils.util.SoundUtil;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -45,7 +47,12 @@ public final class ChatHistoryListener implements Listener {
 
         if (holder.view() == ChatHistoryHolder.View.DETAIL) {
             int closeSlot = config.getInt("gui.detail.close-slot", 22);
-            if (slot == closeSlot) {
+            int muteSlot = config.getInt("gui.detail.mute-slot", 15);
+            if (slot == muteSlot && GuiUtil.hasTopInventoryItem(event)) {
+                handleMuteExtend(player, holder, config);
+                return;
+            }
+            if (slot == closeSlot && GuiUtil.hasTopInventoryItem(event)) {
                 SoundUtil.play(player, config, "ui-click");
                 navigating.add(player.getUniqueId());
                 reopenList(player, holder);
@@ -54,7 +61,6 @@ public final class ChatHistoryListener implements Listener {
         }
 
         int previousSlot = controlSlot(config, "gui.history.controls.previous-page", 45);
-        int filterSlot = controlSlot(config, "gui.history.controls.filter", 47);
         int searchSlot = controlSlot(config, "gui.history.controls.search", 48);
         int refreshSlot = controlSlot(config, "gui.history.controls.refresh", 49);
         int sortSlot = controlSlot(config, "gui.history.controls.sort", 50);
@@ -72,8 +78,11 @@ public final class ChatHistoryListener implements Listener {
             return;
         }
 
-        if (slot != previousSlot && slot != filterSlot && slot != searchSlot
+        if (slot != previousSlot && slot != searchSlot
                 && slot != refreshSlot && slot != sortSlot && slot != nextSlot) {
+            return;
+        }
+        if (!GuiUtil.hasTopInventoryItem(event)) {
             return;
         }
 
@@ -95,11 +104,8 @@ public final class ChatHistoryListener implements Listener {
             return;
         }
         if (slot == sortSlot) {
-            reopen(player, holder, 0, holder.sort().toggle(), holder.filter(), holder.searchQuery());
-            return;
-        }
-        if (slot == filterSlot) {
-            reopen(player, holder, 0, holder.sort(), holder.filter().next(), holder.searchQuery());
+            ChatViolationView nextView = new ChatViolationView(holder.filter(), holder.sort()).next();
+            reopen(player, holder, 0, nextView.sort(), nextView.filter(), holder.searchQuery());
             return;
         }
         if (slot == searchSlot) {
@@ -129,6 +135,11 @@ public final class ChatHistoryListener implements Listener {
     }
 
     private void reopenList(Player player, ChatHistoryHolder holder) {
+        if (holder.listSource() == ChatHistoryHolder.ListSource.GLOBAL_MONITOR) {
+            plugin.getChatMonitorGuiService().open(
+                    player, holder.page(), holder.sort(), holder.filter(), holder.searchQuery());
+            return;
+        }
         plugin.getChatHistoryGuiService().open(
                 player,
                 holder.targetUuid(),
@@ -138,6 +149,39 @@ public final class ChatHistoryListener implements Listener {
                 holder.filter(),
                 holder.searchQuery()
         );
+    }
+
+    private void handleMuteExtend(Player player, ChatHistoryHolder holder, org.bukkit.configuration.file.FileConfiguration config) {
+        if (!player.hasPermission("rarutils.punish.modify") && !player.hasPermission("rarutils.punish.mute")) {
+            net.rarsmp.rarutils.util.MessageUtil.sendFeature(player, config, "no-permission");
+            return;
+        }
+        var violations = plugin.getChatFilterService().queryForPlayer(
+                holder.targetUuid(), holder.sort(), holder.filter(), holder.searchQuery());
+        ChatViolation violation = violations.stream()
+                .filter(v -> v.id() == holder.violationId())
+                .findFirst()
+                .orElse(null);
+        if (violation == null) {
+            return;
+        }
+        var mgr = plugin.getPunishmentManager();
+        if (mgr == null) {
+            return;
+        }
+        net.rarsmp.rarutils.punish.Punishment mute = mgr.getActiveMute(violation.playerUuid());
+        if (mute == null) {
+            net.rarsmp.rarutils.util.MessageUtil.sendFeature(player, config, "mute-none", "{player}", violation.playerName());
+            SoundUtil.play(player, config, "fail");
+            return;
+        }
+        long oneDay = 86_400_000L;
+        if (mgr.extend(mute.getId(), oneDay)) {
+            SoundUtil.play(player, config, "ui-click");
+            net.rarsmp.rarutils.util.MessageUtil.sendFeature(player, config, "mute-extended",
+                    "{player}", violation.playerName(),
+                    "{id}", mute.getId());
+        }
     }
 
     private void reopen(Player player, ChatHistoryHolder holder, int page, ChatViolationSort sort,

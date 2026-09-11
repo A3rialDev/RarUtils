@@ -46,8 +46,25 @@ public final class SetAfkCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
+        if (args.length >= 1 && args[0].equalsIgnoreCase("remove")) {
+            if (args.length < 2) {
+                MessageUtil.sendFeature(player, plugin.getShardshopConfig(), "usage-afk-remove");
+                return true;
+            }
+            String removeName = args[1].toLowerCase(Locale.ROOT);
+            if (plugin.getShardshopRepository().unsetAfkPoint(removeName)) {
+                MessageUtil.sendFeature(player, plugin.getShardshopConfig(), "afk-unset-spawn",
+                        "{name}", removeName);
+            } else {
+                MessageUtil.sendFeature(player, plugin.getShardshopConfig(), "afk-not-found", "{spawn}", removeName);
+            }
+            return true;
+        }
+
         String name;
-        if (args.length == 2 && args[0].equalsIgnoreCase("location")) {
+        if (args.length == 0) {
+            name = plugin.getShardshopRepository().nextAfkPointId();
+        } else if (args.length == 2 && args[0].equalsIgnoreCase("location")) {
             name = args[1].toLowerCase(Locale.ROOT);
         } else if (args.length == 1) {
             name = args[0].toLowerCase(Locale.ROOT);
@@ -85,6 +102,9 @@ public final class SetAfkCommand implements CommandExecutor, TabCompleter {
         if (args.length == 1) {
             return filterStartsWith(args[0], setAfkFirstArgSuggestions());
         }
+        if (args.length == 2 && args[0].equalsIgnoreCase("remove")) {
+            return filterStartsWith(args[1], locationNameSuggestions());
+        }
         if (args.length == 2 && args[0].equalsIgnoreCase("location")) {
             return filterStartsWith(args[1], locationNameSuggestions());
         }
@@ -95,6 +115,7 @@ public final class SetAfkCommand implements CommandExecutor, TabCompleter {
         List<String> options = new ArrayList<>();
         options.add("world");
         options.add("location");
+        options.add("remove");
         options.addAll(locationNameSuggestions());
         return options;
     }

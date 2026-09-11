@@ -1,0 +1,358 @@
+# RarUtils — /tags player tag selector
+
+prefix: '&#FFD700&lTAGS &#888888▶'
+accent: '&#FFD700'
+
+sounds:
+  ui-click:
+    sound: UI_BUTTON_CLICK
+    volume: 0.8
+    pitch: 0.9
+  page-turn: ITEM_BOOK_PAGE_TURN
+  select: ENTITY_EXPERIENCE_ORB_PICKUP
+  favorite: BLOCK_NOTE_BLOCK_PLING
+  clear: BLOCK_NOTE_BLOCK_BASS
+
+messages:
+  player-only:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Only players can use this command.'
+  tag-selected:
+    delivery: ACTIONBAR
+    message: '{prefix} &#b5ff00Equipped tag &#FFFFFF{tag}'
+  tag-cleared:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFFTag cleared'
+  favorite-added:
+    delivery: ACTIONBAR
+    message: '{prefix} &#b5ff00Favorited &#FFFFFF{tag}'
+  favorite-removed:
+    delivery: ACTIONBAR
+    message: '{prefix} &#AAAAAARemoved favorite &#FFFFFF{tag}'
+  not-owned:
+    delivery: ACTIONBAR
+    message: '{prefix} &#FF5555You do not own this tag. Buy it in &#b347ff/gemshop&#FF5555.'
+
+gui:
+  size: 54
+  filler: GRAY_STAINED_GLASS_PANE
+  title: '&8Tags &7| Selector - {page}/{pages}'
+  favorites-title: '&8Tags &7| Favorite Tags - {page}/{pages}'
+  controls:
+    side-filler-left-slot: 0
+    side-filler-right-slot: 7
+    clear-slot: 3
+    search-spy-slot: 4
+    favorites-slot: 5
+    prev-slot: 48
+    close-slot: 49
+    next-slot: 50
+  content-slots:
+    - 10
+    - 11
+    - 12
+    - 13
+    - 14
+    - 15
+    - 16
+    - 19
+    - 20
+    - 21
+    - 22
+    - 23
+    - 24
+    - 25
+    - 28
+    - 29
+    - 30
+    - 31
+    - 32
+    - 33
+    - 34
+    - 37
+    - 38
+    - 39
+    - 40
+    - 41
+    - 42
+    - 43
+  items:
+    prev:
+      material: ARROW
+      name: '&#FF5555&lPrevious Page'
+      lore:
+        - '&8Tags'
+        - '&7'
+        - '&#55AAFFInformation:'
+        - '&#FFFFFFGo to the previous page'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to go back'
+    next:
+      material: ARROW
+      name: '&#b5ff00&lNext Page'
+      lore:
+        - '&8Tags'
+        - '&7'
+        - '&#55AAFFInformation:'
+        - '&#FFFFFFGo to the next page'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to continue'
+    clear:
+      material: BELL
+      name: '&#FF5555&lClear Tag'
+      lore:
+        - '&8Tags'
+        - '&7'
+        - '&#55AAFFInformation:'
+        - '&#FFFFFFRemove your equipped tag'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to clear'
+    search-spy:
+      material: SPYGLASS
+      name: '&#55AAFF&lSearch Tags'
+      lore:
+        - '&8Tags'
+        - '&7'
+        - '&#55AAFFInformation:'
+        - '&#FFFFFFSearch by tag name'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to search'
+    favorites:
+      material: LECTERN
+      name: '&#FFD700&lFavorite Tags'
+      lore:
+        - '&8Tags'
+        - '&7'
+        - '&#55AAFFInformation:'
+        - '&#FFFFFFManage your favorite tags'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open'
+
+tags:
+  star:
+    material: NETHER_STAR
+    display: '&#FFD700&l★ Star'
+    description: 'A golden star prefix'
+  crown:
+    material: GOLDEN_HELMET
+    display: '&#FF5555&l♛ Crown'
+    description: 'Royal crown prefix'
+  crystal:
+    material: AMETHYST_SHARD
+    display: '&#b347ff&l✦ Crystal'
+    description: 'Purple crystal prefix'
+  dragon:
+    material: DRAGON_EGG
+    display: '&#AA00FF&lDragon'
+    description: 'Dragon egg prefix'
+  blaze:
+    material: BLAZE_ROD
+    display: '&#FF6A00&l🔥 Blaze'
+    description: 'Fiery blaze prefix'
+  phantom:
+    material: PHANTOM_MEMBRANE
+    display: '&#7B68EE&lPhantom'
+    description: 'Ghostly phantom prefix'
+  wither:
+    material: WITHER_SKELETON_SKULL
+    display: '&#444444&l☠ Wither'
+    description: 'Dark wither prefix'
+  guardian:
+    material: PRISMARINE_SHARD
+    display: '&#00BFFF&l⚓ Guardian'
+    description: 'Ocean guardian prefix'
+  slime:
+    material: SLIME_BALL
+    display: '&#b5ff00&l● Slime'
+    description: 'Bouncy slime prefix'
+  ender:
+    material: ENDER_EYE
+    display: '&#9B59B6&l👁 Ender'
+    description: 'Enderman eye prefix'
+  ice:
+    material: PACKED_ICE
+    display: '&#AADDFF&l❄ Ice'
+    description: 'Frozen ice prefix'
+  lava:
+    material: MAGMA_BLOCK
+    display: '&#FF4500&l🌋 Lava'
+    description: 'Hot lava prefix'
+  lightning:
+    material: LIGHTNING_ROD
+    display: '&#FFFF00&l⚡ Lightning'
+    description: 'Electric lightning prefix'
+  void:
+    material: BLACK_CONCRETE
+    display: '&#111111&l▪ Void'
+    description: 'Empty void prefix'
+  emerald:
+    material: EMERALD
+    display: '&#00FF7F&l◆ Emerald'
+    description: 'Gleaming emerald prefix'
+  ruby:
+    material: REDSTONE
+    display: '&#FF2244&l♦ Ruby'
+    description: 'Precious ruby prefix'
+  sapphire:
+    material: BLUE_DYE
+    display: '&#4169E1&l◈ Sapphire'
+    description: 'Deep sapphire prefix'
+  ghost:
+    material: WHITE_CONCRETE
+    display: '&#DDDDDD&l👻 Ghost'
+    description: 'Spooky ghost prefix'
+  shadow:
+    material: GRAY_CONCRETE
+    display: '&#555555&l🌑 Shadow'
+    description: 'Lurking shadow prefix'
+  myth:
+    material: ENCHANTED_BOOK
+    display: '&#FFD700&l✧ Myth'
+    description: 'Mythical legend prefix'
+  storm:
+    material: IRON_INGOT
+    display: '&#88AAFF&l⛈ Storm'
+    description: 'Raging storm prefix'
+  beast:
+    material: BONE
+    display: '&#CC6633&l🦴 Beast'
+    description: 'Wild beast prefix'
+  phoenix:
+    material: FIRE_CHARGE
+    display: '&#FF8C00&l🦅 Phoenix'
+    description: 'Rising phoenix prefix'
+  titan:
+    material: NETHERITE_INGOT
+    display: '&#999999&l⚒ Titan'
+    description: 'Unstoppable titan prefix'
+  angel:
+    material: FEATHER
+    display: '&#FFFFAA&l✦ Angel'
+    description: 'Heavenly angel prefix'
+  demon:
+    material: NETHERRACK
+    display: '&#CC0000&l👿 Demon'
+    description: 'Demonic demon prefix'
+  chaos:
+    material: CRYING_OBSIDIAN
+    display: '&#8B008B&l✖ Chaos'
+    description: 'Chaotic chaos prefix'
+  viper:
+    material: POISONOUS_POTATO
+    display: '&#39B54A&l🐍 Viper'
+    description: 'Venomous viper prefix'
+  reaper:
+    material: SOUL_SAND
+    display: '&#4B0082&l☽ Reaper'
+    description: 'Soul reaper prefix'
+  noble:
+    material: GOLD_INGOT
+    display: '&#DAA520&l🏆 Noble'
+    description: 'Honored noble prefix'
+  plague:
+    material: ROTTEN_FLESH
+    display: '&#556B2F&l☣ Plague'
+    description: 'Diseased plague prefix'
+  cosmic:
+    material: END_CRYSTAL
+    display: '&#E040FB&l✷ Cosmic'
+    description: 'Cosmic energy prefix'
+  sunset:
+    material: ORANGE_DYE
+    gradient:
+      - '&#FF5555'
+      - '&#FF8800'
+      - '&#FFD700'
+    label: 'SUNSET'
+    symbol: '✦'
+    description: 'Sunset gradient prefix'
+  ocean:
+    material: HEART_OF_THE_SEA
+    gradient:
+      - '&#00BFFF'
+      - '&#4169E1'
+      - '&#1E90FF'
+    label: 'OCEAN'
+    symbol: '⚓'
+    description: 'Ocean gradient prefix'
+  toxic:
+    material: SLIME_BLOCK
+    gradient:
+      - '&#b5ff00'
+      - '&#ADFF2F'
+      - '&#7FFF00'
+    label: 'TOXIC'
+    symbol: '☣'
+    description: 'Toxic gradient prefix'
+  candy:
+    material: PINK_DYE
+    gradient:
+      - '&#FF69B4'
+      - '&#FF1493'
+      - '&#FF85C1'
+    label: 'CANDY'
+    symbol: '◆'
+    description: 'Candy gradient prefix'
+  midnight:
+    material: LAPIS_LAZULI
+    gradient:
+      - '&#191970'
+      - '&#4B0082'
+      - '&#8A2BE2'
+    label: 'MIDNIGHT'
+    symbol: '☽'
+    description: 'Midnight gradient prefix'
+  aurora:
+    material: GLOW_INK_SAC
+    gradient:
+      - '&#00FF7F'
+      - '&#00CED1'
+      - '&#9370DB'
+    label: 'AURORA'
+    symbol: '✧'
+    description: 'Aurora gradient prefix'
+  bloodmoon:
+    material: REDSTONE_BLOCK
+    gradient:
+      - '&#8B0000'
+      - '&#DC143C'
+      - '&#FF4500'
+    label: 'BLOODMOON'
+    symbol: '☾'
+    description: 'Blood moon gradient prefix'
+  neon:
+    material: GLOWSTONE_DUST
+    gradient:
+      - '&#FF00FF'
+      - '&#00FFFF'
+      - '&#FFFF00'
+    label: 'NEON'
+    symbol: '★'
+    description: 'Neon gradient prefix'
+  frostfire:
+    material: BLUE_ICE
+    gradient:
+      - '&#AADDFF'
+      - '&#87CEFA'
+      - '&#FF6347'
+    label: 'FROSTFIRE'
+    symbol: '❄'
+    description: 'Frostfire gradient prefix'
+  royal:
+    material: GOLD_BLOCK
+    gradient:
+      - '&#FFD700'
+      - '&#DAA520'
+      - '&#B8860B'
+    label: 'ROYAL'
+    symbol: '♛'
+    description: 'Royal gradient prefix'
+  rarsmp:
+    material: NETHER_STAR
+    gradient:
+      - '&#FF9500'
+      - '&#FFD700'
+      - '&#FF5500'
+    label: 'RARSMP'
+    symbol: '✦'
+    description: 'Official RarSMP branded tag'

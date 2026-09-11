@@ -1,0 +1,27 @@
+# RarUtils — server status alerts, limbo evacuations, and return messaging
+
+prefix: '&#ff8800&lSERVER &#888888▶'
+
+messages:
+  offline:
+    delivery: CHAT
+    message: '{prefix} &#FF5555{server} &#FF5555went offline'
+  online:
+    delivery: CHAT
+    message: '{prefix} &#b5ff00{server} &#b5ff00came back online'
+  restarting:
+    delivery: CHAT
+    message: ''
+  restarting-return:
+    delivery: CHAT
+    message: ''
+  stopping:
+    delivery: CHAT
+    message: ''
+  limbo-waiting:
+    delivery: CHAT
+    message: ''
+
+bossbar:
+  offline: '&#FF5555{server} &#FF5555went offline'
+  online: '&#b5ff00{server} &#b5ff00came back online'

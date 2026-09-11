@@ -34,7 +34,26 @@ public final class ShardshopRepository {
         config.set("afk-zone.mode", "world");
         writeWorldTeleportPoint(player);
         scheduleSave();
+        invalidateCaches();
         return true;
+    }
+
+    public String nextAfkPointId() {
+        FileConfiguration config = plugin.getShardshopConfig();
+        ConfigurationSection points = config.getConfigurationSection("points");
+        int max = 0;
+        if (points != null) {
+            for (String key : points.getKeys(false)) {
+                if ("world".equalsIgnoreCase(key)) {
+                    continue;
+                }
+                try {
+                    max = Math.max(max, Integer.parseInt(key));
+                } catch (NumberFormatException ignored) {
+                }
+            }
+        }
+        return String.valueOf(max + 1);
     }
 
     public boolean setAfkPoint(Player player, String name) {
@@ -73,6 +92,7 @@ public final class ShardshopRepository {
 
         addToGuiPages(config, id);
         scheduleSave();
+        invalidateCaches();
         return true;
     }
 
@@ -80,6 +100,7 @@ public final class ShardshopRepository {
         FileConfiguration config = plugin.getShardshopConfig();
         config.set("afk-world", "");
         scheduleSave();
+        invalidateCaches();
         return true;
     }
 
@@ -94,6 +115,7 @@ public final class ShardshopRepository {
         pages.remove(id);
         config.set("gui.pages", pages);
         scheduleSave();
+        invalidateCaches();
         return true;
     }
 
@@ -105,6 +127,7 @@ public final class ShardshopRepository {
         config.set("points", null);
         config.set("gui.pages", List.of());
         scheduleSave();
+        invalidateCaches();
         return removed;
     }
 
@@ -170,6 +193,15 @@ public final class ShardshopRepository {
 
     private void scheduleSave() {
         plugin.getAsyncExecutor().debouncedSave("shardshop-config", () -> saveNow(plugin.getShardshopConfig()));
+    }
+
+    private void invalidateCaches() {
+        if (plugin.getAfkTeleportService() != null) {
+            plugin.getAfkTeleportService().rebuildCache();
+        }
+        if (plugin.getAfkZoneService() != null) {
+            plugin.getAfkZoneService().reloadCache();
+        }
     }
 
     private boolean saveNow(FileConfiguration config) {

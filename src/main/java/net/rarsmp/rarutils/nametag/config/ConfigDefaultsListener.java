@@ -54,6 +54,13 @@ public class ConfigDefaultsListener implements Listener {
         registerDefaultRefreshListener(event.getNameTag(), refreshMillis);
     }
 
+    public void refreshNameTag(@NotNull NameTagEntity tag) {
+        if (!(tag.getBukkitEntity() instanceof Player player) || !player.isOnline()) {
+            return;
+        }
+        applyRefresh(tag, player, plugin.getConfig().getLong("defaults.refresh-every", 50));
+    }
+
     public void registerDefaultRefreshListener(@NotNull NameTagEntity tag, long refreshMillis) {
         Player player = (Player) tag.getBukkitEntity();
 
@@ -62,51 +69,61 @@ public class ConfigDefaultsListener implements Listener {
                 plugin.getPlugin(),
                 refreshMillis,
                 (entity) -> {
-                    TextDisplayMetaConfiguration.applyMeta(defaultSection(), entity.getMeta());
-                    TextDisplayMetaConfiguration.applyTextMeta(defaultSection(), entity.getMeta(), player);
-
-                    // TODO we should cache this stuff
-                    List<Map.Entry<String, ConfigurationSection>> groups = plugin.getGroups()
-                        .entrySet()
-                        .stream()
-                        .filter((e) -> player.hasPermission(e.getKey()))
-                        .sorted(GroupPriorityComparator.get())
-                        .toList();
-
-                    long recentRefreshEvery = plugin.getConfig().getLong("defaults.refresh-every", 50);
-                    if (!groups.isEmpty()) {
-                        Map.Entry<String, ConfigurationSection> highest = groups.getLast();
-
-                        TextDisplayMetaConfiguration.applyMeta(highest.getValue(), entity.getMeta());
-                        TextDisplayMetaConfiguration.applyTextMeta(highest.getValue(), entity.getMeta(), player);
-
-                        long groupRefresh = highest.getValue().getLong("refresh-every", -1);
-                        if (groupRefresh > 0) {
-                            recentRefreshEvery = groupRefresh;
-                        }
+                    if (entity.getBukkitEntity() instanceof Player owner && !owner.isOnline()) {
+                        entity.destroy();
+                        plugin.getEntityManager().removeEntity(owner);
+                        return;
                     }
-
-                    if (recentRefreshEvery != refreshMillis) {
-                        entity.getTraits().removeTrait(RefreshTrait.class);
-                        registerDefaultRefreshListener(tag, recentRefreshEvery);
+                    if (entity.getBukkitEntity() instanceof Player owner) {
+                        applyRefresh(entity, owner, refreshMillis);
                     }
-
-                    if (entity.getMeta().getBillboardConstraints() == AbstractDisplayMeta.BillboardConstraints.CENTER) {
-                        // Look passenger down to remove debug getting in the way
-                        entity.getPassenger().rotateHead(0f, 90f);
-                    }
-
-                    // Preserve background color for sneaking
-                    // Maybe we should introduce an `afterRefresh` callback?
-                    entity.getTraits()
-                        .getTrait(SneakTrait.class)
-                        .ifPresent(SneakTrait::manuallyUpdateSneakingOpacity);
-
-                    entity.updateVisibility();
-                    entity.getPassenger().refresh();
                 }
             )
         );
+    }
+
+    private void applyRefresh(@NotNull NameTagEntity entity, @NotNull Player player, long refreshMillis) {
+        if (entity.isPassengerHidden()) {
+            return;
+        }
+        TextDisplayMetaConfiguration.applyMeta(defaultSection(), entity.getMeta());
+        TextDisplayMetaConfiguration.applyTextMeta(defaultSection(), entity.getMeta(), player);
+
+        List<Map.Entry<String, ConfigurationSection>> groups = plugin.getGroups()
+            .entrySet()
+            .stream()
+            .filter((e) -> player.hasPermission(e.getKey()))
+            .sorted(GroupPriorityComparator.get())
+            .toList();
+
+        long recentRefreshEvery = plugin.getConfig().getLong("defaults.refresh-every", 50);
+        if (!groups.isEmpty()) {
+            Map.Entry<String, ConfigurationSection> highest = groups.getLast();
+
+            TextDisplayMetaConfiguration.applyMeta(highest.getValue(), entity.getMeta());
+            TextDisplayMetaConfiguration.applyTextMeta(highest.getValue(), entity.getMeta(), player);
+
+            long groupRefresh = highest.getValue().getLong("refresh-every", -1);
+            if (groupRefresh > 0) {
+                recentRefreshEvery = groupRefresh;
+            }
+        }
+
+        if (recentRefreshEvery != refreshMillis) {
+            entity.getTraits().removeTrait(RefreshTrait.class);
+            registerDefaultRefreshListener(entity, recentRefreshEvery);
+        }
+
+        if (entity.getMeta().getBillboardConstraints() == AbstractDisplayMeta.BillboardConstraints.CENTER) {
+            entity.getPassenger().rotateHead(0f, 90f);
+        }
+
+        entity.getTraits()
+            .getTrait(SneakTrait.class)
+            .ifPresent(SneakTrait::manuallyUpdateSneakingOpacity);
+
+        entity.updateVisibility();
+        entity.getPassenger().refresh();
     }
 
 }

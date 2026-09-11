@@ -1,0 +1,7 @@
+# RarUtils — timed Discord / store announcements
+# Message format is the same as /discord and /store (from utils/guis/links.yml).
+
+enabled: true
+interval-minutes: 10
+initial-delay-minutes: 1
+interval-hours: 4

@@ -4,12 +4,14 @@ import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.protocol.entity.type.EntityTypes;
 import com.github.retrooper.packetevents.protocol.world.Location;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerDestroyEntities;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetPassengers;
 import net.rarsmp.rarutils.nametag.NameTagService;
 import net.rarsmp.rarutils.nametag.entity.trait.TraitHolder;
 import io.github.retrooper.packetevents.util.SpigotConversionUtil;
 import me.tofaa.entitylib.meta.display.TextDisplayMeta;
 import me.tofaa.entitylib.wrapper.WrapperEntity;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -24,6 +26,7 @@ public class NameTagEntity {
     private final @NotNull Entity bukkitEntity;
     private final @NotNull WrapperEntity passenger;
     private float cachedViewRange = -1f;
+    private boolean passengerHidden = false;
 
     public NameTagEntity(@NotNull Entity entity) {
         this.bukkitEntity = entity;
@@ -33,17 +36,21 @@ public class NameTagEntity {
     }
 
     public void initialize() {
-        Location location = updateLocation();
+        if (!(bukkitEntity instanceof Player player)) {
+            Location location = updateLocation();
+            this.passenger.spawn(location);
+            return;
+        }
+        if (!player.isOnline()) {
+            return;
+        }
 
+        Location location = updateLocation();
         this.passenger.spawn(location);
 
-        if (NameTagService.getInstance().getConfig().getBoolean("show-self", false)) {
-
-            if (this.bukkitEntity instanceof Player self) {
-                this.passenger.addViewer(self.getUniqueId());
-                sendPassengerPacket(self);
-            }
-
+        if (NameTagService.getInstance().shouldShowSelf(player)) {
+            this.passenger.addViewer(player.getUniqueId());
+            sendPassengerPacket(player);
         }
     }
 
@@ -59,6 +66,9 @@ public class NameTagEntity {
     }
 
     public void updateVisibility(final boolean isInvisible) {
+        if (passengerHidden) {
+            return;
+        }
         modify((meta) -> {
             if (isInvisible && !meta.isInvisible()) {
                 this.cachedViewRange = meta.getViewRange();
@@ -82,12 +92,101 @@ public class NameTagEntity {
     }
 
     public void sendPassengerPacket(Player target) {
+        if (passengerHidden || !passenger.isSpawned()) {
+            return;
+        }
         PacketEvents.getAPI()
             .getPlayerManager()
             .sendPacket(target, getPassengersPacket());
     }
 
+    public boolean isPassengerHidden() {
+        return passengerHidden;
+    }
+
+    /** Hides the nametag immediately (vanilla death behaviour — no floating tag). */
+    public void hidePassenger() {
+        passengerHidden = true;
+        getTraits().getTrait(net.rarsmp.rarutils.nametag.entity.trait.RefreshTrait.class)
+                .ifPresent(trait -> trait.setPaused(true));
+
+        if (!passenger.isSpawned()) {
+            return;
+        }
+
+        int tagEntityId = passenger.getEntityId();
+        int vehicleId = bukkitEntity.getEntityId();
+
+        int[] realPassengers = bukkitEntity.getPassengers().stream()
+                .mapToInt(Entity::getEntityId)
+                .filter(id -> id != tagEntityId)
+                .toArray();
+
+        PacketWrapper<?> detachPacket = new WrapperPlayServerSetPassengers(vehicleId, realPassengers);
+        PacketWrapper<?> destroyPacket = new WrapperPlayServerDestroyEntities(tagEntityId);
+
+        var playerManager = PacketEvents.getAPI().getPlayerManager();
+        for (Player viewer : Bukkit.getOnlinePlayers()) {
+            playerManager.sendPacket(viewer, detachPacket);
+            playerManager.sendPacket(viewer, destroyPacket);
+            passenger.removeViewer(viewer.getUniqueId());
+        }
+
+        passenger.despawn();
+        NameTagService.getInstance().getEntityManager().removeLastSentPassengersCache(vehicleId);
+    }
+
+    /** Re-attaches the nametag after respawn. */
+    public void showPassenger() {
+        if (!(bukkitEntity instanceof Player player) || !player.isOnline()) {
+            passengerHidden = false;
+            return;
+        }
+
+        passengerHidden = false;
+        getTraits().getTrait(net.rarsmp.rarutils.nametag.entity.trait.RefreshTrait.class)
+                .ifPresent(trait -> trait.setPaused(false));
+
+        if (!passenger.isSpawned()) {
+            Location location = updateLocation();
+            passenger.spawn(location);
+        } else {
+            updateLocation();
+        }
+
+        broadcastPassengerToViewers();
+        updateVisibility();
+    }
+
+    private void broadcastPassengerToViewers() {
+        if (passengerHidden || !passenger.isSpawned()) {
+            return;
+        }
+
+        NameTagService service = NameTagService.getInstance();
+        Player owner = (Player) bukkitEntity;
+
+        for (Player viewer : Bukkit.getOnlinePlayers()) {
+            if (viewer.equals(owner)) {
+                if (service.shouldShowSelf(owner)) {
+                    passenger.addViewer(viewer.getUniqueId());
+                    sendPassengerPacket(viewer);
+                }
+                continue;
+            }
+            passenger.addViewer(viewer.getUniqueId());
+            sendPassengerPacket(viewer);
+        }
+    }
+
     public PacketWrapper<?> getPassengersPacket() {
+        if (passengerHidden || !passenger.isSpawned()) {
+            return new WrapperPlayServerSetPassengers(bukkitEntity.getEntityId(), bukkitEntity.getPassengers()
+                    .stream()
+                    .mapToInt(Entity::getEntityId)
+                    .toArray());
+        }
+
         int[] previousPackets = NameTagService.getInstance()
             .getEntityManager()
             .getLastSentPassengers(getBukkitEntity().getEntityId())
@@ -115,8 +214,12 @@ public class NameTagEntity {
     }
 
     public @NotNull Location updateLocation() {
-        org.bukkit.Location bukkitLocation = bukkitEntity.getLocation();
-        bukkitLocation.setY(bukkitEntity.getBoundingBox().getMaxY());
+        if (!(bukkitEntity instanceof Player player) || !player.isOnline() || passengerHidden) {
+            return this.passenger.getLocation();
+        }
+
+        org.bukkit.Location bukkitLocation = player.getLocation();
+        bukkitLocation.setY(player.getBoundingBox().getMaxY());
 
         Location location = SpigotConversionUtil.fromBukkitLocation(bukkitLocation);
 
@@ -128,7 +231,30 @@ public class NameTagEntity {
         return location;
     }
 
+    /** Detaches from the player and despawns the text display for every online viewer. */
     public void destroy() {
+        if (!this.passenger.isSpawned()) {
+            this.getTraits().destroy();
+            return;
+        }
+
+        int tagEntityId = this.passenger.getEntityId();
+        int vehicleId = this.bukkitEntity.getEntityId();
+
+        int[] realPassengers = this.bukkitEntity.getPassengers().stream()
+                .mapToInt(Entity::getEntityId)
+                .filter(id -> id != tagEntityId)
+                .toArray();
+
+        PacketWrapper<?> detachPacket = new WrapperPlayServerSetPassengers(vehicleId, realPassengers);
+        PacketWrapper<?> destroyPacket = new WrapperPlayServerDestroyEntities(tagEntityId);
+
+        var playerManager = PacketEvents.getAPI().getPlayerManager();
+        for (Player viewer : Bukkit.getOnlinePlayers()) {
+            playerManager.sendPacket(viewer, detachPacket);
+            playerManager.sendPacket(viewer, destroyPacket);
+        }
+
         this.passenger.despawn();
         this.getTraits().destroy();
     }

@@ -1,20 +1,27 @@
 # RarUtils — homes GUI and teleport
 
-prefix: '&#55a3ff&lHOMES &#888888▶'
-accent: '&#55a3ff'
+prefix: '&#55a3ff&lHOMES &7▶'
+accent: '&#FF8C42'
 
 sounds:
   volume: 1.0
   pitch: 1.2
   gui-click:
-    sound: BLOCK_WOODEN_BUTTON_CLICK_OFF
+    sound: UI_BUTTON_CLICK
     volume: 0.7
     pitch: 0.7
-  countdown-tick: BLOCK_NOTE_BLOCK_PLING
+  countdown-tick:
+    sound: ENTITY_ENDERMAN_TELEPORT
+    volume: 1.0
+    pitch: 1.0
   teleport-success: ENTITY_ENDERMAN_TELEPORT
-  teleport-cancel: ENTITY_VILLAGER_NO
+  teleport-cancel:
+    sound: ENTITY_VILLAGER_NO
+    pitch: 1.0
   success: BLOCK_NOTE_BLOCK_BELL
-  fail: ENTITY_VILLAGER_NO
+  fail:
+    sound: ENTITY_VILLAGER_NO
+    pitch: 1.0
   chat-prompt: ENTITY_EXPERIENCE_ORB_PICKUP
 
 messages:
@@ -26,10 +33,10 @@ messages:
     message: '{prefix} &cHome &f{name} &7has been deleted.'
   home-teleported:
     delivery: BOTH
-    message: '{prefix} &7Teleporting to &f{name}&7...'
+    message: '{prefix} &7Teleported successfully.'
   countdown:
     delivery: ACTIONBAR
-    message: '{prefix} &7Teleporting in &#55a3ff{seconds}&#55a3ffs'
+    message: '{prefix} &7Teleporting in &#FF8900{seconds}s'
   cancel-moved:
     delivery: BOTH
     message: '{prefix} &cTeleport cancelled. You moved.'
@@ -49,11 +56,17 @@ messages:
     delivery: BOTH
     message: '{prefix} &cYou cannot set homes in this world.'
   enter-name:
-    delivery: BOTH
-    message: '{prefix} &7Type a new name in chat or &ccancel&7 to abort.'
+    delivery: ACTIONBAR
+    message: '{prefix} &fPlease set a name for your home'
   renamed:
     delivery: BOTH
-    message: '{prefix} &7Home renamed to &f{name}&7.'
+    message: '{prefix} &7Renamed to {name}&7.'
+  name-empty:
+    delivery: CHAT
+    message: '{prefix} &cHome name cannot be empty.'
+  name-too-long:
+    delivery: CHAT
+    message: '{prefix} &cHome name is too long &7(max {max} characters without color codes)&7.'
   home-not-found:
     delivery: CHAT
     message: '{prefix} &cHome not found.'
@@ -81,10 +94,10 @@ messages:
     message: '{prefix} &#AAAAAA{player} &#888888has no homes saved.'
   hadmin-player-not-found:
     delivery: CHAT
-    message: '{prefix} &#FF5555Player not found.'
+    message: '{prefix} &cPlayer not found.'
   hadmin-multiple-players:
     delivery: CHAT
-    message: '{prefix} &#FF5555Multiple players match that name.'
+    message: '{prefix} &cMultiple players match that name.'
   hadmin-deleted:
     delivery: BOTH
     message: '{prefix} &cDeleted &f{name} &7from &#FFFFFF{player}&7''s homes.'
@@ -95,6 +108,7 @@ messages:
 settings:
   default-limit: 3
   max-limit: 5
+  max-name-length: 32
   blocked-worlds:
     - minigames
     - spawn_world
@@ -108,7 +122,7 @@ gui:
   size: 45
   slots: [11, 12, 13, 14, 15]
   filler:
-    enabled: true
+    enabled: false
     material: BLACK_STAINED_GLASS_PANE
   controls:
     information:
@@ -140,14 +154,14 @@ gui:
       lore:
         - '&8Your Homes'
         - '&7'
-        - '&#55a3ffInformation:'
+        - '&#888888Information:'
         - '&#EFEF22&#FFFFFFClick to set a home here.'
         - '&7'
         - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to set'
     claimed:
-      bed: LIGHT_BLUE_BED
-      dye: LIGHT_BLUE_DYE
-      name: '&#55a3ff&l{name}'
+      bed: ORANGE_BED
+      dye: ORANGE_DYE
+      name: '{name}'
       lore:
         - '&8Your Homes'
         - '&7'
@@ -194,8 +208,8 @@ confirmation:
     enabled: false
   display-item:
     slot: 13
-    material: LIGHT_BLUE_BED
-    name: '&#55a3ff&l{name}'
+    material: ORANGE_BED
+    name: '{name}'
     lore:
       - '&8Your Homes'
       - '&7'
@@ -204,14 +218,14 @@ confirmation:
   confirm:
     slot: 11
     material: LIME_STAINED_GLASS_PANE
-    name: '&#55FF55&lConfirm'
+    name: '&#b5ff00&lConfirm'
     lore:
       - '&8Your Homes'
       - '&7'
-      - '&#55FF55Information:'
+      - '&#b5ff00Information:'
       - '&#EFEF22&#FFFFFFApprove this action.'
       - '&7'
-      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to confirm'
+      - '&#b5ff00▶ &#b5ff00&l&nCLICK&r &#b5ff00to confirm'
   cancel:
     slot: 15
     material: RED_STAINED_GLASS_PANE

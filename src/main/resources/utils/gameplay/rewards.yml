@@ -1,0 +1,1607 @@
+# RarUtils — /rewards playtime & kill milestones
+
+prefix: '&#FFD700&lREWARDS &#888888▶'
+
+sounds:
+  ui-click:
+    sound: UI_BUTTON_CLICK
+    volume: 0.7
+    pitch: 0.7
+  reward-claim:
+    sound: ENTITY_PLAYER_LEVELUP
+    volume: 0.8
+    pitch: 1.2
+
+messages:
+  player-only:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Only players can use this command.'
+  reward-claimed:
+    delivery: ACTIONBAR
+    message: '{prefix} &#b5ff00Claimed &#FFFFFF{reward}'
+  need-more-playtime:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFFYou need {amount} &#FFFFFFmore playtime'
+  need-more-kills:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFFYou need {amount} &#FFFFFFmore kills'
+  daily-already-claimed:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFFYou already claimed today. Come back tomorrow!'
+  daily-not-ready:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFFClaim day &#FFFF00{day} &#FFFFFFfirst'
+  daily-locked:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFFThis daily reward is locked'
+
+gui:
+  filler: GRAY_STAINED_GLASS_PANE
+  main:
+    size: 27
+    title: Rewards
+  category:
+    size: 54
+    title: '{label} ( Page {page} )'
+    close-slot: 49
+    prev-slot: 48
+    next-slot: 50
+    list-slots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43]
+  nav:
+    prev:
+      material: ARROW
+      name: '&#FF5555&lPrevious Page'
+      lore:
+        - '&8Rewards'
+        - '&7'
+        - '&#FF5555Information:'
+        - '&#FFFFFFGo to the previous page'
+        - '&#FFFFFFView earlier rewards'
+        - '&7'
+        - '&#FFFF00▶ &#FF5555&l&nCLICK&r &#FF5555to go back'
+      disabled-lore:
+        - '&8Rewards'
+        - '&7'
+        - '&#FF5555Information:'
+        - '&#FFFFFFGo to the previous page'
+        - '&#FFFFFFView earlier rewards'
+        - '&7'
+        - '&#AAAAAAYou are on the first page'
+    next:
+      material: ARROW
+      name: '&#b5ff00&lNext Page'
+      lore:
+        - '&8Rewards'
+        - '&7'
+        - '&#b5ff00Information:'
+        - '&#FFFFFFGo to the next page'
+        - '&#FFFFFFView more rewards'
+        - '&7'
+        - '&#FFFF00▶ &#b5ff00&l&nCLICK&r &#b5ff00to continue'
+      disabled-lore:
+        - '&8Rewards'
+        - '&7'
+        - '&#b5ff00Information:'
+        - '&#FFFFFFGo to the next page'
+        - '&#FFFFFFView more rewards'
+        - '&7'
+        - '&#AAAAAAYou are on the last page'
+
+categories:
+  playtime:
+    slot: 11
+    material: CLOCK
+    gui-title: Playtime
+    name: '&#55AAFF&lPlaytime Rewards'
+    lore:
+      - '&#FFFFFFClaim rewards for time played'
+  daily:
+    slot: 13
+    material: CHEST
+    gui-title: Daily Rewards
+    name: '&#FFD700&lDaily Rewards'
+    lore:
+      - '&#FFFFFFClaim money every day for 30 days'
+  milestone:
+    slot: 15
+    material: DIAMOND_SWORD
+    gui-title: Kill Milestones
+    name: '&#E74C3C&lKill Milestones'
+    lore:
+      - '&#FFFFFFClaim rewards for kills'
+
+rewards:
+  playtime_15:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l15 Minutes'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l15 minutes'
+    target: 15
+    rewards:
+      shards: 1
+  playtime_30:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l30 Minutes'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l30 minutes'
+    target: 30
+    rewards:
+      shards: 2
+  playtime_45:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l45 Minutes'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l45 minutes'
+    target: 45
+    rewards:
+      shards: 3
+  playtime_60:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l1 Hour'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l1 hour'
+    target: 60
+    rewards:
+      shards: 4
+  playtime_90:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l90 Minutes'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l90 minutes'
+    target: 90
+    rewards:
+      shards: 6
+  playtime_120:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l2 Hours'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l2 hours'
+    target: 120
+    rewards:
+      shards: 8
+  playtime_180:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l3 Hours'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l3 hours'
+    target: 180
+    rewards:
+      shards: 12
+  playtime_240:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l4 Hours'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l4 hours'
+    target: 240
+    rewards:
+      shards: 16
+      money: 160
+  playtime_300:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l5 Hours'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l5 hours'
+    target: 300
+    rewards:
+      shards: 20
+      money: 200
+  playtime_360:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l6 Hours'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l6 hours'
+    target: 360
+    rewards:
+      shards: 24
+      money: 240
+  playtime_420:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l7 Hours'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l7 hours'
+    target: 420
+    rewards:
+      shards: 28
+      money: 280
+  playtime_480:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l8 Hours'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l8 hours'
+    target: 480
+    rewards:
+      shards: 32
+      money: 320
+  playtime_600:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l10 Hours'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l10 hours'
+    target: 600
+    rewards:
+      shards: 40
+      money: 400
+  playtime_720:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l12 Hours'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l12 hours'
+    target: 720
+    rewards:
+      shards: 48
+      money: 480
+  playtime_900:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l15 Hours'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l15 hours'
+    target: 900
+    rewards:
+      shards: 60
+      money: 1500
+  playtime_1080:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l18 Hours'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l18 hours'
+    target: 1080
+    rewards:
+      shards: 72
+      money: 1800
+  playtime_1200:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l20 Hours'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l20 hours'
+    target: 1200
+    rewards:
+      shards: 80
+      money: 2000
+  playtime_1440:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l1 Day'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l1 day'
+    target: 1440
+    rewards:
+      shards: 24
+      money: 240
+  playtime_1800:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l30 Hours'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l30 hours'
+    target: 1800
+    rewards:
+      shards: 30
+      money: 300
+  playtime_2160:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l36 Hours'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l36 hours'
+    target: 2160
+    rewards:
+      shards: 36
+      money: 360
+  playtime_2520:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l42 Hours'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l42 hours'
+    target: 2520
+    rewards:
+      shards: 42
+      money: 420
+  playtime_2880:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l2 Days'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l2 days'
+    target: 2880
+    rewards:
+      shards: 48
+      money: 480
+  playtime_3600:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l60 Hours'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l60 hours'
+    target: 3600
+    rewards:
+      shards: 60
+      money: 1500
+  playtime_4320:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l3 Days'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l3 days'
+    target: 4320
+    rewards:
+      shards: 72
+      money: 1800
+  playtime_5040:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l84 Hours'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l84 hours'
+    target: 5040
+    rewards:
+      shards: 84
+      money: 2100
+  playtime_5760:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l4 Days'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l4 days'
+    target: 5760
+    rewards:
+      shards: 96
+      money: 2400
+  playtime_7200:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l5 Days'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l5 days'
+    target: 7200
+    rewards:
+      shards: 120
+      money: 3000
+  playtime_8640:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l6 Days'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l6 days'
+    target: 8640
+    rewards:
+      shards: 144
+      money: 3600
+  playtime_10080:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l7 Days'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l7 days'
+    target: 10080
+    rewards:
+      shards: 101
+      money: 2525
+  playtime_14400:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l10 Days'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l10 days'
+    target: 14400
+    rewards:
+      shards: 144
+      money: 3600
+  playtime_18000:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l300 Hours'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l300 hours'
+    target: 18000
+    rewards:
+      shards: 180
+      money: 4500
+  playtime_21600:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l15 Days'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l15 days'
+    target: 21600
+    rewards:
+      shards: 216
+      money: 5400
+  playtime_25200:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l420 Hours'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l420 hours'
+    target: 25200
+    rewards:
+      shards: 252
+      money: 6300
+  playtime_28800:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l20 Days'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l20 days'
+    target: 28800
+    rewards:
+      shards: 288
+      money: 7200
+  playtime_36000:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l25 Days'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l25 days'
+    target: 36000
+    rewards:
+      shards: 360
+      money: 9000
+  playtime_43200:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l30 Days'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l30 days'
+    target: 43200
+    rewards:
+      shards: 432
+      money: 10800
+  playtime_50400:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l35 Days'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l35 days'
+    target: 50400
+    rewards:
+      shards: 504
+      money: 12600
+  playtime_57600:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l40 Days'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l40 days'
+    target: 57600
+    rewards:
+      shards: 576
+      money: 14400
+  playtime_72000:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l50 Days'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l50 days'
+    target: 72000
+    rewards:
+      shards: 720
+      money: 18000
+  playtime_86400:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l60 Days'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l60 days'
+    target: 86400
+    rewards:
+      shards: 864
+      money: 21600
+  playtime_100800:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l70 Days'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l70 days'
+    target: 100800
+    rewards:
+      shards: 1008
+      money: 25200
+  playtime_144000:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l100 Days'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l100 days'
+    target: 144000
+    rewards:
+      shards: 1800
+      money: 45000
+  playtime_180000:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l125 Days'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l125 days'
+    target: 180000
+    rewards:
+      shards: 2250
+      money: 56250
+  playtime_216000:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l150 Days'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l150 days'
+    target: 216000
+    rewards:
+      shards: 2700
+      money: 67500
+  playtime_252000:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l175 Days'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l175 days'
+    target: 252000
+    rewards:
+      shards: 3150
+      money: 78750
+  playtime_288000:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l200 Days'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l200 days'
+    target: 288000
+    rewards:
+      shards: 3600
+      money: 90000
+  playtime_360000:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l250 Days'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l250 days'
+    target: 360000
+    rewards:
+      shards: 4500
+      money: 112500
+  playtime_432000:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l300 Days'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l300 days'
+    target: 432000
+    rewards:
+      shards: 5400
+      money: 135000
+  playtime_504000:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l350 Days'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l350 days'
+    target: 504000
+    rewards:
+      shards: 6300
+      money: 157500
+  playtime_576000:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l400 Days'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l400 days'
+    target: 576000
+    rewards:
+      shards: 7200
+      money: 180000
+  playtime_720000:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l500 Days'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l500 days'
+    target: 720000
+    rewards:
+      shards: 9000
+      money: 225000
+  playtime_864000:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l600 Days'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l600 days'
+    target: 864000
+    rewards:
+      shards: 10800
+      money: 270000
+  playtime_1008000:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l700 Days'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l700 days'
+    target: 1008000
+    rewards:
+      shards: 12600
+      money: 315000
+  playtime_1440000:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l1000 Days'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l1000 days'
+    target: 1440000
+    rewards:
+      shards: 18000
+      money: 450000
+  playtime_1800000:
+    category: playtime
+    type: PLAYTIME
+    material: CLOCK
+    name: '&#55AAFF&l1250 Days'
+    description:
+      - '&#FFFFFFPlay for &#FFFF00&l1250 days'
+    target: 1800000
+    rewards:
+      shards: 22500
+      money: 562500
+  milestone_10:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: BONE
+    name: '&#E74C3C&l10 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l10 kills'
+    target: 10
+    rewards:
+      shards: 1
+  milestone_25:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: BONE
+    name: '&#E74C3C&l25 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l25 kills'
+    target: 25
+    rewards:
+      shards: 1
+  milestone_50:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: BONE
+    name: '&#E74C3C&l50 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l50 kills'
+    target: 50
+    rewards:
+      shards: 2
+  milestone_75:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: BONE
+    name: '&#E74C3C&l75 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l75 kills'
+    target: 75
+    rewards:
+      shards: 3
+  milestone_100:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: BONE
+    name: '&#E74C3C&l100 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l100 kills'
+    target: 100
+    rewards:
+      shards: 4
+  milestone_150:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: BONE
+    name: '&#E74C3C&l150 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l150 kills'
+    target: 150
+    rewards:
+      shards: 6
+  milestone_200:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: BONE
+    name: '&#E74C3C&l200 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l200 kills'
+    target: 200
+    rewards:
+      shards: 8
+  milestone_250:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: BONE
+    name: '&#E74C3C&l250 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l250 kills'
+    target: 250
+    rewards:
+      shards: 10
+  milestone_300:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: BONE
+    name: '&#E74C3C&l300 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l300 kills'
+    target: 300
+    rewards:
+      shards: 12
+  milestone_400:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: BONE
+    name: '&#E74C3C&l400 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l400 kills'
+    target: 400
+    rewards:
+      shards: 16
+  milestone_500:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: ROTTEN_FLESH
+    name: '&#E74C3C&l500 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l500 kills'
+    target: 500
+    rewards:
+      shards: 20
+      money: 1000
+  milestone_600:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: ROTTEN_FLESH
+    name: '&#E74C3C&l600 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l600 kills'
+    target: 600
+    rewards:
+      shards: 24
+      money: 1200
+  milestone_750:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: ROTTEN_FLESH
+    name: '&#E74C3C&l750 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l750 kills'
+    target: 750
+    rewards:
+      shards: 30
+      money: 1500
+  milestone_900:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: ROTTEN_FLESH
+    name: '&#E74C3C&l900 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l900 kills'
+    target: 900
+    rewards:
+      shards: 36
+      money: 1800
+  milestone_1000:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: ROTTEN_FLESH
+    name: '&#E74C3C&l1,000 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l1,000 kills'
+    target: 1000
+    rewards:
+      shards: 40
+      money: 2000
+  milestone_1250:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: ROTTEN_FLESH
+    name: '&#E74C3C&l1,250 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l1,250 kills'
+    target: 1250
+    rewards:
+      shards: 50
+      money: 2500
+  milestone_1500:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: ROTTEN_FLESH
+    name: '&#E74C3C&l1,500 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l1,500 kills'
+    target: 1500
+    rewards:
+      shards: 60
+      money: 3000
+  milestone_1750:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: ROTTEN_FLESH
+    name: '&#E74C3C&l1,750 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l1,750 kills'
+    target: 1750
+    rewards:
+      shards: 70
+      money: 3500
+  milestone_2000:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: ROTTEN_FLESH
+    name: '&#E74C3C&l2,000 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l2,000 kills'
+    target: 2000
+    rewards:
+      shards: 80
+      money: 4000
+  milestone_2500:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: ROTTEN_FLESH
+    name: '&#E74C3C&l2,500 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l2,500 kills'
+    target: 2500
+    rewards:
+      shards: 100
+      money: 5000
+  milestone_3000:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: IRON_SWORD
+    name: '&#E74C3C&l3,000 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l3,000 kills'
+    target: 3000
+    rewards:
+      shards: 120
+      money: 6000
+  milestone_3500:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: IRON_SWORD
+    name: '&#E74C3C&l3,500 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l3,500 kills'
+    target: 3500
+    rewards:
+      shards: 140
+      money: 7000
+  milestone_4000:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: IRON_SWORD
+    name: '&#E74C3C&l4,000 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l4,000 kills'
+    target: 4000
+    rewards:
+      shards: 160
+      money: 8000
+  milestone_4500:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: IRON_SWORD
+    name: '&#E74C3C&l4,500 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l4,500 kills'
+    target: 4500
+    rewards:
+      shards: 180
+      money: 9000
+  milestone_5000:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: IRON_SWORD
+    name: '&#E74C3C&l5,000 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l5,000 kills'
+    target: 5000
+    rewards:
+      shards: 200
+      money: 2500
+  milestone_6000:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: IRON_SWORD
+    name: '&#E74C3C&l6,000 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l6,000 kills'
+    target: 6000
+    rewards:
+      shards: 240
+      money: 3000
+  milestone_7000:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: IRON_SWORD
+    name: '&#E74C3C&l7,000 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l7,000 kills'
+    target: 7000
+    rewards:
+      shards: 280
+      money: 3500
+  milestone_8000:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: IRON_SWORD
+    name: '&#E74C3C&l8,000 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l8,000 kills'
+    target: 8000
+    rewards:
+      shards: 320
+      money: 4000
+  milestone_9000:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: IRON_SWORD
+    name: '&#E74C3C&l9,000 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l9,000 kills'
+    target: 9000
+    rewards:
+      shards: 360
+      money: 4500
+  milestone_10000:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: IRON_SWORD
+    name: '&#E74C3C&l10,000 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l10,000 kills'
+    target: 10000
+    rewards:
+      shards: 500
+      money: 5000
+  milestone_12500:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: GOLDEN_SWORD
+    name: '&#E74C3C&l12,500 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l12,500 kills'
+    target: 12500
+    rewards:
+      shards: 625
+      money: 6250
+  milestone_15000:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: GOLDEN_SWORD
+    name: '&#E74C3C&l15,000 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l15,000 kills'
+    target: 15000
+    rewards:
+      shards: 750
+      money: 7500
+  milestone_17500:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: GOLDEN_SWORD
+    name: '&#E74C3C&l17,500 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l17,500 kills'
+    target: 17500
+    rewards:
+      shards: 875
+      money: 8750
+  milestone_20000:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: GOLDEN_SWORD
+    name: '&#E74C3C&l20,000 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l20,000 kills'
+    target: 20000
+    rewards:
+      shards: 1000
+      money: 10000
+  milestone_25000:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: GOLDEN_SWORD
+    name: '&#E74C3C&l25,000 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l25,000 kills'
+    target: 25000
+    rewards:
+      shards: 1250
+      money: 12500
+  milestone_30000:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: GOLDEN_SWORD
+    name: '&#E74C3C&l30,000 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l30,000 kills'
+    target: 30000
+    rewards:
+      shards: 1500
+      money: 15000
+  milestone_35000:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: GOLDEN_SWORD
+    name: '&#E74C3C&l35,000 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l35,000 kills'
+    target: 35000
+    rewards:
+      shards: 1750
+      money: 17500
+  milestone_40000:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: GOLDEN_SWORD
+    name: '&#E74C3C&l40,000 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l40,000 kills'
+    target: 40000
+    rewards:
+      shards: 2000
+      money: 20000
+  milestone_45000:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: GOLDEN_SWORD
+    name: '&#E74C3C&l45,000 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l45,000 kills'
+    target: 45000
+    rewards:
+      shards: 2250
+      money: 22500
+  milestone_50000:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: GOLDEN_SWORD
+    name: '&#E74C3C&l50,000 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l50,000 kills'
+    target: 50000
+    rewards:
+      shards: 2500
+      money: 25000
+  milestone_60000:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: DIAMOND_SWORD
+    name: '&#E74C3C&l60,000 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l60,000 kills'
+    target: 60000
+    rewards:
+      shards: 3000
+      money: 30000
+  milestone_70000:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: DIAMOND_SWORD
+    name: '&#E74C3C&l70,000 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l70,000 kills'
+    target: 70000
+    rewards:
+      shards: 3500
+      money: 35000
+  milestone_80000:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: DIAMOND_SWORD
+    name: '&#E74C3C&l80,000 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l80,000 kills'
+    target: 80000
+    rewards:
+      shards: 4000
+      money: 40000
+  milestone_90000:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: DIAMOND_SWORD
+    name: '&#E74C3C&l90,000 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l90,000 kills'
+    target: 90000
+    rewards:
+      shards: 4500
+      money: 45000
+  milestone_100000:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: DIAMOND_SWORD
+    name: '&#E74C3C&l100,000 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l100,000 kills'
+    target: 100000
+    rewards:
+      shards: 6667
+      money: 50000
+  milestone_125000:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: DIAMOND_SWORD
+    name: '&#E74C3C&l125,000 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l125,000 kills'
+    target: 125000
+    rewards:
+      shards: 8333
+      money: 62500
+  milestone_150000:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: DIAMOND_SWORD
+    name: '&#E74C3C&l150,000 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l150,000 kills'
+    target: 150000
+    rewards:
+      shards: 10000
+      money: 75000
+  milestone_175000:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: DIAMOND_SWORD
+    name: '&#E74C3C&l175,000 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l175,000 kills'
+    target: 175000
+    rewards:
+      shards: 11667
+      money: 87500
+  milestone_200000:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: DIAMOND_SWORD
+    name: '&#E74C3C&l200,000 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l200,000 kills'
+    target: 200000
+    rewards:
+      shards: 13333
+      money: 100000
+  milestone_250000:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: DIAMOND_SWORD
+    name: '&#E74C3C&l250,000 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l250,000 kills'
+    target: 250000
+    rewards:
+      shards: 16667
+      money: 125000
+  milestone_300000:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: NETHERITE_SWORD
+    name: '&#E74C3C&l300,000 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l300,000 kills'
+    target: 300000
+    rewards:
+      shards: 20000
+      money: 150000
+  milestone_350000:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: NETHERITE_SWORD
+    name: '&#E74C3C&l350,000 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l350,000 kills'
+    target: 350000
+    rewards:
+      shards: 23333
+      money: 175000
+  milestone_400000:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: NETHERITE_SWORD
+    name: '&#E74C3C&l400,000 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l400,000 kills'
+    target: 400000
+    rewards:
+      shards: 26667
+      money: 200000
+  milestone_450000:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: NETHERITE_SWORD
+    name: '&#E74C3C&l450,000 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l450,000 kills'
+    target: 450000
+    rewards:
+      shards: 30000
+      money: 225000
+  milestone_500000:
+    category: milestone
+    type: MILESTONE_KILLS
+    material: NETHERITE_SWORD
+    name: '&#E74C3C&l500,000 Kills'
+    description:
+      - '&#FFFFFFReach &#FFFF00&l500,000 kills'
+    target: 500000
+    rewards:
+      shards: 33333
+      money: 250000
+  daily_1:
+    category: daily
+    type: DAILY
+    material: CHEST
+    name: '&#FFD700&lDay 1'
+    description:
+      - '&#FFFFFFClaim your day &#FFFF00&l1 &#FFFFFFdaily reward'
+    target: 1
+    rewards:
+      money: 250
+  daily_2:
+    category: daily
+    type: DAILY
+    material: CHEST
+    name: '&#FFD700&lDay 2'
+    description:
+      - '&#FFFFFFClaim your day &#FFFF00&l2 &#FFFFFFdaily reward'
+    target: 2
+    rewards:
+      money: 500
+  daily_3:
+    category: daily
+    type: DAILY
+    material: CHEST
+    name: '&#FFD700&lDay 3'
+    description:
+      - '&#FFFFFFClaim your day &#FFFF00&l3 &#FFFFFFdaily reward'
+    target: 3
+    rewards:
+      money: 750
+  daily_4:
+    category: daily
+    type: DAILY
+    material: CHEST
+    name: '&#FFD700&lDay 4'
+    description:
+      - '&#FFFFFFClaim your day &#FFFF00&l4 &#FFFFFFdaily reward'
+    target: 4
+    rewards:
+      money: 1000
+  daily_5:
+    category: daily
+    type: DAILY
+    material: CHEST
+    name: '&#FFD700&lDay 5'
+    description:
+      - '&#FFFFFFClaim your day &#FFFF00&l5 &#FFFFFFdaily reward'
+    target: 5
+    rewards:
+      money: 1250
+  daily_6:
+    category: daily
+    type: DAILY
+    material: CHEST
+    name: '&#FFD700&lDay 6'
+    description:
+      - '&#FFFFFFClaim your day &#FFFF00&l6 &#FFFFFFdaily reward'
+    target: 6
+    rewards:
+      money: 1500
+  daily_7:
+    category: daily
+    type: DAILY
+    material: CHEST
+    name: '&#FFD700&lDay 7'
+    description:
+      - '&#FFFFFFClaim your day &#FFFF00&l7 &#FFFFFFdaily reward'
+    target: 7
+    rewards:
+      money: 1750
+  daily_8:
+    category: daily
+    type: DAILY
+    material: CHEST
+    name: '&#FFD700&lDay 8'
+    description:
+      - '&#FFFFFFClaim your day &#FFFF00&l8 &#FFFFFFdaily reward'
+    target: 8
+    rewards:
+      money: 2000
+  daily_9:
+    category: daily
+    type: DAILY
+    material: CHEST
+    name: '&#FFD700&lDay 9'
+    description:
+      - '&#FFFFFFClaim your day &#FFFF00&l9 &#FFFFFFdaily reward'
+    target: 9
+    rewards:
+      money: 2250
+  daily_10:
+    category: daily
+    type: DAILY
+    material: CHEST
+    name: '&#FFD700&lDay 10'
+    description:
+      - '&#FFFFFFClaim your day &#FFFF00&l10 &#FFFFFFdaily reward'
+    target: 10
+    rewards:
+      money: 2500
+  daily_11:
+    category: daily
+    type: DAILY
+    material: CHEST
+    name: '&#FFD700&lDay 11'
+    description:
+      - '&#FFFFFFClaim your day &#FFFF00&l11 &#FFFFFFdaily reward'
+    target: 11
+    rewards:
+      money: 2750
+  daily_12:
+    category: daily
+    type: DAILY
+    material: CHEST
+    name: '&#FFD700&lDay 12'
+    description:
+      - '&#FFFFFFClaim your day &#FFFF00&l12 &#FFFFFFdaily reward'
+    target: 12
+    rewards:
+      money: 3000
+  daily_13:
+    category: daily
+    type: DAILY
+    material: CHEST
+    name: '&#FFD700&lDay 13'
+    description:
+      - '&#FFFFFFClaim your day &#FFFF00&l13 &#FFFFFFdaily reward'
+    target: 13
+    rewards:
+      money: 3250
+  daily_14:
+    category: daily
+    type: DAILY
+    material: CHEST
+    name: '&#FFD700&lDay 14'
+    description:
+      - '&#FFFFFFClaim your day &#FFFF00&l14 &#FFFFFFdaily reward'
+    target: 14
+    rewards:
+      money: 3500
+  daily_15:
+    category: daily
+    type: DAILY
+    material: CHEST
+    name: '&#FFD700&lDay 15'
+    description:
+      - '&#FFFFFFClaim your day &#FFFF00&l15 &#FFFFFFdaily reward'
+    target: 15
+    rewards:
+      money: 3750
+  daily_16:
+    category: daily
+    type: DAILY
+    material: CHEST
+    name: '&#FFD700&lDay 16'
+    description:
+      - '&#FFFFFFClaim your day &#FFFF00&l16 &#FFFFFFdaily reward'
+    target: 16
+    rewards:
+      money: 4000
+  daily_17:
+    category: daily
+    type: DAILY
+    material: CHEST
+    name: '&#FFD700&lDay 17'
+    description:
+      - '&#FFFFFFClaim your day &#FFFF00&l17 &#FFFFFFdaily reward'
+    target: 17
+    rewards:
+      money: 4250
+  daily_18:
+    category: daily
+    type: DAILY
+    material: CHEST
+    name: '&#FFD700&lDay 18'
+    description:
+      - '&#FFFFFFClaim your day &#FFFF00&l18 &#FFFFFFdaily reward'
+    target: 18
+    rewards:
+      money: 4500
+  daily_19:
+    category: daily
+    type: DAILY
+    material: CHEST
+    name: '&#FFD700&lDay 19'
+    description:
+      - '&#FFFFFFClaim your day &#FFFF00&l19 &#FFFFFFdaily reward'
+    target: 19
+    rewards:
+      money: 4750
+  daily_20:
+    category: daily
+    type: DAILY
+    material: CHEST
+    name: '&#FFD700&lDay 20'
+    description:
+      - '&#FFFFFFClaim your day &#FFFF00&l20 &#FFFFFFdaily reward'
+    target: 20
+    rewards:
+      money: 5000
+  daily_21:
+    category: daily
+    type: DAILY
+    material: CHEST
+    name: '&#FFD700&lDay 21'
+    description:
+      - '&#FFFFFFClaim your day &#FFFF00&l21 &#FFFFFFdaily reward'
+    target: 21
+    rewards:
+      money: 5250
+  daily_22:
+    category: daily
+    type: DAILY
+    material: CHEST
+    name: '&#FFD700&lDay 22'
+    description:
+      - '&#FFFFFFClaim your day &#FFFF00&l22 &#FFFFFFdaily reward'
+    target: 22
+    rewards:
+      money: 5500
+  daily_23:
+    category: daily
+    type: DAILY
+    material: CHEST
+    name: '&#FFD700&lDay 23'
+    description:
+      - '&#FFFFFFClaim your day &#FFFF00&l23 &#FFFFFFdaily reward'
+    target: 23
+    rewards:
+      money: 5750
+  daily_24:
+    category: daily
+    type: DAILY
+    material: CHEST
+    name: '&#FFD700&lDay 24'
+    description:
+      - '&#FFFFFFClaim your day &#FFFF00&l24 &#FFFFFFdaily reward'
+    target: 24
+    rewards:
+      money: 6000
+  daily_25:
+    category: daily
+    type: DAILY
+    material: CHEST
+    name: '&#FFD700&lDay 25'
+    description:
+      - '&#FFFFFFClaim your day &#FFFF00&l25 &#FFFFFFdaily reward'
+    target: 25
+    rewards:
+      money: 6250
+  daily_26:
+    category: daily
+    type: DAILY
+    material: CHEST
+    name: '&#FFD700&lDay 26'
+    description:
+      - '&#FFFFFFClaim your day &#FFFF00&l26 &#FFFFFFdaily reward'
+    target: 26
+    rewards:
+      money: 6500
+  daily_27:
+    category: daily
+    type: DAILY
+    material: CHEST
+    name: '&#FFD700&lDay 27'
+    description:
+      - '&#FFFFFFClaim your day &#FFFF00&l27 &#FFFFFFdaily reward'
+    target: 27
+    rewards:
+      money: 6750
+  daily_28:
+    category: daily
+    type: DAILY
+    material: CHEST
+    name: '&#FFD700&lDay 28'
+    description:
+      - '&#FFFFFFClaim your day &#FFFF00&l28 &#FFFFFFdaily reward'
+    target: 28
+    rewards:
+      money: 7000
+  daily_29:
+    category: daily
+    type: DAILY
+    material: CHEST
+    name: '&#FFD700&lDay 29'
+    description:
+      - '&#FFFFFFClaim your day &#FFFF00&l29 &#FFFFFFdaily reward'
+    target: 29
+    rewards:
+      money: 7250
+  daily_30:
+    category: daily
+    type: DAILY
+    material: CHEST
+    name: '&#FFD700&lDay 30'
+    description:
+      - '&#FFFFFFClaim your day &#FFFF00&l30 &#FFFFFFdaily reward'
+    target: 30
+    rewards:
+      money: 7500
+

@@ -3,6 +3,7 @@ package net.rarsmp.rarutils.home.command;
 import net.rarsmp.rarutils.RarUtils;
 import net.rarsmp.rarutils.home.HomeHolder;
 import net.rarsmp.rarutils.util.MessageUtil;
+import net.rarsmp.rarutils.util.PlayerCommandAccess;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -35,7 +36,7 @@ public final class DelHomeCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        if (!player.hasPermission("rarutils.home.delete")) {
+        if (!PlayerCommandAccess.canUse(player, plugin, "rarutils.home.delete", "delhome")) {
             MessageUtil.sendFeature(player, plugin.getHomesConfig(), "no-permission");
             return true;
         }

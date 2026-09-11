@@ -148,6 +148,19 @@ public final class ShopCatalog {
         return Optional.ofNullable(item);
     }
 
+    /** Maps hotbar keys 1–9 (index 0–8) to the nth shop item on the page, sorted by slot. */
+    public Optional<ShopItem> itemAtQuickBuyIndex(String categoryId, int page, int index) {
+        if (index < 0 || index > 8) {
+            return Optional.empty();
+        }
+        List<ShopItem> items = new ArrayList<>(itemsOnPage(categoryId, page));
+        items.sort(Comparator.comparingInt(ShopItem::slot));
+        if (index >= items.size()) {
+            return Optional.empty();
+        }
+        return Optional.of(items.get(index));
+    }
+
     public Optional<ShopItem> item(String categoryId, String itemId) {
         return Optional.ofNullable(itemsByKey.get(categoryId + ":" + itemId));
     }

@@ -8,6 +8,7 @@ import net.rarsmp.rarutils.util.TextUtil;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.Sound;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
@@ -36,6 +37,11 @@ public final class DeathMessageListener implements Listener {
         }
 
         Player dead = event.getEntity();
+        if (plugin.getPlayerSettingsService() != null
+                && !plugin.getPlayerSettingsService().getBooleanOrDefault(dead, "death-messages", true)) {
+            event.deathMessage(Component.empty());
+            return;
+        }
 
         DeathMessageService service = plugin.getDeathMessageService();
         if (service.isEnabled()) {
@@ -43,6 +49,8 @@ public final class DeathMessageListener implements Listener {
 
             event.deathMessage(Component.empty());
             event.deathScreenMessageOverride(message);
+
+            dead.sendMessage(message);
 
             double radius = service.nearbyRadius();
             for (Player viewer : dead.getWorld().getPlayers()) {
@@ -92,16 +100,24 @@ public final class DeathMessageListener implements Listener {
         }
 
         PlayerInventory inventory = player.getInventory();
-        inventory.setHelmet(single(kit.getString("helmet", "CHAINMAIL_HELMET")));
-        inventory.setChestplate(single(kit.getString("chestplate", "CHAINMAIL_CHESTPLATE")));
-        inventory.setLeggings(single(kit.getString("leggings", "CHAINMAIL_LEGGINGS")));
-        inventory.setBoots(single(kit.getString("boots", "CHAINMAIL_BOOTS")));
+        inventory.setHelmet(starterItem(kit, "helmet", "CHAINMAIL_HELMET"));
+        inventory.setChestplate(starterItem(kit, "chestplate", "CHAINMAIL_CHESTPLATE"));
+        inventory.setLeggings(starterItem(kit, "leggings", "CHAINMAIL_LEGGINGS"));
+        inventory.setBoots(starterItem(kit, "boots", "CHAINMAIL_BOOTS"));
 
-        ItemStack sword = single(kit.getString("sword", "IRON_SWORD"));
+        ItemStack sword = starterItem(kit, "sword", "IRON_SWORD");
         if (sword != null) {
             inventory.addItem(sword);
-            inventory.setItemInMainHand(sword);
+            inventory.setItemInMainHand(sword.clone());
         }
+    }
+
+    private ItemStack starterItem(ConfigurationSection kit, String key, String defaultMaterial) {
+        ItemStack item = single(kit.getString(key, defaultMaterial));
+        if (item != null && kit.getBoolean("curse-of-vanishing", true)) {
+            item.addUnsafeEnchantment(Enchantment.VANISHING_CURSE, 1);
+        }
+        return item;
     }
 
     private ItemStack single(String materialName) {

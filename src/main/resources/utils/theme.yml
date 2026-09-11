@@ -1,0 +1,68 @@
+# RarUtils — runtime GUI/message theming (original YAML files on disk are never modified)
+# Disable orange: /rarutils theme revert <pin>
+# Restore prefixes: /rarutils prefix revert <pin>
+
+enabled: true
+
+prefixes:
+  enabled: false
+  strip-keys:
+    - prefix
+    - afk-prefix
+  security:
+    revert-pin: rarsmp-prefix
+    require-pin-to-disable: true
+
+orange:
+  primary: '&#FF8C42'
+  light: '&#FFB347'
+  bright: '&#FF9500'
+  highlight: '&#FFD4A8'
+  warm-white: '&#FFF0E6'
+
+# Configs that keep their original colors (settings, social, media/links, voice TOS, rules, guide, tab)
+exclude:
+  - utils/player/tab.yml
+  - utils/gameplay/warps.yml
+  - utils/player/settings.yml
+  - utils/admin/adminsettings.yml
+  - utils/staff/staffsettings.yml
+  - utils/dev/devsettings.yml
+  - utils/player/social.yml
+  - utils/guis/links.yml
+  - utils/guis/rules.yml
+  - utils/guis/guide.yml
+  - utils/gameplay/voice-moderation.yml
+
+# Stays purple — shard shop + /afk (both live in shardshop.yml)
+purple-only:
+  - utils/gameplay/shardshop.yml
+
+security:
+  revert-pin: rarsmp-theme
+  require-pin-to-disable: true
+
+messages:
+  enabled:
+    delivery: CHAT
+    message: '{prefix} &#b5ff00Orange theme enabled &#888888— GUIs, prefixes, and actionbars are now themed.'
+  disabled:
+    delivery: CHAT
+    message: '{prefix} &#b5ff00Theme reverted &#888888— default colors restored.'
+  wrong-pin:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Invalid theme revert pin.'
+  no-permission:
+    delivery: CHAT
+    message: '{prefix} &#FF5555You do not have permission.'
+  prefixes-enabled:
+    delivery: CHAT
+    message: '{prefix} &#b5ff00Message prefixes removed &#888888— chat and actionbars no longer show feature tags.'
+  prefixes-disabled:
+    delivery: CHAT
+    message: '{prefix} &#b5ff00Prefixes restored &#888888— default feature tags are back.'
+  prefixes-wrong-pin:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Invalid prefix revert pin.'
+
+prefix: '&#FF8C42&lTHEME &#888888▶'

@@ -15,6 +15,7 @@ import org.bukkit.Sound;
 import org.bukkit.boss.BarColor;
 import org.bukkit.boss.BarStyle;
 import org.bukkit.boss.BossBar;
+import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 
 import java.util.HashMap;
@@ -26,20 +27,15 @@ import java.util.concurrent.TimeUnit;
 public final class ServerStatusMonitorService {
 
     private static final String DISMISS_COMMAND = "/rarutilsdismissstatus";
-    private static final String PREFIX = "&#ff8800&lNETWORK &#888888▶";
-    private static final long POLL_INTERVAL_TICKS = 600L;
-    private static final long ALIVE_THRESHOLD_MS = TimeUnit.MINUTES.toMillis(2);
+    private static final long POLL_INTERVAL_TICKS = 40L;
+    private static final long ALIVE_THRESHOLD_MS = TimeUnit.SECONDS.toMillis(75);
 
     private static final String STATUS_CHANNEL = "rarutils:status";
     private static final String FIELD_SEP = "\u001f";
 
-    private static final String MSG_OFFLINE = "{prefix} &#FF5555{server} &#FF5555went offline";
-    private static final String MSG_ONLINE = "{prefix} &#55FF55{server} &#55FF55came back online";
-    private static final String BOSSBAR_OFFLINE = "&#FF5555{server} &#FF5555went offline";
-    private static final String BOSSBAR_ONLINE = "&#55FF55{server} &#55FF55came back online";
-
     private final RarUtils plugin;
     private final Map<String, Boolean> knownAlive = new HashMap<>();
+    private final Map<String, Boolean> lastAnnounced = new HashMap<>();
     private final Map<UUID, BossBar> activeBars = new ConcurrentHashMap<>();
     private boolean initialized;
     private boolean redisMode;
@@ -56,11 +52,23 @@ public final class ServerStatusMonitorService {
         redisMode = useRedis();
         if (redisMode) {
             subscribeRedis();
+            announceLocalStatus(true);
         }
         pollTaskId = Bukkit.getScheduler().scheduleSyncRepeatingTask(plugin, this::poll, POLL_INTERVAL_TICKS, POLL_INTERVAL_TICKS);
     }
 
     public void shutdown() {
+        CrossServerLimboService limbo = plugin.getCrossServerLimboService();
+        if (limbo != null && limbo.isConfigured()) {
+            limbo.evacuateLocalPlayers(limbo.isRestarting());
+        }
+        if (redisMode) {
+            announceLocalStatus(false);
+        }
+        stopQuietly();
+    }
+
+    private void stopQuietly() {
         if (pollTaskId != -1) {
             Bukkit.getScheduler().cancelTask(pollTaskId);
             pollTaskId = -1;
@@ -70,12 +78,13 @@ public final class ServerStatusMonitorService {
         }
         activeBars.clear();
         knownAlive.clear();
+        lastAnnounced.clear();
         initialized = false;
         redisMode = false;
     }
 
     public void reload() {
-        shutdown();
+        stopQuietly();
         start();
     }
 
@@ -87,6 +96,24 @@ public final class ServerStatusMonitorService {
                 bar.setVisible(false);
             }
         }
+    }
+
+    private void announceLocalStatus(boolean online) {
+        CrossServerService crossServer = plugin.getCrossServerService();
+        if (crossServer == null) {
+            return;
+        }
+        String serverId = crossServer.currentServerName();
+        if (serverId == null || serverId.isBlank()) {
+            return;
+        }
+        if (online) {
+            CrossServerLimboService limbo = plugin.getCrossServerLimboService();
+            if (limbo != null) {
+                limbo.onServerCameOnline(serverId);
+            }
+        }
+        publishRedisStatus(serverId, crossServer.resolveDisplayName(serverId), online);
     }
 
     private void poll() {
@@ -127,36 +154,59 @@ public final class ServerStatusMonitorService {
             publishRedisStatus(serverId, displayName, online);
             return;
         }
-        deliverStatusAlert(displayName, online);
+        deliverStatusAlert(serverId, displayName, online);
     }
 
-    private void deliverStatusAlert(String displayName, boolean online) {
-        boolean playDatabaseSound = !redisMode && isDatabaseOnlyMonitoring();
-
+    private void deliverStatusAlert(String serverId, String displayName, boolean online) {
+        CrossServerService crossServer = plugin.getCrossServerService();
+        if (crossServer != null && crossServer.currentServerName() != null
+                && crossServer.currentServerName().equalsIgnoreCase(serverId)) {
+            return;
+        }
+        Boolean previous = lastAnnounced.put(serverId.toLowerCase(), online);
+        if (previous != null && previous == online) {
+            return;
+        }
+        if (online) {
+            CrossServerLimboService limbo = plugin.getCrossServerLimboService();
+            if (limbo != null) {
+                limbo.onServerCameOnline(serverId);
+            }
+        }
         for (Player player : Bukkit.getOnlinePlayers()) {
-            if (!canNotify(player)) {
+            if (!shouldReceiveStatusAlert(player)) {
                 continue;
             }
-            if (!plugin.getDevSettingsService().isEnabled(player, "server-status-alerts")) {
-                continue;
-            }
-            sendNotification(player, displayName, online, playDatabaseSound);
+            sendNotification(player, displayName, online);
         }
     }
 
-    private void sendNotification(Player player, String displayName, boolean online, boolean playDatabaseSound) {
-        String body = (online ? MSG_ONLINE : MSG_OFFLINE).replace("{server}", displayName);
-        MessageUtil.sendPrefixed(player, PREFIX, body, MessageDelivery.CHAT);
+    private boolean shouldReceiveStatusAlert(Player player) {
+        if (!canNotify(player)) {
+            return false;
+        }
+        if (player.isOp()
+                || player.hasPermission("rarutils.crossserver.status-notify")
+                || player.hasPermission("rarutils.devsettings")) {
+            return true;
+        }
+        return plugin.getDevSettingsService().isEnabled(player, "server-status-alerts");
+    }
+
+    private void sendNotification(Player player, String displayName, boolean online) {
+        FileConfiguration config = plugin.getCrossServerStatusConfig();
+        String messageKey = online ? "online" : "offline";
+        MessageUtil.sendFeature(player, config, messageKey, "{server}", displayName);
         player.sendMessage(buildDismissButton());
 
-        String bossFormat = online ? BOSSBAR_ONLINE : BOSSBAR_OFFLINE;
+        String bossFormat = online
+                ? config.getString("bossbar.online", "&#55FF55{server} &#55FF55came back online")
+                : config.getString("bossbar.offline", "&#FF5555{server} &#FF5555went offline");
         showBossBar(player, bossFormat.replace("{server}", displayName), online ? BarColor.GREEN : BarColor.RED);
 
-        if (playDatabaseSound) {
-            Sound sound = online ? Sound.BLOCK_NOTE_BLOCK_BELL : Sound.BLOCK_NOTE_BLOCK_BASS;
-            float pitch = online ? 1.2f : 0.5f;
-            player.playSound(player.getLocation(), sound, 1.0f, pitch);
-        }
+        Sound sound = Sound.BLOCK_NOTE_BLOCK_PLING;
+        float pitch = online ? 1.4f : 0.6f;
+        player.playSound(player.getLocation(), sound, 1.0f, pitch);
     }
 
     private Component buildDismissButton() {
@@ -187,11 +237,6 @@ public final class ServerStatusMonitorService {
                 || player.hasPermission("rarutils.crossserver.status-notify");
     }
 
-    private boolean isDatabaseOnlyMonitoring() {
-        String type = plugin.getDatabaseService().getConfig().getString("TYPE", "SQLITE");
-        return type != null && type.equalsIgnoreCase("SQLITE");
-    }
-
     private boolean isEnabled() {
         CrossServerService crossServer = plugin.getCrossServerService();
         return crossServer != null && crossServer.isCrossServerConfigured();
@@ -213,7 +258,7 @@ public final class ServerStatusMonitorService {
                 return;
             }
             boolean online = Boolean.parseBoolean(parts[1]);
-            deliverStatusAlert(parts[2], online);
+            deliverStatusAlert(parts[0], parts[2], online);
         }));
     }
 

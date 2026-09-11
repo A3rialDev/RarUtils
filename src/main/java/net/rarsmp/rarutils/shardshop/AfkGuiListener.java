@@ -1,6 +1,7 @@
 package net.rarsmp.rarutils.shardshop;
 
 import net.rarsmp.rarutils.RarUtils;
+import net.rarsmp.rarutils.util.GuiUtil;
 import net.rarsmp.rarutils.util.MessageUtil;
 import net.rarsmp.rarutils.util.SoundUtil;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -30,6 +31,9 @@ public final class AfkGuiListener implements Listener {
             return;
         }
         event.setCancelled(true);
+        if (!GuiUtil.hasTopInventoryItem(event)) {
+            return;
+        }
 
         FileConfiguration config = plugin.getShardshopConfig();
         int slot = event.getSlot();
@@ -38,8 +42,6 @@ public final class AfkGuiListener implements Listener {
         int nextSlot = plugin.getAfkGuiService().controlSlot("next-page", 50);
         int mainSlot = plugin.getAfkGuiService().mainSlot();
         String pointId = plugin.getAfkGuiService().pointIdForPage(holder.page());
-
-        SoundUtil.play(player, config, "gui-click");
 
         if (slot == previousSlot && holder.page() > 0) {
             plugin.getAfkGuiService().open(player, holder.page() - 1);

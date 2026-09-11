@@ -5,7 +5,7 @@ accent: '&#FF8900'
 
 sounds:
   ui-click:
-    sound: BLOCK_WOODEN_BUTTON_CLICK_OFF
+    sound: UI_BUTTON_CLICK
     volume: 0.8
     pitch: 0.9
   buy:
@@ -15,7 +15,7 @@ sounds:
   fail:
     sound: ENTITY_VILLAGER_NO
     volume: 1.0
-    pitch: 0.8
+    pitch: 1.0
   page-turn: ITEM_BOOK_PAGE_TURN
 
 messages:
@@ -24,10 +24,10 @@ messages:
     message: '{prefix} &#FF5555Only players can use this command.'
   purchased:
     delivery: BOTH
-    message: '{prefix} &#AAAAAAPurchased &#FFFFFF{amount}x {item} &#AAAAAAfor &#55FF55{price}'
+    message: '{prefix} &#AAAAAAPurchased &#FFFFFF{amount}x {item} &#AAAAAAfor &#b5ff00{price}'
   insufficient:
     delivery: BOTH
-    message: '{prefix} &#AAAAAAYou need &#FFFFFF{needed} &#AAAAAAMore to buy this.'
+    message: '{prefix} &#FF5555You do not have enough money &#FFFFFF({needed} more needed)'
 
 gui:
   main:
@@ -130,14 +130,23 @@ gui:
     next-slot: 50
     filler: BLACK_STAINED_GLASS_PANE
 
+  quick-buy:
+    lines:
+      - '&#FF8900Quick buy:'
+      - '&#FFFFFF&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to quick buy'
+      - '&#FFFFFFOr press &#FF8900Q &#FFFFFF/ keys &#FF89001-9'
+    lines-disabled:
+      - '&#888888Quick buy: &7Disabled'
+      - '&#888888Enable in &#FFFFFF/settings'
+
   purchase:
     title: '&8Confirm Purchase'
     size: 27
     item-slot: 13
     minus-slots: [10, 11, 12]
     plus-slots: [14, 15, 16]
-    minus-amounts: [64, 10, 1]
-    plus-amounts: [1, 10, 64]
+    minus-amounts: [32, 10, 1]
+    plus-amounts: [1, 10, 32]
     stack-slot: 22
     cancel-slot: 21
     confirm-slot: 23

@@ -19,11 +19,14 @@ public final class RtpRegionSettings {
     private final float staticPitch;
     private final String sendToType;
     private final String sendToTarget;
+    private final String sendToProxy;
     private final String displayName;
+    private final String spawnPointId;
 
     private RtpRegionSettings(String configPath, String worldName, String mode, int radius,
                               double staticX, double staticY, double staticZ, float staticYaw, float staticPitch,
-                              String sendToType, String sendToTarget, String displayName) {
+                              String sendToType, String sendToTarget, String sendToProxy, String displayName,
+                              String spawnPointId) {
         this.configPath = configPath;
         this.worldName = worldName;
         this.mode = mode;
@@ -35,7 +38,9 @@ public final class RtpRegionSettings {
         this.staticPitch = staticPitch;
         this.sendToType = sendToType;
         this.sendToTarget = sendToTarget;
+        this.sendToProxy = sendToProxy;
         this.displayName = displayName;
+        this.spawnPointId = spawnPointId;
     }
 
     public static RtpRegionSettings fromConfig(FileConfiguration config, RtpTargetWorld type) {
@@ -69,9 +74,19 @@ public final class RtpRegionSettings {
         String crossTarget = sendTo != null
                 ? sendTo.getString("target", sendTo.getString("TARGET", ""))
                 : "";
+        // Velocity/Bungee server name used for the actual proxy transfer. Falls
+        // back to target, which is the RarUtils cross-server.server-name and is
+        // often different from the proxy's registered name.
+        String crossProxy = sendTo != null
+                ? sendTo.getString("proxy", sendTo.getString("PROXY", crossTarget))
+                : crossTarget;
         String name = section.getString("name", section.getString("display-name", "Region"));
+        String spawnPoint = section.getString("spawn-point", "");
+        if (spawnPoint.isBlank() && "SPAWN_POINT".equalsIgnoreCase(mode)) {
+            spawnPoint = "1";
+        }
         return new RtpRegionSettings(base, world, mode, radius, staticX, staticY, staticZ, staticYaw, staticPitch,
-                crossType, crossTarget, stripColorCodes(name));
+                crossType, crossTarget, crossProxy, stripColorCodes(name), spawnPoint);
     }
 
     private static String stripColorCodes(String input) {
@@ -90,7 +105,15 @@ public final class RtpRegionSettings {
     }
 
     public boolean isStaticMode() {
-        return "STATIC".equalsIgnoreCase(mode);
+        return !isSpawnPointMode() && "STATIC".equalsIgnoreCase(mode);
+    }
+
+    public boolean isSpawnPointMode() {
+        return spawnPointId != null && !spawnPointId.isBlank();
+    }
+
+    public String getSpawnPointId() {
+        return spawnPointId;
     }
 
     public Location toStaticLocation() {
@@ -124,6 +147,11 @@ public final class RtpRegionSettings {
 
     public String getCrossServerTarget() {
         return sendToTarget;
+    }
+
+    /** The proxy (Velocity/Bungee) server name to send the player to. */
+    public String getCrossServerProxyTarget() {
+        return sendToProxy == null || sendToProxy.isBlank() ? sendToTarget : sendToProxy;
     }
 
     public String getDisplayName(String fallbackKey) {

@@ -27,7 +27,7 @@ public final class InvSeeGuiService {
                 .replace("{player}", target.getName());
 
         InvSeeHolder holder = new InvSeeHolder(target.getUniqueId(), target.getName());
-        Inventory inventory = Bukkit.createInventory(holder, PlayerInventoryLayout.GUI_SIZE, TextUtil.parse(title));
+        Inventory inventory = Bukkit.createInventory(holder, PlayerInventoryLayout.GUI_SIZE, TextUtil.parseGuiTitle(title));
         holder.bind(inventory);
 
         PlayerInventoryLayout.copyToGui(PlayerInventoryLayout.capture(target), inventory);

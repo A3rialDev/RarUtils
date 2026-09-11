@@ -9,6 +9,7 @@ import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.ItemStack;
@@ -32,11 +33,16 @@ public final class ShopGuiListener implements Listener {
         if (!(event.getWhoClicked() instanceof Player player)) {
             return;
         }
+        event.setCancelled(true);
+
+        if (holder.view() == ShopHolder.View.CATEGORY && tryQuickBuyCategory(player, holder, event)) {
+            return;
+        }
+
         if (event.getClickedInventory() == null || event.getClickedInventory() != event.getView().getTopInventory()) {
             return;
         }
 
-        event.setCancelled(true);
         ItemStack clicked = event.getCurrentItem();
         if (clicked == null || clicked.getType().isAir()) {
             return;
@@ -92,6 +98,45 @@ public final class ShopGuiListener implements Listener {
             plugin.getShopGuiService().markNavigating(player);
             plugin.getShopGuiService().openPurchase(player, holder.categoryId(), holder.page(), item.id(), 1, 1);
         });
+    }
+
+    private boolean tryQuickBuyCategory(Player player, ShopHolder holder, InventoryClickEvent event) {
+        if (plugin.getPlayerSettingsService() != null
+                && !plugin.getPlayerSettingsService().getBooleanOrDefault(player, "shop-quick-buy", false)) {
+            return false;
+        }
+        if (event.getClick() == ClickType.LEFT
+                && event.getClickedInventory() == event.getView().getTopInventory()) {
+            var itemOpt = plugin.getShopGuiService().catalog()
+                    .itemAtSlot(holder.categoryId(), holder.page(), event.getSlot());
+            if (itemOpt.isPresent()) {
+                quickBuy(player, holder, itemOpt.get());
+                return true;
+            }
+        }
+        if (event.getClick() == ClickType.NUMBER_KEY) {
+            int index = event.getHotbarButton();
+            if (index >= 0 && index <= 8) {
+                plugin.getShopGuiService().catalog()
+                        .itemAtQuickBuyIndex(holder.categoryId(), holder.page(), index)
+                        .ifPresent(item -> quickBuy(player, holder, item));
+            }
+            return true;
+        }
+        if (event.getClick() == ClickType.DROP
+                && event.getClickedInventory() == event.getView().getTopInventory()) {
+            plugin.getShopGuiService().catalog()
+                    .itemAtSlot(holder.categoryId(), holder.page(), event.getSlot())
+                    .ifPresent(item -> quickBuy(player, holder, item));
+            return true;
+        }
+        return false;
+    }
+
+    private void quickBuy(Player player, ShopHolder holder, ShopItem item) {
+        ShopHolder purchaseHolder = new ShopHolder(ShopHolder.View.PURCHASE, holder.categoryId(), holder.page(),
+                item.id(), 1, 1);
+        completePurchase(player, purchaseHolder, item, true);
     }
 
     private void handlePurchase(Player player, ShopHolder holder, int slot) {
@@ -157,6 +202,10 @@ public final class ShopGuiListener implements Listener {
     }
 
     private void completePurchase(Player player, ShopHolder holder, ShopItem item) {
+        completePurchase(player, holder, item, false);
+    }
+
+    private void completePurchase(Player player, ShopHolder holder, ShopItem item, boolean returnToCategory) {
         EconomyService economy = plugin.getEconomyService();
         if (economy == null) {
             return;
@@ -199,8 +248,12 @@ public final class ShopGuiListener implements Listener {
         SoundUtil.play(player, plugin.getShopConfig(), "buy");
 
         plugin.getShopGuiService().markNavigating(player);
-        plugin.getShopGuiService().openPurchase(player, holder.categoryId(), holder.page(),
-                holder.itemId(), holder.quantity(), holder.stackMultiplier());
+        if (returnToCategory) {
+            plugin.getShopGuiService().openCategory(player, holder.categoryId(), holder.page());
+        } else {
+            plugin.getShopGuiService().openPurchase(player, holder.categoryId(), holder.page(),
+                    holder.itemId(), holder.quantity(), holder.stackMultiplier());
+        }
     }
 
     private void handleStackSelect(Player player, ShopHolder holder, int slot) {
@@ -227,8 +280,9 @@ public final class ShopGuiListener implements Listener {
             return;
         }
         int stacks = stackIndex + 1;
+        int stackSize = plugin.getShopGuiService().stackSize(item);
         ShopHolder purchaseHolder = new ShopHolder(ShopHolder.View.PURCHASE, holder.categoryId(), holder.page(),
-                holder.itemId(), holder.quantity(), stacks);
+                holder.itemId(), stackSize, stacks);
         completePurchase(player, purchaseHolder, item);
     }
 

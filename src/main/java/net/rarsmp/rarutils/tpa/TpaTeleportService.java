@@ -1,6 +1,7 @@
 package net.rarsmp.rarutils.tpa;
 
 import net.rarsmp.rarutils.RarUtils;
+import net.rarsmp.rarutils.util.DevSettingsUtil;
 import net.rarsmp.rarutils.util.MessageUtil;
 import net.rarsmp.rarutils.util.SoundUtil;
 import net.rarsmp.rarutils.util.TeleportMovement;
@@ -35,6 +36,10 @@ public final class TpaTeleportService {
         }
 
         Location startLoc = movingPlayer.getLocation().clone();
+        if (DevSettingsUtil.bypassesTeleportCountdown(plugin, movingPlayer)) {
+            executeTeleport(request);
+            return;
+        }
         int countdownSeconds = Math.max(1, config.getInt("teleport.countdown", 5));
         ActiveTeleport active = new ActiveTeleport(uuid, startLoc, request, countdownSeconds);
         activeTeleports.put(uuid, active);
@@ -51,6 +56,9 @@ public final class TpaTeleportService {
                     if (sender.isOnline()) {
                         MessageUtil.sendFeature(sender, config, "teleport-success");
                         SoundUtil.play(sender, config, "teleport-success");
+                        if (plugin.getToastService() != null) {
+                            plugin.getToastService().handleEvent(sender, "tpa-success");
+                        }
                     }
                 }));
             }
@@ -62,6 +70,9 @@ public final class TpaTeleportService {
                     if (receiver.isOnline()) {
                         MessageUtil.sendFeature(receiver, config, "teleport-success");
                         SoundUtil.play(receiver, config, "teleport-success");
+                        if (plugin.getToastService() != null) {
+                            plugin.getToastService().handleEvent(receiver, "tpa-success");
+                        }
                     }
                 }));
             }
@@ -91,10 +102,15 @@ public final class TpaTeleportService {
     }
 
     public void shutdown() {
+        boolean restarting = plugin.getCrossServerLimboService() != null
+                && plugin.getCrossServerLimboService().isRestarting();
         for (UUID uuid : activeTeleports.keySet().toArray(UUID[]::new)) {
             Player player = Bukkit.getPlayer(uuid);
             if (player != null) {
                 cancelTeleport(player, false);
+                if (restarting) {
+                    SoundUtil.play(player, plugin.getTpaConfig(), "teleport-cancel");
+                }
             }
         }
         activeTeleports.clear();

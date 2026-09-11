@@ -11,54 +11,72 @@ sounds:
 messages:
   verbose-logging-enabled:
     delivery: ACTIONBAR
-    message: '{prefix} &#55FF55Verbose logging &#55FF55enabled'
+    message: '{prefix} &#FFFFFF{feature} &#b5ff00has been enabled'
   verbose-logging-disabled:
     delivery: ACTIONBAR
-    message: '{prefix} &#FF5555Verbose logging &#FF5555disabled'
+    message: '{prefix} &#FFFFFF{feature} &#FF5555has been disabled'
   command-debug-enabled:
     delivery: ACTIONBAR
-    message: '{prefix} &#55FF55Command debug &#55FF55enabled'
+    message: '{prefix} &#FFFFFF{feature} &#b5ff00has been enabled'
   command-debug-disabled:
     delivery: ACTIONBAR
-    message: '{prefix} &#FF5555Command debug &#FF5555disabled'
+    message: '{prefix} &#FFFFFF{feature} &#FF5555has been disabled'
   feature-debug-enabled:
     delivery: ACTIONBAR
-    message: '{prefix} &#55FF55Feature debug &#55FF55enabled'
+    message: '{prefix} &#FFFFFF{feature} &#b5ff00has been enabled'
   feature-debug-disabled:
     delivery: ACTIONBAR
-    message: '{prefix} &#FF5555Feature debug &#FF5555disabled'
+    message: '{prefix} &#FFFFFF{feature} &#FF5555has been disabled'
   security-bypass-enabled:
     delivery: ACTIONBAR
-    message: '{prefix} &#55FF55Security bypass &#55FF55enabled'
+    message: '{prefix} &#FFFFFF{feature} &#b5ff00has been enabled'
   security-bypass-disabled:
     delivery: ACTIONBAR
-    message: '{prefix} &#FF5555Security bypass &#FF5555disabled'
+    message: '{prefix} &#FFFFFF{feature} &#FF5555has been disabled'
+  combat-bypass-enabled:
+    delivery: ACTIONBAR
+    message: '{prefix} &#FFFFFF{feature} &#b5ff00has been enabled'
+  combat-bypass-disabled:
+    delivery: ACTIONBAR
+    message: '{prefix} &#FFFFFF{feature} &#FF5555has been disabled'
+  teleport-bypass-enabled:
+    delivery: ACTIONBAR
+    message: '{prefix} &#FFFFFF{feature} &#b5ff00has been enabled'
+  teleport-bypass-disabled:
+    delivery: ACTIONBAR
+    message: '{prefix} &#FFFFFF{feature} &#FF5555has been disabled'
   server-status-alerts-enabled:
     delivery: ACTIONBAR
-    message: '{prefix} &#55FF55Server status alerts &#55FF55enabled'
+    message: '{prefix} &#FFFFFF{feature} &#b5ff00has been enabled'
   server-status-alerts-disabled:
     delivery: ACTIONBAR
-    message: '{prefix} &#FF5555Server status alerts &#FF5555disabled'
+    message: '{prefix} &#FFFFFF{feature} &#FF5555has been disabled'
 
 gui:
   title: '&8Dev Settings &7({page}/{pages})'
-  size: 54
+  size: 36
   settings-slots:
     - 10
     - 11
     - 12
     - 13
     - 14
+    - 15
+    - 16
+    - 19
   pages:
     - verbose-logging
     - command-debug
     - feature-debug
     - security-bypass
+    - guard-bypass
+    - teleport-bypass
+    - combat-bypass
     - server-status-alerts
 
   controls:
     previous-page:
-      slot: 45
+      slot: 30
       material: ARROW
       name: '&#a855f7&lPrevious Page'
       lore:
@@ -69,16 +87,16 @@ gui:
         - '&7'
         - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to go back'
     information:
-      slot: 49
+      slot: 31
       material: BOOK
       name: '&#a855f7&lInformation'
       lore:
         - '&8Dev Settings'
         - '&7'
         - '&fDeveloper-only preferences'
-        - '&fClick the dye below each setting'
+        - '&fClick a setting to enable or disable it'
     next-page:
-      slot: 53
+      slot: 32
       material: ARROW
       name: '&#a855f7&lNext Page'
       lore:
@@ -91,6 +109,7 @@ gui:
 
 settings:
   verbose-logging:
+    default: false
     status-offset: 9
     enabled:
       material: WRITABLE_BOOK
@@ -99,10 +118,9 @@ settings:
         - '&8Dev Settings'
         - '&7'
         - '&#FFFF00Information:'
-        - '&#FFFFFFExtra console logs for your actions'
-        - '&#FFFFFFDisable with the dye below'
+        - '&#FFFFFFShows extra debug lines in your chat'
         - '&7'
-        - '&#55FF55▶ &fStatus: &#55FF55Enabled'
+        - '&#b5ff00▶ &fStatus: &#b5ff00Enabled'
     disabled:
       material: WRITABLE_BOOK
       name: '&#a855f7&lVerbose Logging'
@@ -110,17 +128,16 @@ settings:
         - '&8Dev Settings'
         - '&7'
         - '&#FFFF00Information:'
-        - '&#FFFFFFEnable detailed console logging'
-        - '&#FFFFFFUse the dye below to turn on'
+        - '&#FFFFFFEnable detailed debug lines in chat'
         - '&7'
         - '&#FF5555▶ &fStatus: &#FF5555Disabled'
     status-on:
       material: LIME_DYE
-      name: '&#55FF55&lEnabled'
+      name: '&#b5ff00&lEnabled'
       lore:
         - '&8Status'
         - '&7'
-        - '&#55FF55Information:'
+        - '&#b5ff00Information:'
         - '&fVerbose logging is active'
         - '&7'
         - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
@@ -136,6 +153,7 @@ settings:
         - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
 
   command-debug:
+    default: false
     status-offset: 9
     enabled:
       material: COMMAND_BLOCK
@@ -144,10 +162,9 @@ settings:
         - '&8Dev Settings'
         - '&7'
         - '&#FFFF00Information:'
-        - '&#FFFFFFLog command blocker activity'
-        - '&#FFFFFFDisable with the dye below'
+        - '&#FFFFFFShows command blocker checks in chat'
         - '&7'
-        - '&#55FF55▶ &fStatus: &#55FF55Enabled'
+        - '&#b5ff00▶ &fStatus: &#b5ff00Enabled'
     disabled:
       material: COMMAND_BLOCK
       name: '&#a855f7&lCommand Debug'
@@ -155,17 +172,16 @@ settings:
         - '&8Dev Settings'
         - '&7'
         - '&#FFFF00Information:'
-        - '&#FFFFFFSee command checks in console'
-        - '&#FFFFFFUse the dye below to turn on'
+        - '&#FFFFFFSee command checks in your chat'
         - '&7'
         - '&#FF5555▶ &fStatus: &#FF5555Disabled'
     status-on:
       material: LIME_DYE
-      name: '&#55FF55&lEnabled'
+      name: '&#b5ff00&lEnabled'
       lore:
         - '&8Status'
         - '&7'
-        - '&#55FF55Information:'
+        - '&#b5ff00Information:'
         - '&fCommand debug is active'
         - '&7'
         - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
@@ -181,6 +197,7 @@ settings:
         - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
 
   feature-debug:
+    default: false
     status-offset: 9
     enabled:
       material: REDSTONE
@@ -189,10 +206,9 @@ settings:
         - '&8Dev Settings'
         - '&7'
         - '&#FFFF00Information:'
-        - '&#FFFFFFLog feature events to console'
-        - '&#FFFFFFDisable with the dye below'
+        - '&#FFFFFFShows feature debug lines in chat'
         - '&7'
-        - '&#55FF55▶ &fStatus: &#55FF55Enabled'
+        - '&#b5ff00▶ &fStatus: &#b5ff00Enabled'
     disabled:
       material: REDSTONE
       name: '&#a855f7&lFeature Debug'
@@ -200,17 +216,16 @@ settings:
         - '&8Dev Settings'
         - '&7'
         - '&#FFFF00Information:'
-        - '&#FFFFFFTrack feature hooks in console'
-        - '&#FFFFFFUse the dye below to turn on'
+        - '&#FFFFFFTrack feature hooks in your chat'
         - '&7'
         - '&#FF5555▶ &fStatus: &#FF5555Disabled'
     status-on:
       material: LIME_DYE
-      name: '&#55FF55&lEnabled'
+      name: '&#b5ff00&lEnabled'
       lore:
         - '&8Status'
         - '&7'
-        - '&#55FF55Information:'
+        - '&#b5ff00Information:'
         - '&fFeature debug is active'
         - '&7'
         - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
@@ -237,7 +252,7 @@ settings:
         - '&#FFFFFFBypass anti-xray and anti-freecam'
         - '&#FFFFFFTurn off to test as a normal player'
         - '&7'
-        - '&#55FF55▶ &fStatus: &#55FF55Enabled'
+        - '&#b5ff00▶ &fStatus: &#b5ff00Enabled'
     disabled:
       material: SHIELD
       name: '&#FF8800&lSecurity Bypass'
@@ -251,11 +266,11 @@ settings:
         - '&#FF5555▶ &fStatus: &#FF5555Disabled'
     status-on:
       material: LIME_DYE
-      name: '&#55FF55&lEnabled'
+      name: '&#b5ff00&lEnabled'
       lore:
         - '&8Status'
         - '&7'
-        - '&#55FF55Information:'
+        - '&#b5ff00Information:'
         - '&fSecurity bypass is active'
         - '&7'
         - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
@@ -267,6 +282,139 @@ settings:
         - '&7'
         - '&#888888Information:'
         - '&fSecurity bypass is off'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
+
+  guard-bypass:
+    status-offset: 9
+    enabled:
+      material: IRON_BARS
+      name: '&#55AAFF&lGuard Bypass'
+      lore:
+        - '&8Guard'
+        - '&7'
+        - '&#55AAFFInformation:'
+        - '&#FFFFFFBypass spawn and region block protection'
+        - '&7'
+        - '&#b5ff00▶ &fStatus: &#b5ff00Enabled'
+    disabled:
+      material: IRON_BARS
+      name: '&#55AAFF&lGuard Bypass'
+      lore:
+        - '&8Guard'
+        - '&7'
+        - '&#55AAFFInformation:'
+        - '&#FFFFFFRegion protection applies to you'
+        - '&7'
+        - '&#FF5555▶ &fStatus: &#FF5555Disabled'
+    status-on:
+      material: LIME_DYE
+      name: '&#b5ff00&lEnabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#b5ff00Information:'
+        - '&fGuard bypass is active'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
+    status-off:
+      material: GRAY_DYE
+      name: '&#888888&lDisabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#888888Information:'
+        - '&fGuard bypass is off'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
+
+  teleport-bypass:
+    status-offset: 9
+    enabled:
+      material: ENDER_PEARL
+      name: '&#b5ff00&lInstant Teleport'
+      lore:
+        - '&8Teleport'
+        - '&7'
+        - '&#b5ff00Information:'
+        - '&#FFFFFFSkip all teleport countdowns'
+        - '&#FFFFFFRTP, TPA, spawn, AFK, homes, warps'
+        - '&7'
+        - '&#b5ff00▶ &fStatus: &#b5ff00Enabled'
+    disabled:
+      material: ENDER_PEARL
+      name: '&#b5ff00&lInstant Teleport'
+      lore:
+        - '&8Teleport'
+        - '&7'
+        - '&#b5ff00Information:'
+        - '&#FFFFFFNormal teleport delays apply'
+        - '&#FFFFFFTurn on to teleport instantly'
+        - '&7'
+        - '&#FF5555▶ &fStatus: &#FF5555Disabled'
+    status-on:
+      material: LIME_DYE
+      name: '&#b5ff00&lEnabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#b5ff00Information:'
+        - '&fAll teleports are instant'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
+    status-off:
+      material: GRAY_DYE
+      name: '&#888888&lDisabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#888888Information:'
+        - '&fTeleport countdowns are on'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
+
+  combat-bypass:
+    status-offset: 9
+    enabled:
+      material: IRON_SWORD
+      name: '&#FF5555&lCombat Bypass'
+      lore:
+        - '&8Combat'
+        - '&7'
+        - '&#FF5555Information:'
+        - '&#FFFFFFYou will not be combat tagged'
+        - '&#FFFFFFTurn off to test combat like players'
+        - '&7'
+        - '&#b5ff00▶ &fStatus: &#b5ff00Enabled'
+    disabled:
+      material: IRON_SWORD
+      name: '&#FF5555&lCombat Bypass'
+      lore:
+        - '&8Combat'
+        - '&7'
+        - '&#FF5555Information:'
+        - '&#FFFFFFCombat tag applies to you normally'
+        - '&#FFFFFFEnable to bypass combat tag'
+        - '&7'
+        - '&#FF5555▶ &fStatus: &#FF5555Disabled'
+    status-on:
+      material: LIME_DYE
+      name: '&#b5ff00&lEnabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#b5ff00Information:'
+        - '&fCombat bypass is active'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
+    status-off:
+      material: GRAY_DYE
+      name: '&#888888&lDisabled'
+      lore:
+        - '&8Status'
+        - '&7'
+        - '&#888888Information:'
+        - '&fCombat applies to you'
         - '&7'
         - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
 
@@ -283,7 +431,7 @@ settings:
         - '&#FFFFFFChat alerts when servers go offline'
         - '&#FFFFFFor come back online'
         - '&7'
-        - '&#55FF55▶ &fStatus: &#55FF55Enabled'
+        - '&#b5ff00▶ &fStatus: &#b5ff00Enabled'
     disabled:
       material: BEACON
       name: '&#ff8800&lServer Status Alerts'
@@ -297,11 +445,11 @@ settings:
         - '&#FF5555▶ &fStatus: &#FF5555Disabled'
     status-on:
       material: LIME_DYE
-      name: '&#55FF55&lEnabled'
+      name: '&#b5ff00&lEnabled'
       lore:
         - '&8Status'
         - '&7'
-        - '&#55FF55Information:'
+        - '&#b5ff00Information:'
         - '&fYou receive server status alerts'
         - '&7'
         - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'

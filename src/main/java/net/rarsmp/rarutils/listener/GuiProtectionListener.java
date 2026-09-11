@@ -25,7 +25,7 @@ public final class GuiProtectionListener implements Listener {
             return;
         }
         InventoryHolder holder = event.getView().getTopInventory().getHolder();
-        if (GuiUtil.allowsBottomInventoryInteraction(holder)
+        if (GuiUtil.allowsBottomInventoryInteraction(holder, player)
                 && isBottomInventoryInteraction(event)) {
             return;
         }
@@ -50,7 +50,7 @@ public final class GuiProtectionListener implements Listener {
             return;
         }
         InventoryHolder holder = event.getView().getTopInventory().getHolder();
-        if (!GuiUtil.allowsBottomInventoryInteraction(holder)) {
+        if (!GuiUtil.allowsBottomInventoryInteraction(holder, player)) {
             return;
         }
         int topSize = event.getView().getTopInventory().getSize();
@@ -70,7 +70,7 @@ public final class GuiProtectionListener implements Listener {
             return;
         }
         InventoryHolder holder = event.getView().getTopInventory().getHolder();
-        if (!GuiUtil.allowsBottomInventoryInteraction(holder)) {
+        if (!GuiUtil.allowsBottomInventoryInteraction(holder, player)) {
             return;
         }
         if (GuiUtil.dragsIntoTopInventory(event)) {
@@ -99,7 +99,7 @@ public final class GuiProtectionListener implements Listener {
             return;
         }
         InventoryHolder holder = event.getPlayer().getOpenInventory().getTopInventory().getHolder();
-        if (GuiUtil.allowsBottomInventoryInteraction(holder)) {
+        if (GuiUtil.allowsBottomInventoryInteraction(holder, event.getPlayer())) {
             return;
         }
         event.setCancelled(true);
@@ -117,7 +117,7 @@ public final class GuiProtectionListener implements Listener {
             return;
         }
         InventoryHolder holder = event.getView().getTopInventory().getHolder();
-        if (GuiUtil.allowsBottomInventoryInteraction(holder)) {
+        if (GuiUtil.allowsBottomInventoryInteraction(holder, player)) {
             return;
         }
         event.setCancelled(true);
@@ -131,7 +131,8 @@ public final class GuiProtectionListener implements Listener {
         if (!GuiUtil.hasPluginGuiOpen(player)) {
             return;
         }
-        if (GuiUtil.allowsBottomInventoryInteraction(player.getOpenInventory().getTopInventory().getHolder())) {
+        if (GuiUtil.allowsBottomInventoryInteraction(
+                player.getOpenInventory().getTopInventory().getHolder(), player)) {
             return;
         }
         event.setCancelled(true);

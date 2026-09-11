@@ -3,7 +3,9 @@ package net.rarsmp.rarutils.service;
 import net.rarsmp.rarutils.RarUtils;
 import net.rarsmp.rarutils.crossserver.CrossServerRtpService;
 import net.rarsmp.rarutils.home.HomeTeleportService;
+import net.rarsmp.rarutils.team.TeamTeleportService;
 import net.rarsmp.rarutils.shardshop.AfkTeleportService;
+import net.rarsmp.rarutils.portal.PortalZoneTeleportService;
 import net.rarsmp.rarutils.tpa.TpaTeleportService;
 import net.rarsmp.rarutils.warp.WarpTeleportService;
 import org.bukkit.entity.Player;
@@ -21,6 +23,9 @@ public final class TeleportLockService {
     public boolean isTeleporting(Player player) {
         if (player == null) {
             return false;
+        }
+        if (isRtpQueueBlocked(player)) {
+            return true;
         }
         UUID uuid = player.getUniqueId();
 
@@ -49,12 +54,33 @@ public final class TeleportLockService {
             return true;
         }
 
+        TeamTeleportService team = plugin.getTeamTeleportService();
+        if (team != null && team.isTeleporting(player)) {
+            return true;
+        }
+
         TpaTeleportService tpa = plugin.getTpaTeleportService();
         if (tpa != null && tpa.isTeleporting(player)) {
             return true;
         }
 
         CrossServerRtpService crossRtp = plugin.getCrossServerRtpService();
-        return crossRtp != null && crossRtp.isTeleporting(player);
+        if (crossRtp != null && crossRtp.isTeleporting(player)) {
+            return true;
+        }
+
+        PortalZoneTeleportService portalZone = plugin.getPortalZoneTeleportService();
+        return portalZone != null && portalZone.isTeleporting(player);
+    }
+
+    public boolean isRtpQueueBlocked(Player player) {
+        if (player == null) {
+            return false;
+        }
+        net.rarsmp.rarutils.rtpqueue.RtpQueueService rtpQueue = plugin.getRtpQueueService();
+        if (rtpQueue != null && (rtpQueue.isQueued(player.getUniqueId()) || rtpQueue.isInMatch(player.getUniqueId()))) {
+            return true;
+        }
+        return false;
     }
 }

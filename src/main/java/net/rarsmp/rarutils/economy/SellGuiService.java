@@ -20,7 +20,7 @@ public final class SellGuiService {
         String title = config.getString("sell.gui.title", "&8Input item to sell");
         int size = config.getInt("sell.gui.size", 45);
         SellHolder holder = new SellHolder();
-        Inventory inventory = Bukkit.createInventory(holder, size, TextUtil.parse(title));
+        Inventory inventory = Bukkit.createInventory(holder, size, TextUtil.parseGuiTitle(title));
         holder.bind(inventory);
         player.openInventory(inventory);
     }

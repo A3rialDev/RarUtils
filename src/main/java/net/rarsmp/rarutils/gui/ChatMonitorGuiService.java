@@ -6,6 +6,7 @@ import net.rarsmp.rarutils.chatfilter.ChatMonitorHolder;
 import net.rarsmp.rarutils.chatfilter.ChatViolation;
 import net.rarsmp.rarutils.chatfilter.ChatViolationFilter;
 import net.rarsmp.rarutils.chatfilter.ChatViolationSort;
+import net.rarsmp.rarutils.chatfilter.ChatViolationView;
 import net.rarsmp.rarutils.service.ChatFilterService;
 import net.rarsmp.rarutils.util.TextUtil;
 import org.bukkit.Bukkit;
@@ -52,10 +53,9 @@ public final class ChatMonitorGuiService {
                 .replace("{pages}", String.valueOf(totalPages));
 
         ChatMonitorHolder holder = new ChatMonitorHolder(safePage, sort, filter, safeSearch);
-        Inventory inventory = Bukkit.createInventory(holder, gui.getInt("size", 54), TextUtil.parse(titleRaw));
+        Inventory inventory = Bukkit.createInventory(holder, gui.getInt("size", 54), TextUtil.parseGuiTitle(titleRaw));
         holder.bind(inventory);
 
-        fill(inventory);
         ConfigurationSection itemSection = gui.getConfigurationSection("item");
         for (int index = 0; index < pageEntries.size() && index < pageSize; index++) {
             inventory.setItem(index, historyGui.buildViolationItem(itemSection, pageEntries.get(index), true));
@@ -67,7 +67,6 @@ public final class ChatMonitorGuiService {
     private void addControls(Inventory inventory, ConfigurationSection gui, int page, int totalPages,
                              ChatViolationSort sort, ChatViolationFilter filter, String searchQuery) {
         putControl(inventory, gui, "previous-page", page > 0, sort, filter, searchQuery);
-        putControl(inventory, gui, "filter", true, sort, filter, searchQuery);
         putControl(inventory, gui, "search", true, sort, filter, searchQuery);
         putControl(inventory, gui, "refresh", true, sort, filter, searchQuery);
         putControl(inventory, gui, "sort", true, sort, filter, searchQuery);
@@ -104,32 +103,16 @@ public final class ChatMonitorGuiService {
             loreLines = section.getStringList("lore");
         }
         String searchDisplay = searchQuery.isBlank() ? "None" : searchQuery;
+        ChatViolationView view = new ChatViolationView(filter, sort);
         List<Component> lore = new ArrayList<>(loreLines.size());
         for (String line : loreLines) {
             lore.add(TextUtil.parseGuiLore(line
-                    .replace("{sort}", sort.displayName())
-                    .replace("{filter}", filter.displayName())
+                    .replace("{sort}", view.displayName())
+                    .replace("{filter}", view.displayName())
                     .replace("{search}", searchDisplay)));
         }
         meta.lore(lore);
         stack.setItemMeta(meta);
-        return stack;
-    }
-
-    private void fill(Inventory inventory) {
-        ItemStack filler = pane(Material.BLACK_STAINED_GLASS_PANE);
-        for (int slot = 0; slot < inventory.getSize(); slot++) {
-            inventory.setItem(slot, filler);
-        }
-    }
-
-    private ItemStack pane(Material material) {
-        ItemStack stack = new ItemStack(material);
-        ItemMeta meta = stack.getItemMeta();
-        if (meta != null) {
-            meta.displayName(Component.text(" "));
-            stack.setItemMeta(meta);
-        }
         return stack;
     }
 }

@@ -25,6 +25,30 @@ public final class WorldGuardAfkHook {
         this.pluginPresent = Bukkit.getPluginManager().getPlugin("WorldGuard") != null;
     }
 
+    private volatile Set<String> cachedRegionNames = Set.of("afk");
+    private volatile boolean cachedMatchRegionName = true;
+    private volatile boolean cachedMatchFlag = true;
+
+    public void reloadCache() {
+        pluginPresent = Bukkit.getPluginManager().getPlugin("WorldGuard") != null;
+        if (plugin.getShardshopConfig() == null) {
+            return;
+        }
+        List<String> raw = plugin.getShardshopConfig().getStringList("worldguard.region-names");
+        Set<String> names = new HashSet<>();
+        for (String entry : raw) {
+            if (entry != null && !entry.isBlank()) {
+                names.add(entry.toLowerCase(Locale.ROOT));
+            }
+        }
+        if (names.isEmpty()) {
+            names.add("afk");
+        }
+        cachedRegionNames = Set.copyOf(names);
+        cachedMatchRegionName = plugin.getShardshopConfig().getBoolean("worldguard.match-region-name", true);
+        cachedMatchFlag = plugin.getShardshopConfig().getBoolean("worldguard.match-flag", true);
+    }
+
     public void tryRegisterFlag(String flagName) {
         pluginPresent = Bukkit.getPluginManager().getPlugin("WorldGuard") != null;
         registeredFlagName = flagName;
@@ -140,10 +164,10 @@ public final class WorldGuardAfkHook {
     }
 
     private boolean matchesRegionName(Object regions) throws ReflectiveOperationException {
-        if (!plugin.getShardshopConfig().getBoolean("worldguard.match-region-name", true)) {
+        if (!cachedMatchRegionName) {
             return false;
         }
-        Set<String> names = configuredRegionNames();
+        Set<String> names = cachedRegionNames;
         for (Object region : (Iterable<?>) regions) {
             String id = (String) region.getClass().getMethod("getId").invoke(region);
             if (names.contains(id.toLowerCase(Locale.ROOT))) {
@@ -154,7 +178,7 @@ public final class WorldGuardAfkHook {
     }
 
     private boolean matchesFlag(Object regions, Player player) throws ReflectiveOperationException {
-        if (!plugin.getShardshopConfig().getBoolean("worldguard.match-flag", true) || afkFlag == null) {
+        if (!cachedMatchFlag || afkFlag == null) {
             return false;
         }
         Class<?> worldGuardPluginClass = Class.forName("com.sk89q.worldguard.bukkit.WorldGuardPlugin");
@@ -169,19 +193,5 @@ public final class WorldGuardAfkHook {
             return false;
         }
         return "ALLOW".equals(String.valueOf(state));
-    }
-
-    private Set<String> configuredRegionNames() {
-        List<String> raw = plugin.getShardshopConfig().getStringList("worldguard.region-names");
-        Set<String> names = new HashSet<>();
-        for (String entry : raw) {
-            if (entry != null && !entry.isBlank()) {
-                names.add(entry.toLowerCase(Locale.ROOT));
-            }
-        }
-        if (names.isEmpty()) {
-            names.add("afk");
-        }
-        return names;
     }
 }

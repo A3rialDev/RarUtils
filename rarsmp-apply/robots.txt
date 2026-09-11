@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /applications.json
+
+Sitemap: https://apply.rarsmp.com/sitemap.xml

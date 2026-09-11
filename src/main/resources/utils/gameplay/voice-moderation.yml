@@ -1,0 +1,227 @@
+# RarUtils — Simple Voice Chat AI moderation
+# Requires: Simple Voice Chat plugin + client mod on players
+# Players must have the voice chat mod to transmit audio.
+
+prefix: '&#f629a1&lVOICE &#888888▶'
+accent: '&#f629a1'
+
+enabled: true
+# Also block voice when the player has an active RarUtils text mute
+sync-text-mute: true
+
+# How long to collect mic packets before sending a chunk for analysis (milliseconds)
+buffer-ms: 5000
+# Minimum decoded audio length worth analyzing (milliseconds of PCM)
+min-audio-ms: 800
+# Cooldown between API calls per player (milliseconds)
+analyze-cooldown-ms: 2500
+
+# Provider:
+#   external          — your HTTP STT/moderation server (see scripts/voice-stt-server.py)
+#   openai            — OpenAI Whisper + Moderation API
+#   whisper-only      — OpenAI Whisper transcription only; insult-filter handles swears locally
+provider: external
+
+external:
+  # On Pterodactyl/Docker use host gateway (e.g. http://172.18.0.1:8765/analyze), not 127.0.0.1
+  url: 'http://127.0.0.1:8765/analyze'
+  authorization: ''
+  connect-timeout-ms: 5000
+  read-timeout-ms: 30000
+
+openai:
+  api-key: ''
+  whisper-model: whisper-1
+  moderation-model: omni-moderation-latest
+  language: en
+
+# When flagged: cancel mic packets (Simple Voice Chat mute)
+actions:
+  voice-mute: true
+  # Temporary voice mute duration in seconds (0 = until staff /vcmod unmute)
+  voice-mute-duration-seconds: 300
+  notify-player: true
+  notify-staff: true
+  flag-sus: true
+  # Also apply RarUtils chat mute (duration shown when typing in chat)
+  apply-punish-mute: true
+  punish-mute-duration-minutes: 30
+
+# Local insult filter — uses blocked-words from chatfilter.yml (same as chat swear filter)
+# 1st swear = silent actionbar warning, 2nd swear within strike-reset window = mute
+# Slurs (below) = instant mute on first offense
+insult-filter:
+  enabled: true
+  use-chat-filter-words: true
+  instant-mute-slurs: true
+  slur-words:
+    - nigger
+    - nigga
+    - faggot
+    - fag
+    - kike
+    - retard
+    - paki
+    - dyke
+  slur-mute-reason: Slurs
+  strikes-before-mute: 2
+  strike-reset-seconds: 600
+  warn-player: true
+  notify-staff: false
+  notify-staff-on-mute: false
+  mute-reason: Insults
+  mute-duration-ladder:
+    - 1h
+    - 3h
+    - 6h
+    - 1d
+    - 3d
+    - 7d
+    - perm
+
+# Chat /mute also blocks voice — reminders and block feedback
+punish-sync:
+  # Actionbar + villager when trying to talk while blocked (milliseconds)
+  voice-feedback-cooldown-ms: 30000
+
+# Voice Chat Terms of Service — required before using proximity voice (legal / recording notice)
+tos:
+  enabled: true
+  # Bump this number to force everyone to re-accept after TOS changes
+  version: 1
+  prompt-delay-ticks: 40
+  reopen-on-decline-ticks: 100
+  # Actionbar + villager + chat when a declined player tries to talk (milliseconds)
+  declined-feedback-cooldown-ms: 30000
+  gui:
+    title: '&8Voice Chat Terms'
+    size: 27
+    filler:
+      enabled: false
+    confirm-slot: 15
+    decline-slot: 11
+    info-slot: 13
+    info:
+      material: JUKEBOX
+      name: '&f&lVoice Chat Terms'
+      lore:
+        - '&7'
+        - '&#FFFFFFVoice Chat Terms:'
+        - '&#FFFFFF✦ &fYour voice may be recorded and transcribed'
+        - '&#FFFFFF✦ &fAudio is processed for moderation and safety'
+        - '&#FFFFFF✦ &fStaff may review flagged voice activity'
+        - '&7'
+        - '&#FFFFFFGuidelines:'
+        - '&7- You must accept to use proximity voice chat'
+        - '&7- Declining keeps voice chat disabled on this server'
+        - '&7- By accepting you agree to these terms'
+    confirm:
+      material: LIME_STAINED_GLASS_PANE
+      name: '&#b5ff00&lAccept'
+      lore:
+        - '&8Voice Chat'
+        - '&7'
+        - '&#b5ff00Information:'
+        - '&#FFFFFFI agree to the Voice Chat Terms'
+        - '&#FFFFFFI understand voice may be recorded'
+        - '&7'
+        - '&#b5ff00▶ &#b5ff00&l&nCLICK&r &#b5ff00to accept'
+    decline:
+      material: RED_STAINED_GLASS_PANE
+      name: '&#FF0000&lDecline'
+      lore:
+        - '&8Voice Chat'
+        - '&7'
+        - '&#FF0000Information:'
+        - '&#FFFFFFVoice chat will stay disabled'
+        - '&#FFFFFFYou can accept later from this prompt'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to decline'
+
+# Voice punishment logs (mute embed + .wav recording) go through Goliath ingame logs channel
+discord:
+  enabled: true
+  # Uses goliath.yml webhook.base-url + shared-secret (same as punishments)
+  use-goliath: true
+  include-transcript: true
+  include-audio: true
+  # Max WAV bytes sent to Goliath (base64 in JSON); larger clips are trimmed (~6s at 48kHz)
+  max-audio-bytes: 600000
+
+sounds:
+  flagged:
+    sound: ENTITY_VILLAGER_NO
+    volume: 1.0
+    pitch: 1.0
+  ui-click:
+    sound: UI_BUTTON_CLICK
+    volume: 1.0
+    pitch: 1.2
+  gui-open:
+    sound: UI_TOAST_IN
+    volume: 1.0
+    pitch: 1.0
+  tos-accept:
+    sound: ENTITY_EXPERIENCE_ORB_PICKUP
+    volume: 1.0
+    pitch: 1.2
+
+messages:
+  voice-chat-muted-talk:
+    delivery: ACTIONBAR
+    include-prefix: false
+    message: '{accent}You are voice chat muted if you think this mute is unfair appeal'
+  voice-muted-applied:
+    delivery: CHAT
+    include-prefix: false
+    message: '{accent}&lMUTED &#888888| {accent}{reason} &#888888| {accent}Expires: {accent}{expires}'
+  voice-unmuted:
+    delivery: ACTIONBAR
+    message: '{prefix} &#b5ff00You can use voice chat again'
+  staff-flagged:
+    delivery: CHAT
+    message: '{prefix} &#FF5555{player} &#888888| {accent}voice flagged: {accent}{reason}'
+  insult-warn:
+    delivery: ACTIONBAR
+    message: '{prefix} &#FF5555Please do not swear in voice chat'
+  staff-insult-muted:
+    delivery: CHAT
+    message: '{prefix} &#FF5555{player} &#888888| {accent}voice muted for repeated insults &#888888({word})'
+  punish-voice-blocked:
+    delivery: ACTIONBAR
+    include-prefix: false
+    message: '{accent}You are voice chat muted if you think this mute is unfair appeal'
+  punish-voice-reminder:
+    delivery: ACTIONBAR
+    include-prefix: false
+    message: '{accent}You are voice chat muted if you think this mute is unfair appeal'
+  tos-voice-blocked:
+    delivery: ACTIONBAR
+    message: '{prefix} &#FF5555Accept Voice Chat Terms to use voice chat'
+  tos-accepted:
+    delivery: ACTIONBAR
+    message: '{prefix} &#b5ff00Voice Chat Terms accepted'
+  tos-declined-talk:
+    delivery: ACTIONBAR
+    message: '{prefix} &#FF5555Please accept the voice chat terms to talk in VC &7(/voicechat)'
+  tos-declined-chat:
+    delivery: CHAT
+    message: '{prefix} &#FF5555To activate voice chat use &#FFFFFF/voicechat'
+  tos-already-accepted:
+    delivery: CHAT
+    message: '{prefix} &#b5ff00You have already accepted the Voice Chat Terms.'
+  player-only:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Only players can use this command.'
+  no-permission:
+    delivery: CHAT
+    message: '{prefix} &#FF5555You do not have permission.'
+  player-not-found:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Player not found.'
+  voice-unmuted-other:
+    delivery: CHAT
+    message: '{prefix} &#b5ff00Voice unmuted for &#FFFFFF{player}'
+  voice-muted-other:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Voice muted &#FFFFFF{player} &#888888— &#FFFFFF{reason}'

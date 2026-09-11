@@ -1,36 +1,53 @@
 messages:
   prefix: '&#E8B923&lCRATES &#888888▶ &r'
-  created: '&#55FF55Created crate &#FFFFFF{name}&#55FF55.'
+  keyall-prefix: '&#FF9500&lKEYALL &#888888▶ &r'
+  created: '&#b5ff00Created crate &#FFFFFF{name}&#b5ff00.'
   removed: '&#FF5555Removed crate &#FFFFFF{name}&#FF5555.'
   exists: '&#FF5555Crate &#FFFFFF{name} &#FF5555already exists.'
   not-found: '&#FF5555Crate &#FFFFFF{name} &#FF5555was not found.'
   set-prompt: '&#AAAAAAHit or right-click the block to set for crate &#FFFFFF{name}&#AAAAAA.'
-  set-success: '&#55FF55Set crate block for &#FFFFFF{name}&#55FF55.'
+  set-success: '&#b5ff00Set crate block for &#FFFFFF{name}&#b5ff00.'
   open-empty: '&#FF5555This crate has no rewards configured.'
-  no-key: '&#FF5555You don''t have a key for &#FFFFFF{name}&#FF5555.'
-  not-enough-keys: '&#FF5555You don''t have enough keys for &#FFFFFF{name}&#FF5555.'
+  no-key: '&#FF5555You don''t have a &#FFFFFF{key}&#FF5555.'
+  not-enough-keys: '&#FF5555You need a &#FFFFFF{key} &#FF5555to open this crate.'
+  no-key-actionbar: '&cYou dont have this key'
+  key-not-placeable: '&cThat is a crate key, not a block'
   not-enough-money: '&#FF5555You need &#FFFFFF{price} &#FF5555for this key use.'
-  purchase-success: '&#55FF55Succesfully bought item &#FFFFFF{item}&#55FF55 from &#FFFFFF{name}&#55FF55.'
-  purchase-success-actionbar: '&#55FF55Succesfully bought &#FFFFFF{item}&#55FF55.'
-  keys-count: '&#AAAAAAYou have &#FFFFFF{amount} &#AAAAAAkey(s) for &#FFFFFF{name}&#AAAAAA.'
-  keyall-sender: '&#55FF55Gave &#FFFFFF{amount} &#55FF55key(s) of &#FFFFFF{name} &#55FF55to all online players.'
-  keyall-receive: '&#55FF55&lKEYALL &#888888▶ &#AAAAAAYou have received &#FFFFFF{amount} &#AAAAAA{name} key(s).'
+  purchase-success: '&#AAAAAAYou received your item from {crate}&f crate'
+  purchase-success-actionbar: '&#AAAAAAYou received your item from {crate}&f crate'
+  reward-received: '&#AAAAAAYou received your item from {crate}&f crate'
+  keys-count: '&#AAAAAAYou have &#FFFFFF{amount} &#AAAAAAkey(s) for &#FFFFFF{key}&#AAAAAA.'
+  keyall-sender: '&#b5ff00Gave &#FFFFFF{amount}x &#FFFFFF{key} &#b5ff00to everyone.'
+  keyall-usage: '&#FF5555Usage: /keyall | /keyall <amount> | /keyall set <crate> | /keyall time <hours|off>'
+  keyall-not-configured: '&#FF5555No keyall crate is set. Use &#FFFFFF/crates keyall set <crate>&#FF5555.'
+  keyall-set-crate: '&#b5ff00Keyall crate set to &#FFFFFF{name}&#b5ff00.'
+  keyall-timer-set: '&#b5ff00Scheduled keyall every &#FFFFFF{hours} &#b5ff00hour(s) for &#FFFFFF{crate}&#b5ff00.'
+  keyall-timer-status: '&#AAAAAAScheduled keyall: &#FFFFFF{hours} &#AAAAAAhour(s) | next in &#FFFFFF{countdown} &#AAAAAA| crate &#FFFFFF{crate}&#AAAAAA.'
+  keyall-timer-disabled: '&#AAAAAAScheduled keyall is disabled. Use &#FFFFFF/crates keyall time <hours>&#AAAAAA to enable.'
+  keyall-actionbar: '&#AAAAAAYou received &#FFFFFF{amount}x &#FF9500{key} &#888888(/warp crates)'
+  key-received: '&#AAAAAAYou received &#FFFFFF{amount}x &#FF9500{key} &#888888(/warp crates)'
+  givekey-sender: '&#b5ff00Gave &#FFFFFF{amount}x &#FF9500{key} &#b5ff00to &#FFFFFF{player}&#b5ff00.'
+  givekey-actionbar: '&#AAAAAAYou received &#FFFFFF{amount}x &#FF9500{key} &#888888(/warp crates)'
+  givekey-received: '&#AAAAAAYou received &#FFFFFF{amount}x &#FF9500{key} &#888888(/warp crates)'
+  virtualkey-toggle: '&#b5ff00{state} &#AAAAAAvirtual keys for &#FFFFFF{name}&#AAAAAA.'
+  physicalkey-toggle: '&#b5ff00{state} &#AAAAAAphysical keys for &#FFFFFF{name}&#AAAAAA.'
+  physicalkey-saved: '&#b5ff00Saved physical key item for &#FFFFFF{name}&#b5ff00.'
   keyhistory-usage: '&#FF5555Usage: /keyhistory <player>'
   keybalance-usage: '&#FF5555Usage: /keybalance <player>'
   keybalance-header: '&#AAAAAAKey balances for &#FFFFFF{name}&#AAAAAA:'
-  keybalance-line: '&#888888- &#FFFFFF{crate}: &#55FF55{amount}'
+  keybalance-line: '&#888888- &#FFFFFF{crate}: &#b5ff00{amount}'
   keybalance-empty: '&#FF5555No keys recorded for this player.'
   takeaway-prompt: '&#AAAAAAFrom which crates do you want to take &#FFFFFF{name} &#AAAAAAkeys? Type crate name(s) separated by spaces, or &#FFFFFFall&#AAAAAA.'
   takeaway-crate-invalid: '&#FF5555No valid crates were provided.'
   takeaway-amount-prompt: '&#AAAAAAHow many keys do you wish to subtract? Type a number or &#FFFFFFall&#AAAAAA.'
-  takeaway-success: '&#55FF55Removed &#FFFFFF{amount} &#55FF55key(s) from &#FFFFFF{name} &#55FF55for crate &#FFFFFF{crate}&#55FF55.'
+  takeaway-success: '&#b5ff00Removed &#FFFFFF{amount} &#b5ff00key(s) from &#FFFFFF{name} &#b5ff00for crate &#FFFFFF{crate}&#b5ff00.'
   takeaway-notify: '&#FF5555An admin removed &#FFFFFF{amount} &#FF5555key(s) from your &#FFFFFF{crate} &#FF5555crate.'
-  takeaway-success-multi: '&#55FF55Removed &#FFFFFF{amount} &#55FF55key(s) from &#FFFFFF{name}&#55FF55 for crate(s): &#FFFFFF{crates}&#55FF55.'
+  takeaway-success-multi: '&#b5ff00Removed &#FFFFFF{amount} &#b5ff00key(s) from &#FFFFFF{name}&#b5ff00 for crate(s): &#FFFFFF{crates}&#b5ff00.'
   takeaway-notify-multi: '&#FF5555An admin removed &#FFFFFF{amount} &#FF5555key(s) from your crate(s): &#FFFFFF{crates}&#FF5555.'
   takekeys-usage: '&#FF5555Usage: /takekeys <crate> <amount>'
   takekeys-no-target: '&#FF5555Run /keybalance <player> or /keyhistory <player> first.'
   takekeys-crate-not-found: '&#FF5555Crate &#FFFFFF{crate} &#FF5555was not found.'
-  takekeys-success: '&#55FF55Removed &#FFFFFF{amount} &#55FF55key(s) from &#FFFFFF{name}&#55FF55 for crate &#FFFFFF{crate}&#55FF55.'
+  takekeys-success: '&#b5ff00Removed &#FFFFFF{amount} &#b5ff00key(s) from &#FFFFFF{name}&#b5ff00 for crate &#FFFFFF{crate}&#b5ff00.'
   takekeys-notify: '&#FF5555An admin removed &#FFFFFF{amount} &#FF5555key(s) from your &#FFFFFF{crate}&#FF5555 crate.'
   amount-number: '&#FF5555Amount must be a number.'
   amount-positive: '&#FF5555Amount must be greater than 0.'
@@ -38,19 +55,89 @@ messages:
 settings:
   default-key-price: 1000.0
   click-sound: UI_BUTTON_CLICK
-  title-keyall: '&#55FF55&lKEYALL'
-  subtitle-keyall: '&#AAAAAAYou have received {amount} {key}'
-  gui:
-    size: 27
-    filler-material: PURPLE_STAINED_GLASS_PANE
-    filler-name: '&#E8B923&lCHOOSE 1 ITEM'
-    blocked-slots: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26]
+  reward-sound: ENTITY_PLAYER_LEVELUP
+  # Seed the 5 starter crates (common/rare/epic/legendary/mythic) on first run.
+  # Only fires when no crates exist at all, so deleting one keeps it deleted.
+  seed-template-crates: true
 
-# Automatic keyall for all online players on a timer.
-# PlaceholderAPI: %rarutils_keyall_timer%  (example: 12m 34s)
-# Also: %rarutils_keyall_seconds%, %rarutils_keyall_enabled%
-scheduled-keyall:
-  enabled: false
-  interval-minutes: 60
+  keys:
+    # Per-crate overrides live under crates.<id>.key in data/crates-data.yml;
+    # anything omitted there falls back to these values.
+    defaults:
+      # VIRTUAL  - stored balance, no item ever enters the inventory
+      # PHYSICAL - a real item players carry, trade and can lose
+      # BOTH     - either works; physical keys are spent before the balance
+      mode: VIRTUAL
+      # Item used for physical keys. Keys can never be placed as blocks
+      # regardless of material, so a candle is safe here.
+      material: CANDLE
+      # Item name renders as hex + bold. Virtual keys additionally get a
+      # tiny-caps (ᴠɪʀᴛᴜᴀʟ) suffix so the two kinds are told apart at a glance.
+      name: 'Crate Key'
+      name-color: '#FFAA00'
+      # Resource-pack model id, e.g. rarsmp:key_rare. Blank = vanilla texture.
+      item-model: ''
+      # Shown in the key lore so players know where to spend it.
+      where: '/warp crates'
+      command: '/crates'
+
+  effects:
+    aura-task-interval-ticks: 10
+    defaults:
+      # Master switch per crate. Set false for a plain crate: no open animation,
+      # no aura, reward handed over instantly. Toggle in-game via crate settings.
+      effects-enabled: true
+      animation-enabled: true
+      animation-duration-ticks: 40
+      animation-float-height: 1.4
+      aura-enabled: true
+      aura-particle: DUST
+      aura-color: FF9500
+      aura-amount: 6
+      aura-spread: 0.35
+      aura-height: 0.9
+    aura-particles:
+      - DUST
+      - END_ROD
+      - PORTAL
+      - ENCHANT
+      - TOTEM
+      - FLAME
+      - WITCH
+      - HEART
+      - SOUL_FIRE_FLAME
+      - DRAGON_BREATH
+    aura-colors:
+      - FF9500
+      - E8B923
+      - b5ff00
+      - FF5555
+      - 55AAFF
+      - C084FC
+      - FFFFFF
+    gui:
+      title: '&8{crate} Settings'
+      accent: '&#E8B923'
+  gui:
+    size: 36
+    filler-material: GRAY_STAINED_GLASS_PANE
+    filler-color: '&7'
+    filler-name: 'choose 1 item'
+    reward-slots: [11, 12, 13, 14, 15, 20, 21, 22, 23, 24]
+    blocked-slots: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 16, 17, 18, 19, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35]
+
+keyall:
   crate: vote
   amount: 1
+
+scheduled-keyall:
+  enabled: false
+  interval-hours: 1
+  interval-minutes: 60
+
+# Timed keyalls grant the full amount to online players only.
+# If you were offline when it fired, join the same day to claim 1 key (keys-per-day).
+# Miss that day and you get nothing — no multi-day catch-up.
+offline-keyall:
+  enabled: true
+  keys-per-day: 1

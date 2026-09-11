@@ -3,7 +3,7 @@ package net.rarsmp.rarutils.listener;
 import net.rarsmp.rarutils.RarUtils;
 import net.rarsmp.rarutils.gui.SettingsGuiLayout;
 import net.rarsmp.rarutils.settings.StaffSettingsHolder;
-import net.rarsmp.rarutils.util.MessageDelivery;
+import net.rarsmp.rarutils.util.GuiUtil;
 import net.rarsmp.rarutils.util.MessageUtil;
 import net.rarsmp.rarutils.util.SoundUtil;
 import org.bukkit.configuration.ConfigurationSection;
@@ -36,9 +36,9 @@ public final class StaffSettingsListener implements Listener {
 
         FileConfiguration config = plugin.getStaffSettingsConfig();
         int slot = event.getSlot();
-        int previousSlot = controlSlot(config, "previous-page", 45);
-        int infoSlot = controlSlot(config, "information", 49);
-        int nextSlot = controlSlot(config, "next-page", 53);
+        int previousSlot = controlSlot(config, "previous-page", 30);
+        int infoSlot = controlSlot(config, "information", 22);
+        int nextSlot = controlSlot(config, "next-page", 32);
 
         String settingKey = plugin.getStaffSettingsGuiService().settingKeyForSlot(holder.page(), slot);
 
@@ -49,45 +49,51 @@ public final class StaffSettingsListener implements Listener {
         if (slot != previousSlot && slot != nextSlot && settingKey == null) {
             return;
         }
+        if (!GuiUtil.hasTopInventoryItem(event)) {
+            return;
+        }
 
         SoundUtil.play(player, config, "ui-click");
 
         if (slot == previousSlot && holder.page() > 0) {
             SoundUtil.play(player, config, "page-turn");
-            plugin.getStaffSettingsGuiService().open(player, holder.page() - 1);
+            reopen(player, holder, holder.page() - 1);
             return;
         }
         if (slot == nextSlot && hasNextPage(holder)) {
             SoundUtil.play(player, config, "page-turn");
-            plugin.getStaffSettingsGuiService().open(player, holder.page() + 1);
+            reopen(player, holder, holder.page() + 1);
             return;
         }
-        if (settingKey != null && SettingsGuiLayout.isStatusSlot(config, holder.page(), slot)) {
-            toggleSetting(player, settingKey, holder.page());
+        if (settingKey != null) {
+            toggleSetting(player, holder, settingKey, holder.page());
         }
     }
 
-    private void toggleSetting(Player player, String settingKey, int page) {
+    private void reopen(Player player, StaffSettingsHolder holder, int page) {
+        plugin.getStaffSettingsGuiService().open(
+                player,
+                holder.editingOther() ? holder.resolveTarget(player) : null,
+                holder.editingOther() ? holder.resolveTargetName(player) : null,
+                page);
+    }
+
+    private void toggleSetting(Player player, StaffSettingsHolder holder, String settingKey, int page) {
         FileConfiguration config = plugin.getStaffSettingsConfig();
-        boolean enabled = plugin.getStaffSettingsService().toggle(player, settingKey);
+        boolean enabled = plugin.getStaffSettingsService().toggle(holder.resolveTarget(player), settingKey);
         if ("vanish-see".equals(settingKey) && plugin.getFeatureManager().isEnabled("vanish")) {
-            plugin.getVanishService().refreshViewer(player);
+            Player target = plugin.getServer().getPlayer(holder.resolveTarget(player));
+            if (target != null) {
+                plugin.getVanishService().refreshViewer(target);
+            }
+            if (!holder.resolveTarget(player).equals(player.getUniqueId())) {
+                plugin.getVanishService().refreshViewer(player);
+            }
         }
         String messageKey = enabled ? settingKey + "-enabled" : settingKey + "-disabled";
-        sendToggleMessage(player, config, messageKey);
-        plugin.getStaffSettingsGuiService().open(player, page);
-    }
-
-    private void sendToggleMessage(Player player, FileConfiguration config, String messageKey) {
-        ConfigurationSection messageSection = config.getConfigurationSection("messages." + messageKey);
-        String prefix = config.getString("prefix", "&#2ba9fb&lSTAFF &#888888▶");
-        String body = messageSection != null
-                ? messageSection.getString("message", "{prefix} &fSetting updated.")
-                : "{prefix} &fSetting updated.";
-        MessageDelivery delivery = messageSection != null
-                ? MessageDelivery.fromConfig(messageSection.getString("delivery", "ACTIONBAR"))
-                : MessageDelivery.ACTIONBAR;
-        MessageUtil.sendPrefixed(player, prefix, body, delivery);
+        MessageUtil.sendSettingToggle(player, config.getString("prefix", "&#2ba9fb&lSTAFF &#888888▶"),
+                enabled, config, messageKey);
+        reopen(player, holder, page);
     }
 
     private boolean hasNextPage(StaffSettingsHolder holder) {

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "rarsmp:item/dragonforged_leggings"
+  }
+}

@@ -63,7 +63,6 @@ public final class SpawnStashCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        MessageUtil.sendFeature(player, plugin.getSecurityConfig(), "stash-spawned");
         return true;
     }
 

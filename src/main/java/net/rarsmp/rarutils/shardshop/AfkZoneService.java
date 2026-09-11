@@ -11,16 +11,46 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public final class AfkZoneService {
 
     private final RarUtils plugin;
     private final WorldGuardAfkHook worldGuardHook;
     private final Map<UUID, Boolean> cached = new ConcurrentHashMap<>();
+    private final AtomicInteger arenaPlayerCount = new AtomicInteger();
+
+    private volatile String cachedZoneMode = "both";
+    private volatile String cachedAfkWorld = "";
+    private volatile boolean worldOnlyMode;
+    private volatile Location cachedWorldTeleportLocation;
 
     public AfkZoneService(RarUtils plugin, WorldGuardAfkHook worldGuardHook) {
         this.plugin = plugin;
         this.worldGuardHook = worldGuardHook;
+        reloadCache();
+    }
+
+    public void reloadCache() {
+        FileConfiguration config = plugin.getShardshopConfig();
+        String mode = config.getString("afk-zone.mode", "both");
+        cachedZoneMode = mode == null ? "both" : mode.toLowerCase(Locale.ROOT);
+        worldOnlyMode = "world".equals(cachedZoneMode);
+
+        String afkWorld = config.getString("afk-world", "");
+        cachedAfkWorld = afkWorld == null ? "" : afkWorld;
+        cachedWorldTeleportLocation = resolveWorldTeleportLocation(config);
+        worldGuardHook.reloadCache();
+
+        arenaPlayerCount.set(0);
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (isInAfkZone(player)) {
+                cached.put(player.getUniqueId(), true);
+                arenaPlayerCount.incrementAndGet();
+            } else {
+                cached.put(player.getUniqueId(), false);
+            }
+        }
     }
 
     public boolean isInAfkZone(Player player) {
@@ -28,7 +58,7 @@ public final class AfkZoneService {
     }
 
     public boolean isInAfkZone(Location location, Player player) {
-        String mode = zoneMode();
+        String mode = cachedZoneMode;
         boolean worldMatch = false;
         boolean regionMatch = false;
 
@@ -38,30 +68,43 @@ public final class AfkZoneService {
         if (mode.equals("worldguard") || mode.equals("both")) {
             regionMatch = player != null && worldGuardHook.isInAfkRegion(player);
         }
+        if (plugin.getGuardService() != null
+                && plugin.getGuardService().zoneAt(location, net.rarsmp.rarutils.guard.GuardZoneType.AFK) != null) {
+            regionMatch = true;
+        }
 
         return switch (mode) {
-            case "world" -> worldMatch;
+            case "world" -> worldMatch || (plugin.getGuardService() != null
+                    && plugin.getGuardService().zoneAt(location, net.rarsmp.rarutils.guard.GuardZoneType.AFK) != null);
             case "worldguard" -> regionMatch;
             default -> worldMatch || regionMatch;
         };
     }
 
     public boolean isInConfiguredAfkWorld(Location location) {
-        if (location.getWorld() == null) {
+        if (location.getWorld() == null || cachedAfkWorld.isBlank()) {
             return false;
         }
-        String afkWorld = plugin.getShardshopConfig().getString("afk-world", "");
-        return afkWorld != null && !afkWorld.isBlank()
-                && location.getWorld().getName().equalsIgnoreCase(afkWorld);
+        return location.getWorld().getName().equalsIgnoreCase(cachedAfkWorld);
     }
 
     public String configuredAfkWorld() {
-        String afkWorld = plugin.getShardshopConfig().getString("afk-world", "");
-        return afkWorld == null || afkWorld.isBlank() ? null : afkWorld;
+        return cachedAfkWorld.isBlank() ? null : cachedAfkWorld;
     }
 
     public boolean hasAfkWorldConfigured() {
-        return configuredAfkWorld() != null;
+        return !cachedAfkWorld.isBlank();
+    }
+
+    public boolean shouldRecheckOnMove(Location from, Location to) {
+        if (from.getWorld() != to.getWorld()) {
+            return true;
+        }
+        if (worldOnlyMode && !worldGuardHook.isActive() && plugin.getGuardService() == null) {
+            return false;
+        }
+        return from.getChunk().getX() != to.getChunk().getX()
+                || from.getChunk().getZ() != to.getChunk().getZ();
     }
 
     public void refresh(Player player) {
@@ -70,15 +113,19 @@ public final class AfkZoneService {
         if (previous != null && previous == now) {
             return;
         }
-        if (Boolean.TRUE.equals(now)) {
+        if (Boolean.TRUE.equals(now) && !Boolean.TRUE.equals(previous)) {
+            arenaPlayerCount.incrementAndGet();
             plugin.getAfkRewardService().onEnterAfkZone(player);
-        } else if (previous != null) {
+        } else if (Boolean.TRUE.equals(previous) && !Boolean.TRUE.equals(now)) {
+            arenaPlayerCount.decrementAndGet();
             plugin.getAfkRewardService().onLeaveAfkZone(player);
         }
     }
 
     public void clear(Player player) {
-        cached.remove(player.getUniqueId());
+        if (Boolean.TRUE.equals(cached.remove(player.getUniqueId()))) {
+            arenaPlayerCount.decrementAndGet();
+        }
     }
 
     public boolean wasInZone(Player player) {
@@ -86,14 +133,22 @@ public final class AfkZoneService {
     }
 
     public Location worldTeleportLocation() {
-        if (!hasAfkWorldConfigured()) {
+        Location cached = cachedWorldTeleportLocation;
+        return cached == null ? null : cached.clone();
+    }
+
+    public int totalArenaPlayers() {
+        return Math.max(0, arenaPlayerCount.get());
+    }
+
+    private Location resolveWorldTeleportLocation(FileConfiguration config) {
+        if (cachedAfkWorld.isBlank()) {
             return null;
         }
-        AfkPoint worldPoint = AfkPoint.fromConfig(plugin.getShardshopConfig(), "world");
+        AfkPoint worldPoint = AfkPoint.fromConfig(config, "world");
         if (worldPoint != null && worldPoint.enabled()) {
             return worldPoint.location();
         }
-        FileConfiguration config = plugin.getShardshopConfig();
         ConfigurationSection points = config.getConfigurationSection("points");
         if (points == null) {
             return null;
@@ -105,24 +160,5 @@ public final class AfkZoneService {
             }
         }
         return null;
-    }
-
-    public int totalArenaPlayers() {
-        int count = 0;
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            if (isInAfkZone(player)) {
-                count++;
-            }
-        }
-        return count;
-    }
-
-    private String zoneMode() {
-        FileConfiguration config = plugin.getShardshopConfig();
-        String mode = config.getString("afk-zone.mode", "both");
-        if (mode == null) {
-            return "both";
-        }
-        return mode.toLowerCase(Locale.ROOT);
     }
 }

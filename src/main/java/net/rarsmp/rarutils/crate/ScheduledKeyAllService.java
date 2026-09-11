@@ -59,11 +59,15 @@ public final class ScheduledKeyAllService {
 
     public String getFormattedCountdown() {
         if (!enabled) {
-            return "";
+            return "Off";
         }
         long totalSeconds = getSecondsUntilNext();
-        long minutes = totalSeconds / 60L;
+        long hours = totalSeconds / 3600L;
+        long minutes = (totalSeconds % 3600L) / 60L;
         long seconds = totalSeconds % 60L;
+        if (hours > 0L) {
+            return hours + "h " + minutes + "m";
+        }
         if (minutes > 0L) {
             return minutes + "m " + seconds + "s";
         }
@@ -73,10 +77,23 @@ public final class ScheduledKeyAllService {
     private void loadSettings() {
         FileConfiguration config = plugin.getCrateSystem().getConfig();
         enabled = config.getBoolean("scheduled-keyall.enabled", false);
-        int intervalMinutes = Math.max(1, config.getInt("scheduled-keyall.interval-minutes", 60));
-        intervalMillis = intervalMinutes * 60_000L;
-        crateId = config.getString("scheduled-keyall.crate", "");
-        amount = Math.max(1, config.getInt("scheduled-keyall.amount", 1));
+        int intervalHours = config.getInt("scheduled-keyall.interval-hours", -1);
+        if (intervalHours > 0) {
+            intervalMillis = intervalHours * 3_600_000L;
+        } else {
+            int intervalMinutes = Math.max(1, config.getInt("scheduled-keyall.interval-minutes", 60));
+            intervalMillis = intervalMinutes * 60_000L;
+        }
+        String configuredCrate = config.getString("keyall.crate", "");
+        if (configuredCrate == null || configuredCrate.isBlank()) {
+            configuredCrate = config.getString("scheduled-keyall.crate", "");
+        }
+        crateId = configuredCrate == null ? "" : configuredCrate;
+        int configuredAmount = config.getInt("keyall.amount", -1);
+        if (configuredAmount <= 0) {
+            configuredAmount = config.getInt("scheduled-keyall.amount", 1);
+        }
+        amount = Math.max(1, configuredAmount);
     }
 
     private void scheduleNext() {
@@ -94,17 +111,15 @@ public final class ScheduledKeyAllService {
 
     private void runKeyAll() {
         CrateSystem crates = plugin.getCrateSystem();
-        if (crates == null || crateId == null || crateId.isBlank()) {
-            plugin.getLogger().warning("Scheduled keyall skipped: no crate configured.");
+        if (crates == null || !crates.canRunScheduledKeyall()) {
+            plugin.getLogger().warning("Scheduled keyall cancelled: no keyall crate configured.");
             return;
         }
-        if (!crates.hasCrate(crateId)) {
-            plugin.getLogger().warning("Scheduled keyall skipped: crate '" + crateId + "' was not found.");
-            return;
-        }
+        String crateId = crates.configuredKeyAllCrateId();
         int granted = crates.grantKeyAllToAllOnline(crateId, amount, "SCHEDULED_KEYALL", "SYSTEM");
+        crates.recordScheduledKeyallDay();
         plugin.getLogger().info("Scheduled keyall gave " + amount + " key(s) for crate '" + crateId + "' to "
-                + granted + " online player(s).");
+                + granted + " online player(s). Offline players can claim 1 key if they join today.");
     }
 
     private void cancelTask() {

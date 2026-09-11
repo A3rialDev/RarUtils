@@ -3,6 +3,7 @@ package net.rarsmp.rarutils.tpa.command;
 import net.rarsmp.rarutils.RarUtils;
 import net.rarsmp.rarutils.tpa.TpaRequest;
 import net.rarsmp.rarutils.util.MessageUtil;
+import net.rarsmp.rarutils.util.PlayerCommandAccess;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -29,7 +30,7 @@ public final class TpAcceptCommand implements CommandExecutor, TabCompleter {
             MessageUtil.sendFeature(sender, plugin.getTpaConfig(), "player-only");
             return true;
         }
-        if (!player.hasPermission("rarutils.tpaccept")) {
+        if (!PlayerCommandAccess.canUse(player, plugin, "rarutils.tpaccept", "tpaccept")) {
             MessageUtil.sendFeature(player, plugin.getTpaConfig(), "no-permission");
             return true;
         }

@@ -1,0 +1,20 @@
+premium:
+  suggestion-count: 3
+
+messages:
+  header: '&#FF8900&lRARSMP.COM'
+  premium-name-in-use:
+    - ''
+    - '&#FF5555The username &#FFFFFF{name} &#FF5555is already in use.'
+    - '&#FFFFFFThat name belongs to a premium account.'
+    - ''
+    - '&#FFFFFFPlease choose a different username:'
+    - '&#AAAAAAYou can use one of these examples:'
+    - '{suggestions}'
+    - ''
+    - '&#AAAAAAReconnect with a different username to play.'
+  auth-unavailable:
+    - ''
+    - '&#FF5555Could not verify your account right now.'
+    - '&#FFFFFFPlease try again in a moment.'
+    - '&#FFFFFFSupport at &#FF8C42discord.gg/rarsmp'

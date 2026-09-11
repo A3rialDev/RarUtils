@@ -1,12 +1,10 @@
 package net.rarsmp.rarutils.command;
 
 import net.rarsmp.rarutils.RarUtils;
-import net.rarsmp.rarutils.util.MessageDelivery;
 import net.rarsmp.rarutils.util.MessageUtil;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
-import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -29,21 +27,9 @@ public final class HideChatCommand implements CommandExecutor {
         }
 
         boolean enabled = plugin.getPlayerSettingsService().toggle(player, SETTING_KEY);
-        sendToggleMessage(player, enabled);
-        return true;
-    }
-
-    private void sendToggleMessage(Player player, boolean enabled) {
         FileConfiguration config = plugin.getSettingsConfig();
         String messageKey = enabled ? SETTING_KEY + "-enabled" : SETTING_KEY + "-disabled";
-        ConfigurationSection messageSection = config.getConfigurationSection("messages." + messageKey);
-        String prefix = plugin.getSettingsGuiService().prefixForSetting(SETTING_KEY);
-        String body = messageSection != null
-                ? messageSection.getString("message", "{prefix} &fSetting updated.")
-                : "{prefix} &fSetting updated.";
-        MessageDelivery delivery = messageSection != null
-                ? MessageDelivery.fromConfig(messageSection.getString("delivery", "BOTH"))
-                : MessageDelivery.BOTH;
-        MessageUtil.sendPrefixed(player, prefix, body, delivery);
+        MessageUtil.sendSettingToggle(player, plugin.getSettingsGuiService().prefixForSetting(SETTING_KEY), enabled, config, messageKey);
+        return true;
     }
 }

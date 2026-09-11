@@ -14,6 +14,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public final class GuideGuiService {
 
@@ -48,10 +49,8 @@ public final class GuideGuiService {
         String title = config.getString("gui.title", "&8Server Guide");
 
         GuideHolder holder = new GuideHolder();
-        Inventory inventory = Bukkit.createInventory(holder, size, TextUtil.parse(title));
+        Inventory inventory = Bukkit.createInventory(holder, size, TextUtil.parseGuiTitle(title));
         holder.bind(inventory);
-
-        GuiUtil.applyOutlineFillers(inventory, filler(config.getString("gui.filler", "BLACK_STAINED_GLASS_PANE")));
 
         ConfigurationSection items = config.getConfigurationSection("gui.items");
         List<Integer> fallbackSlots = slotList(config);
@@ -60,7 +59,7 @@ public final class GuideGuiService {
             for (int i = 0; i < keys.size(); i++) {
                 String key = keys.get(i);
                 ConfigurationSection section = items.getConfigurationSection(key);
-                if (section == null) {
+                if (section == null || !isGuideItemVisible(section)) {
                     continue;
                 }
                 int slot = section.contains("slot")
@@ -101,7 +100,7 @@ public final class GuideGuiService {
         for (int i = 0; i < keys.size(); i++) {
             String key = keys.get(i);
             ConfigurationSection section = items.getConfigurationSection(key);
-            if (section == null) {
+            if (section == null || !isGuideItemVisible(section)) {
                 continue;
             }
             int itemSlot = section.contains("slot")
@@ -156,5 +155,30 @@ public final class GuideGuiService {
             item.setItemMeta(meta);
         }
         return item;
+    }
+
+    private boolean isGuideItemVisible(ConfigurationSection section) {
+        String feature = section.getString("feature");
+        if (feature == null || feature.isBlank()) {
+            feature = featureForCommand(section.getString("command"));
+        }
+        if (feature == null || feature.isBlank()) {
+            return true;
+        }
+        return plugin.getFeatureManager().isEnabled(feature);
+    }
+
+    private static String featureForCommand(String command) {
+        if (command == null || command.isBlank()) {
+            return null;
+        }
+        return switch (command.toLowerCase(Locale.ROOT)) {
+            case "money", "pay", "eco", "sell", "worth", "moneyhistory" -> "economy";
+            case "shop" -> "shop";
+            case "coinflip" -> "coinflip";
+            case "bounties", "bounty" -> "bounties";
+            case "freemoney", "freerewards", "freeshards" -> "freemoney";
+            default -> null;
+        };
     }
 }

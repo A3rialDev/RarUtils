@@ -2,10 +2,16 @@ package net.rarsmp.rarutils.coinflip;
 
 import net.rarsmp.rarutils.RarUtils;
 import net.rarsmp.rarutils.economy.EconomyService;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.title.Title;
 import net.rarsmp.rarutils.util.MessageUtil;
+import net.rarsmp.rarutils.util.SoundUtil;
+import net.rarsmp.rarutils.util.TextUtil;
 import org.bukkit.Bukkit;
+import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -74,7 +80,6 @@ public final class CoinflipService {
         active.put(uuid, new CoinflipEntry(uuid, player.getName(), amount, System.currentTimeMillis()));
         MessageUtil.sendFeature(player, plugin.getCoinflipConfig(), "created",
                 "{amount}", economy.format(amount));
-        broadcastCreated(player.getName(), amount);
         return true;
     }
 
@@ -114,7 +119,6 @@ public final class CoinflipService {
             return;
         }
 
-        broadcastJoined(challenger.getName(), creator.getName(), entry.amount());
         plugin.getCoinflipGuiService().runAnimation(creator, challenger, entry.amount());
     }
 
@@ -134,10 +138,14 @@ public final class CoinflipService {
         double payout = pot * (1.0 - (feePercent / 100.0));
         economy.addBalance(winner, payout);
 
+        String payoutFormatted = economy.format(payout);
+        String betFormatted = economy.format(betAmount);
         MessageUtil.sendFeature(winner, plugin.getCoinflipConfig(), "won",
-                "{amount}", economy.format(payout));
+                "{amount}", payoutFormatted);
         MessageUtil.sendFeature(loser, plugin.getCoinflipConfig(), "lost",
-                "{amount}", economy.format(betAmount));
+                "{amount}", betFormatted);
+        sendResultTitle(winner, true, payoutFormatted);
+        sendResultTitle(loser, false, betFormatted);
         broadcastWon(winner.getName(), loser.getName(), payout);
 
         animating.remove(winner.getUniqueId());
@@ -148,28 +156,6 @@ public final class CoinflipService {
         EconomyService economy = plugin.getEconomyService();
         if (economy != null) {
             economy.addBalance(challenger, amount);
-        }
-    }
-
-    private void broadcastCreated(String playerName, double amount) {
-        String formatted = format(amount);
-        for (Player online : Bukkit.getOnlinePlayers()) {
-            if (!broadcastsEnabled(online.getUniqueId())) {
-                continue;
-            }
-            MessageUtil.sendFeature(online, plugin.getCoinflipConfig(), "broadcast-created",
-                    "{player}", playerName, "{amount}", formatted);
-        }
-    }
-
-    private void broadcastJoined(String playerName, String creatorName, double amount) {
-        String formatted = format(amount);
-        for (Player online : Bukkit.getOnlinePlayers()) {
-            if (!broadcastsEnabled(online.getUniqueId())) {
-                continue;
-            }
-            MessageUtil.sendFeature(online, plugin.getCoinflipConfig(), "broadcast-joined",
-                    "{player}", playerName, "{creator}", creatorName, "{amount}", formatted);
         }
     }
 
@@ -187,5 +173,17 @@ public final class CoinflipService {
     private String format(double amount) {
         EconomyService economy = plugin.getEconomyService();
         return economy != null ? economy.format(amount) : String.valueOf(amount);
+    }
+
+    private void sendResultTitle(Player player, boolean won, String amount) {
+        FileConfiguration config = plugin.getCoinflipConfig();
+        String titleKey = won ? "won-title" : "lost-title";
+        String subtitleKey = won ? "won-subtitle" : "lost-subtitle";
+        String titleRaw = config.getString("messages." + titleKey + ".message", won ? "&#FF0000&lYOU WON!" : "&#FF0000&lYOU LOST");
+        String subtitleRaw = config.getString("messages." + subtitleKey + ".message", "{amount}")
+                .replace("{amount}", amount);
+        Title.Times times = Title.Times.times(Duration.ofMillis(250), Duration.ofSeconds(2), Duration.ofMillis(500));
+        player.showTitle(Title.title(TextUtil.parse(titleRaw), TextUtil.parse(subtitleRaw), times));
+        SoundUtil.play(player, config, won ? "win" : "fail");
     }
 }

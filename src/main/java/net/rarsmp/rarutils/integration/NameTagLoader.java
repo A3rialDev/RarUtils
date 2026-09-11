@@ -11,9 +11,15 @@ public final class NameTagLoader {
     }
 
     public static NameTagHandle create(RarUtils plugin) {
-        if (Bukkit.getPluginManager().getPlugin("PacketEvents") == null) {
-            plugin.getLogger().warning(
-                    "Nametags disabled — install PacketEvents and restart, or set features.nametags to false.");
+        if (!PacketEventsSupport.isOnClasspath()) {
+            if (PacketEventsSupport.isInstalled()) {
+                plugin.getLogger().warning(
+                        "Nametags disabled — PacketEvents is installed but not on classpath. "
+                                + "Restart the server after updating RarUtils.");
+            } else {
+                plugin.getLogger().warning(
+                        "Nametags disabled — install PacketEvents and restart, or set features.nametags to false.");
+            }
             return null;
         }
         try {

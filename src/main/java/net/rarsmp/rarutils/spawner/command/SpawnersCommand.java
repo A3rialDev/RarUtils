@@ -44,8 +44,30 @@ public final class SpawnersCommand implements CommandExecutor, TabCompleter {
         if (sub.equals("give")) {
             return handleGive(player, args);
         }
+        if (sub.equals("remove")) {
+            return handleRemove(player);
+        }
 
         MessageUtil.sendFeature(player, plugin.getSpawnersConfig(), "command-usage");
+        return true;
+    }
+
+    private boolean handleRemove(Player player) {
+        if (!player.hasPermission("rarutils.spawners.clear")) {
+            MessageUtil.sendFeature(player, plugin.getSpawnersConfig(), "no-permission");
+            return true;
+        }
+
+        int cleared = plugin.getSpawnerService().clearNearby(player);
+        if (cleared <= 0) {
+            MessageUtil.sendFeature(player, plugin.getSpawnersConfig(), "clear-none");
+            SoundUtil.play(player, plugin.getSpawnersConfig(), "fail");
+            return true;
+        }
+
+        MessageUtil.sendFeature(player, plugin.getSpawnersConfig(), "clear-success",
+                "{count}", String.valueOf(cleared));
+        SoundUtil.play(player, plugin.getSpawnersConfig(), "success");
         return true;
     }
 
@@ -77,7 +99,7 @@ public final class SpawnersCommand implements CommandExecutor, TabCompleter {
         }
         amount = Math.max(1, Math.min(64, amount));
 
-        ItemStack spawner = SpawnerItems.create(type, amount);
+        ItemStack spawner = SpawnerItems.create(plugin, type, amount);
         Map<Integer, ItemStack> leftover = player.getInventory().addItem(spawner);
         if (!leftover.isEmpty()) {
             leftover.values().forEach(item -> player.getWorld().dropItemNaturally(player.getLocation(), item));
@@ -98,11 +120,19 @@ public final class SpawnersCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String alias, @NotNull String[] args) {
+        if (args.length == 1) {
+            String prefix = args[0].toLowerCase(Locale.ROOT);
+            List<String> options = new java.util.ArrayList<>();
+            if (sender.hasPermission("rarutils.spawners.give") && "give".startsWith(prefix)) {
+                options.add("give");
+            }
+            if (sender.hasPermission("rarutils.spawners.clear") && "remove".startsWith(prefix)) {
+                options.add("remove");
+            }
+            return options;
+        }
         if (!sender.hasPermission("rarutils.spawners.give")) {
             return Collections.emptyList();
-        }
-        if (args.length == 1) {
-            return List.of("give");
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("give")) {
             String prefix = args[1].toLowerCase(Locale.ROOT);

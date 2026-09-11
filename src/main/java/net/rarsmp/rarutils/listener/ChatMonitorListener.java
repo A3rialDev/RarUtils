@@ -5,6 +5,8 @@ import net.rarsmp.rarutils.chatfilter.ChatHistoryHolder;
 import net.rarsmp.rarutils.chatfilter.ChatMonitorHolder;
 import net.rarsmp.rarutils.chatfilter.ChatViolationFilter;
 import net.rarsmp.rarutils.chatfilter.ChatViolationSort;
+import net.rarsmp.rarutils.chatfilter.ChatViolationView;
+import net.rarsmp.rarutils.util.GuiUtil;
 import net.rarsmp.rarutils.util.SoundUtil;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -37,7 +39,6 @@ public final class ChatMonitorListener implements Listener {
         FileConfiguration config = plugin.getChatFilterConfig();
         int slot = event.getSlot();
         int previousSlot = controlSlot(config, "gui.monitor.controls.previous-page", 45);
-        int filterSlot = controlSlot(config, "gui.monitor.controls.filter", 47);
         int searchSlot = controlSlot(config, "gui.monitor.controls.search", 48);
         int refreshSlot = controlSlot(config, "gui.monitor.controls.refresh", 49);
         int sortSlot = controlSlot(config, "gui.monitor.controls.sort", 50);
@@ -56,15 +57,19 @@ public final class ChatMonitorListener implements Listener {
                         holder.page(),
                         holder.sort(),
                         holder.filter(),
-                        holder.searchQuery()
+                        holder.searchQuery(),
+                        ChatHistoryHolder.ListSource.GLOBAL_MONITOR
                 );
                 plugin.getChatHistoryGuiService().openDetail(player, violation, parent);
             }
             return;
         }
 
-        if (slot != previousSlot && slot != filterSlot && slot != searchSlot
+        if (slot != previousSlot && slot != searchSlot
                 && slot != refreshSlot && slot != sortSlot && slot != nextSlot) {
+            return;
+        }
+        if (!GuiUtil.hasTopInventoryItem(event)) {
             return;
         }
 
@@ -86,11 +91,8 @@ public final class ChatMonitorListener implements Listener {
             return;
         }
         if (slot == sortSlot) {
-            reopen(player, 0, holder.sort().toggle(), holder.filter(), holder.searchQuery());
-            return;
-        }
-        if (slot == filterSlot) {
-            reopen(player, 0, holder.sort(), holder.filter().next(), holder.searchQuery());
+            ChatViolationView nextView = new ChatViolationView(holder.filter(), holder.sort()).next();
+            reopen(player, 0, nextView.sort(), nextView.filter(), holder.searchQuery());
             return;
         }
         if (slot == searchSlot) {

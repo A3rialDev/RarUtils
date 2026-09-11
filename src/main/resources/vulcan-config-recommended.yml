@@ -1,0 +1,21 @@
+# Recommended Vulcan config.yml overrides for RarSMP + RarUtils
+# Merge these into plugins/Vulcan/config.yml (do not replace the whole file).
+
+prefix: '&#FF5555&lANTICHEAT &7▶'
+
+enable-api: true
+
+alerts:
+  enabled: false
+  print-to-console: false
+
+violation-reset:
+  enabled: false
+  message-enabled: false
+
+punishments:
+  message: ''
+  broadcast: []
+
+# Per-check punishments in checks.yml should also be disabled or set to empty commands
+# so RarUtils vulcan-integration.yml auto-punish handles bans/kicks.

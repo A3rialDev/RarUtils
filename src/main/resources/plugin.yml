@@ -4,33 +4,70 @@ main: net.rarsmp.rarutils.RarUtils
 api-version: '1.21'
 description: Lightweight utility plugin for Discord, Store, Media, Rules, and staff tools.
 author: RarSMP
-softdepend: [LuckPerms, PacketEvents, PlaceholderAPI, WorldGuard]
+softdepend: [LuckPerms, packetevents, PacketEvents, PlaceholderAPI, WorldGuard, FeatherServerAPI, ViaVersion, ProtocolLib]
 
 commands:
   settings:
     description: Open your personal settings.
-    usage: /settings
+    usage: /settings [user <player>]
+  language:
+    description: Choose your language.
+    usage: /language [code|page <n>]
+    aliases: [lang]
+  voicechat:
+    description: Open the Voice Chat Terms GUI.
+    usage: /voicechat
+    aliases: [vcterms]
   tpauto:
     description: Toggle teleport request auto-accept.
     usage: /tpauto
   hidechat:
     description: Toggle hiding public chat.
     usage: /hidechat
+  lobby:
+    description: Go to the network lobby.
+    usage: /lobby
+  events:
+    description: Go to the event server.
+    usage: /events
+  server:
+    description: Connect to another network server.
+    usage: /server <server>
+    aliases: [serv3r]
+    permission: rarutils.server
+  servermove:
+    description: Move a player to another network server.
+    usage: /servermove <player|*> <server>
+    permission: rarutils.servermove
   togglemsg:
     description: Toggle private messages.
     usage: /togglemsg
+  scramble:
+    description: Toggle name scrambling on your nametag.
+    usage: /scramble
+    aliases: [hide]
+  nightvision:
+    description: Toggle night vision.
+    usage: /nightvision
+    aliases: [nv]
   rarutils:
     description: Reload RarUtils configs.
-    usage: /rarutils <reload|move|state|crossserver>
+    usage: /rarutils <reload|move|state|crossserver|theme|prefix>
   rarutilsdismissstatus:
     description: Dismiss a server status alert.
     usage: /rarutilsdismissstatus
   vanish:
     description: Toggle staff vanish.
     usage: /vanish
+  sfmode:
+    description: Hide staff commands from tab while streaming.
+    usage: /sfmode
   ping:
     description: Check your ping or another player's ping.
     usage: /ping [player]
+  fly:
+    description: Toggle survival fly or manage fly access.
+    usage: /fly [add|remove] [player]
   gtp:
     description: Teleport to a player (supports offline).
     usage: /gtp <player>
@@ -41,9 +78,15 @@ commands:
     description: Open the random teleport GUI.
     usage: /rtp [overworld|nether|end|spawn]
     aliases: [wildtp]
+  rtpqueue:
+    description: Open the RTP PvP queue.
+    usage: /rtpqueue [leave]
   spawn:
     description: Teleport to spawn.
     usage: /spawn [spawn|gui on|gui off]
+  setspawn:
+    description: Set a spawn point at your location.
+    usage: /setspawn [name]
   afk:
     description: Teleport to the AFK area.
     usage: /afk [<spawn>|gui on|gui off]
@@ -53,9 +96,60 @@ commands:
   unsetafk:
     description: Remove AFK world or spawn points.
     usage: /unsetafk <all|world|spawn <name>|<name>>
+  shard:
+    description: Admin gem management (set/give/take/check).
+    usage: /shard <set|give|take|check> <player> [amount]
   shards:
-    description: Check your shard balance.
+    description: Check your gem balance.
     usage: /shards
+  gems:
+    description: Check your gem balance.
+    usage: /gems
+  shardshop:
+    description: Open the gem shop.
+    usage: /shardshop
+  gemshop:
+    description: Open the gem shop.
+    usage: /gemshop
+  tagshop:
+    description: Open the tag shop.
+    usage: /tagshop
+  cosmeticshop:
+    description: Open the cosmetic shop.
+    usage: /cosmeticshop
+    aliases: [cosmetics, cosmeticsshop]
+  tags:
+    description: Open the tag selector.
+    usage: /tags
+  killeffects:
+    description: Open the kill effect selector.
+    usage: /killeffects
+    aliases: [killeffect, killfx]
+  chatcolors:
+    description: Open chat colors shop.
+    usage: /chatcolors
+  chatcolor:
+    description: Check your equipped chat color.
+    usage: /chatcolor
+    aliases: [cc]
+  quests:
+    description: Open daily quests.
+    usage: /quests
+  freerewards:
+    description: Claim your one-time free gems.
+    usage: /freerewards
+  freeshards:
+    description: Claim your one-time free gems.
+    usage: /freeshards
+  freegems:
+    description: Claim your one-time free gems.
+    usage: /freegems
+  freemoney:
+    description: Claim your one-time free gems.
+    usage: /freemoney
+  market:
+    description: Open the daily market.
+    usage: /market
   setwarp:
     description: Set a server warp at your location.
     usage: /setwarp <name>
@@ -126,15 +220,53 @@ commands:
   coinflip:
     description: Create or join coinflips.
     usage: /coinflip <create|delete|toggle|list> [amount]
-  stats:
-    description: View player statistics.
-    usage: /stats [player]
+  bounties:
+    description: View active player bounties.
+    usage: /bounties
+  bounty:
+    description: Place bounties on players.
+    usage: /bounty add <player> <amount>
+  team:
+    description: Manage teams and team settings.
+    usage: /team [menu|create|invite|invites|join|chat|home|sethome|ec|pvp|leave|disband|admin]
+  duel:
+    description: Challenge players or manage duels.
+    usage: /duel [player|accept|deny|stats|queue|create|setarena]
+  draw:
+    description: Request a draw during an active duel.
+    usage: /draw
+  spectate:
+    description: Open the duel spectate menu.
+    usage: /spectate
+  leave:
+    description: Leave duel spectate and return to spawn.
+    usage: /leave
+  queue:
+    description: Open or manage the duel matchmaking queue.
+    usage: /queue [join|leave]
+  api:
+    description: Generate an API token for the RarSMP stats website.
+    usage: /api [regenerate|revoke]
+  matchreplay:
+    description: View a duel replay summary by ID.
+    usage: /matchreplay <id>
+  profile:
+    description: View a player's profile.
+    usage: /profile [player]
+    aliases: [stats, statistics]
+  playtime:
+    description: View playtime on the server.
+    usage: /playtime [player]
   leaderboards:
     description: View server leaderboards.
-    usage: /leaderboards
+    usage: /leaderboards [feature]
+  lb:
+    description: View server leaderboards.
+    usage: /lb [feature]
   punish:
     description: Open punishment menu or punish players.
     usage: /punish [player] [preset|type]
+    aliases: [offend]
   ban:
     description: Ban a player.
     usage: /ban <player> <reason> [duration]
@@ -158,19 +290,25 @@ commands:
     usage: /unmute <player>
   checkban:
     description: Check if a player is banned.
-    usage: /checkban <player>
+    usage: /checkban <player|identifier>
   checkmute:
     description: Check if a player is muted.
-    usage: /checkmute <player>
+    usage: /checkmute <player|identifier>
+  checkidentifier:
+    description: Look up a punishment by identifier.
+    usage: /checkidentifier <identifier>
   punishments:
     description: Manage punishments.
     usage: /punishments
   banhistory:
     description: View ban history for a player.
-    usage: /banhistory <player>
+    usage: /banhistory <player|identifier>
   mutehistory:
     description: View mute history for a player.
-    usage: /mutehistory <player>
+    usage: /mutehistory <player|identifier>
+  warnhistory:
+    description: View warn history for a player.
+    usage: /warnhistory <player|identifier>
   banlist:
     description: View active bans.
     usage: /banlist
@@ -189,12 +327,30 @@ commands:
   takekeys:
     description: Remove crate keys from a player.
     usage: /takekeys <crate> <amount>
+  keyall:
+    description: Run or configure server keyalls.
+    usage: /keyall [amount|set <crate>|time <hours|off>|settimer [minutes|off]]
   findplayer:
     description: Find which server a player is on.
     usage: /findplayer <player>
   whereami:
     description: Show the current server name.
     usage: /whereami
+  guard:
+    description: Manage built-in region guards and wands.
+    usage: /guard <wand|pos1|pos2|create|createworld|allowbreak> [...]
+  rg:
+    description: View and manage guard regions.
+    usage: /rg [list|delete|renew|info|settings] [name]
+  bypassguard:
+    description: Grant a player guard bypass for a region, world, or all zones.
+    usage: /bypassguard user <player> | /bypassguard <player> <region|world>
+  zone:
+    description: Manage portal zones and portal wands.
+    usage: /zone <wand|create|set|settings|delete|list> [...]
+  sus:
+    description: Open the suspicious player monitor GUI.
+    usage: /sus
   msg:
     description: Send a private message.
     usage: /msg <player> <message>
@@ -228,10 +384,10 @@ commands:
     usage: /unspawnplayer all
   spawners:
     description: Spawner admin commands.
-    usage: /spawners give <type> [amount]
+    usage: /spawners give <type> [amount] | /spawners remove
   clearspawners:
-    description: Clear spawners near you.
-    usage: /clearspawners all
+    description: Clear spawners near you (alias — use /spawners remove).
+    usage: /spawners remove
   invsee:
     description: View and edit a player's inventory.
     usage: /invsee <player>
@@ -240,22 +396,45 @@ commands:
     usage: /invrollback <player>
   admin:
     description: Admin tools.
-    usage: /admin settings
+    usage: /admin settings [user <player>]
   adminsettings:
     description: Open admin settings.
-    usage: /adminsettings
+    usage: /adminsettings [user <player>]
   staffsettings:
     description: Open staff settings.
-    usage: /staffsettings
+    usage: /staffsettings [user <player>]
   devsettings:
     description: Open developer settings.
-    usage: /devsettings
+    usage: /devsettings [user <player>]
+  devtools:
+    description: Open developer settings.
+    usage: /devtools
   staffchat:
     description: Toggle staff chat mode.
     usage: /staffchat
+  scoreboard:
+    description: Toggle the sidebar scoreboard.
+    usage: /scoreboard
+    aliases: [sb]
   adminchat:
     description: Toggle admin chat mode.
     usage: /adminchat
+  kit:
+    description: Open the kits menu.
+    usage: /kit
+    aliases: [kits]
+  setkit:
+    description: Copy your inventory to a kit.
+    usage: /setkit <kit>
+  savekit:
+    description: Copy your inventory to a kit.
+    usage: /savekit <kit>
+  editkit:
+    description: Edit a kit through a GUI.
+    usage: /editkit <kit>
+  kitadmin:
+    description: Admin kit management.
+    usage: /kitadmin <rename|cooldown|list> [kit] [value]
 
 permissions:
   rarutils.gamemode:
@@ -272,7 +451,13 @@ permissions:
     default: op
   rarutils.gamemode.others:
     default: op
+  rarutils.gamemode.admin:
+    default: op
+  rarutils.fly.admin:
+    default: op
   rarutils.staffhistory:
+    default: op
+  rarutils.monitor:
     default: op
   rarutils.invsee:
     default: op
@@ -286,12 +471,19 @@ permissions:
     default: op
   rarutils.reload:
     default: op
+  rarutils.theme.manage:
+    default: op
   rarutils.colortest:
     default: op
   rarutils.vanish:
     default: op
   rarutils.vanish.see:
     default: op
+  rarutils.sfmode:
+    default: op
+  rarutils.owner.sfmode:
+    default: op
+    description: Owner stream-safe mode — hides commands from tab while streaming.
   rarutils.chathistory:
     default: op
   rarutils.chatmonitor:
@@ -302,7 +494,11 @@ permissions:
     default: op
   rarutils.staffsettings:
     default: op
+  rarutils.staffsettings.others:
+    default: op
   rarutils.devsettings:
+    default: op
+  rarutils.devsettings.others:
     default: op
   rarutils.devmode:
     default: op
@@ -310,11 +506,21 @@ permissions:
     default: op
   rarutils.admin.settings:
     default: op
+  rarutils.admin.settings.others:
+    default: op
+  rarutils.settings:
+    default: true
+  rarutils.settings.others:
+    default: op
+  rarutils.staff.commands:
+    default: op
   rarutils.clientjoin.notify:
     default: op
   rarutils.combat.bypass:
-    default: op
+    default: false
   rarutils.combat.cooldown.bypass:
+    default: false
+  rarutils.spoof:
     default: op
   rarutils.ping:
     default: true
@@ -328,24 +534,50 @@ permissions:
     default: op
   rarutils.rtp:
     default: true
+  rarutils.rtpqueue:
+    default: true
   rarutils.rtp.bypass.cooldown:
     default: op
   rarutils.spawn:
     default: true
+  rarutils.spawn.set:
+    default: op
   rarutils.spawn.bypass.cooldown:
     default: op
   rarutils.afk:
     default: true
+  rarutils.afk.idle.bypass:
+    default: op
   rarutils.afk.set:
     default: op
   rarutils.shards:
     default: true
+  rarutils.shards.admin:
+    default: op
+  rarutils.shardshop:
+    default: true
+  rarutils.tags:
+    default: true
+  rarutils.killeffects:
+    default: true
+  rarutils.chatcolors:
+    default: true
+  rarutils.quests:
+    default: true
+  rarutils.rewards:
+    default: true
+  rarutils.freemoney:
+    default: true
+  rarutils.market:
+    default: true
+  rarutils.market.premium:
+    default: false
   rarutils.warp:
     default: true
   rarutils.warp.set:
-    default: op
+    default: false
   rarutils.warp.delete:
-    default: op
+    default: false
   rarutils.warps:
     default: true
   rarutils.home:
@@ -441,6 +673,12 @@ permissions:
   rarutils.crossserver.toggle:
     description: Toggle cross-server features at runtime.
     default: op
+  rarutils.server:
+    description: Use /server to connect to another network server.
+    default: op
+  rarutils.servermove:
+    description: Move players to another network server with /servermove.
+    default: op
   rarutils.chat.crossregion:
     description: See cross-server chat from all regions.
     default: op
@@ -460,11 +698,59 @@ permissions:
     default: true
   rarutils.coinflip:
     default: true
+  rarutils.bounties:
+    default: true
+  rarutils.team:
+    description: Use team commands and GUIs.
+    default: true
+  rarutils.team.admin:
+    description: View team admin information.
+    default: op
+  rarutils.duel:
+    default: true
+  rarutils.duel.admin:
+    default: op
+  rarutils.api:
+    default: true
+  rarutils.matchreplay:
+    default: true
   rarutils.stats:
     default: true
+  rarutils.profile:
+    default: true
   rarutils.stats.others:
+    default: op
+  rarutils.profile.others:
+    default: op
+  rarutils.playtime:
+    default: true
+  rarutils.playtime.others:
     default: op
   rarutils.leaderboards:
     default: true
   rarutils.security.bypass:
     default: op
+  rarutils.hackclient.bypass:
+    default: op
+  rarutils.hackclient.notify:
+    default: op
+  rarutils.guard.admin:
+    default: op
+  rarutils.portal.admin:
+    default: op
+  rarutils.sus:
+    default: op
+  rarutils.kit:
+    default: true
+  rarutils.kit.admin:
+    default: op
+  rarutils.kit.use.warrior:
+    default: false
+  rarutils.kit.use.ranger:
+    default: false
+  rarutils.kit.use.miner:
+    default: false
+  rarutils.kit.use.explorer:
+    default: false
+  rarutils.kit.use.berserker:
+    default: false

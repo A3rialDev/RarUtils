@@ -1,6 +1,7 @@
 package net.rarsmp.rarutils.warp;
 
 import net.rarsmp.rarutils.RarUtils;
+import net.rarsmp.rarutils.util.DevSettingsUtil;
 import net.rarsmp.rarutils.util.MessageUtil;
 import net.rarsmp.rarutils.util.SoundUtil;
 import net.rarsmp.rarutils.util.TeleportMovement;
@@ -23,6 +24,14 @@ public final class WarpTeleportService {
     }
 
     public void beginTeleport(Player player, Warp warp) {
+        teleport(player, warp, false);
+    }
+
+    public void teleportImmediate(Player player, Warp warp) {
+        teleport(player, warp, true);
+    }
+
+    private void teleport(Player player, Warp warp, boolean immediate) {
         FileConfiguration config = plugin.getWarpsConfig();
         if (plugin.getTeleportLockService().isTeleporting(player)) {
             MessageUtil.sendFeature(player, config, "already-teleporting");
@@ -40,6 +49,10 @@ public final class WarpTeleportService {
         }
 
         Location startLoc = player.getLocation().clone();
+        if (immediate || DevSettingsUtil.bypassesTeleportCountdown(plugin, player)) {
+            finishTeleport(player, destination, warp.getName());
+            return;
+        }
         int countdownSeconds = Math.max(1, config.getInt("teleport.countdown", 5));
         ActiveTeleport active = new ActiveTeleport(player.getUniqueId(), startLoc, warp, countdownSeconds);
         activeTeleports.put(player.getUniqueId(), active);
@@ -48,9 +61,10 @@ public final class WarpTeleportService {
 
     public void cancelTeleport(Player player, boolean moved) {
         ActiveTeleport active = activeTeleports.remove(player.getUniqueId());
-        if (active != null) {
-            active.cancelTasks();
+        if (active == null) {
+            return;
         }
+        active.cancelTasks();
         if (moved) {
             MessageUtil.sendFeature(player, plugin.getWarpsConfig(), "cancel-moved");
             SoundUtil.play(player, plugin.getWarpsConfig(), "teleport-cancel");
@@ -69,10 +83,15 @@ public final class WarpTeleportService {
     }
 
     public void shutdown() {
+        boolean restarting = plugin.getCrossServerLimboService() != null
+                && plugin.getCrossServerLimboService().isRestarting();
         for (UUID uuid : activeTeleports.keySet().toArray(UUID[]::new)) {
             Player player = Bukkit.getPlayer(uuid);
             if (player != null) {
                 cancelTeleport(player, false);
+                if (restarting) {
+                    SoundUtil.play(player, plugin.getWarpsConfig(), "teleport-cancel");
+                }
             }
         }
         activeTeleports.clear();
@@ -89,6 +108,9 @@ public final class WarpTeleportService {
             }
             MessageUtil.sendFeature(player, plugin.getWarpsConfig(), "success", "{warp}", warpName);
             SoundUtil.play(player, plugin.getWarpsConfig(), "teleport-success");
+            if (plugin.getToastService() != null) {
+                plugin.getToastService().handleEvent(player, "warp-success");
+            }
         }));
     }
 

@@ -1,0 +1,216 @@
+# RarUtils — Staff Bag: quick-access staff tools (/staffbag)
+# run: executes as the player | gui: opens sub-menu (ESC returns here) | keep-open: re-opens after toggle
+
+prefix: '&#55FFAA&lSTAFF BAG &#888888▶ '
+
+gui:
+  title: '&#55FFAA&lStaff Bag'
+  size: 36
+  fillers: true
+
+sounds:
+  ui-click:
+    sound: UI_BUTTON_CLICK
+    volume: 0.7
+    pitch: 1.2
+  fail:
+    sound: ENTITY_VILLAGER_NO
+    pitch: 1.0
+
+items:
+  # Row 1 — mobility & visibility
+  vanish:
+    slot: 10
+    material: POTION
+    permission: rarutils.vanish
+    run: vanish
+    keep-open: true
+    name: '&#55FFAA&lVanish'
+    lore:
+      - '&8Visibility'
+      - '&7'
+      - '&#FFFFFFHide from players while'
+      - '&#FFFFFFpatrolling or investigating.'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to toggle'
+  fly:
+    slot: 11
+    material: FEATHER
+    permission: rarutils.fly.admin
+    run: fly
+    keep-open: true
+    name: '&#55FFAA&lFlight'
+    lore:
+      - '&8Mobility'
+      - '&7'
+      - '&#FFFFFFToggle staff flight.'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to toggle'
+  nightvision:
+    slot: 12
+    material: ENDER_EYE
+    permission: rarutils.staff.commands
+    run: nightvision
+    keep-open: true
+    name: '&#55FFAA&lNight Vision'
+    lore:
+      - '&8Vision'
+      - '&7'
+      - '&#FFFFFFSee clearly in caves and at night.'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to toggle'
+  staffchat:
+    slot: 13
+    material: PAPER
+    permission: rarutils.staffchat
+    run: staffchat
+    keep-open: true
+    name: '&#55FFAA&lStaff Chat'
+    lore:
+      - '&8Communication'
+      - '&7'
+      - '&#FFFFFFToggle staff-only chat mode.'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to toggle'
+  spectator:
+    slot: 14
+    material: GLASS
+    permission: rarutils.spectator
+    run: spectator
+    name: '&#55FFAA&lSpectator'
+    lore:
+      - '&8Mobility'
+      - '&7'
+      - '&#FFFFFFPhase through blocks to observe.'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to use'
+  spawn:
+    slot: 15
+    material: COMPASS
+    permission: rarutils.spawn
+    run: spawn
+    name: '&#55FFAA&lSpawn'
+    lore:
+      - '&8Teleport'
+      - '&7'
+      - '&#FFFFFFReturn to server spawn.'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to teleport'
+  rtp:
+    slot: 16
+    material: ENDER_PEARL
+    permission: rarutils.rtp
+    run: rtp
+    name: '&#55FFAA&lRandom TP'
+    lore:
+      - '&8Teleport'
+      - '&7'
+      - '&#FFFFFFTeleport to a random wild location.'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to use'
+
+  # Row 2 — moderation & settings
+  sus:
+    slot: 19
+    material: ENDER_CHEST
+    permission: rarutils.sus
+    run: sus
+    name: '&#55FFAA&lSuspicious Players'
+    lore:
+      - '&8Investigation'
+      - '&7'
+      - '&#FFFFFFAnticheat / sus monitor.'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open'
+  chat-monitor:
+    slot: 20
+    material: SPYGLASS
+    permission: rarutils.chatmonitor
+    run: chatmonitor
+    name: '&#55FFAA&lChat Monitor'
+    lore:
+      - '&8Investigation'
+      - '&7'
+      - '&#FFFFFFReview chat filter violations.'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open'
+  punish:
+    slot: 21
+    material: IRON_BARS
+    permission: rarutils.punish.use
+    run: punish
+    name: '&#55FFAA&lPunishments'
+    lore:
+      - '&8Moderation'
+      - '&7'
+      - '&#FFFFFFOpen the punishment menu.'
+      - '&#AAAAAABan, mute, warn, and kick players.'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open'
+  banlist:
+    slot: 22
+    material: REDSTONE_BLOCK
+    permission: rarutils.punish.history
+    run: banlist
+    name: '&#55FFAA&lActive Bans'
+    lore:
+      - '&8Moderation'
+      - '&7'
+      - '&#FFFFFFView all active bans.'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open'
+  streamer-mode:
+    slot: 23
+    material: BARRIER
+    permission: rarutils.owner.sfmode
+    run: sfmode
+    keep-open: true
+    name: '&#FF5555&lOwner Mode'
+    lore:
+      - '&8Stream Safety'
+      - '&7'
+      - '&#FF5555Information:'
+      - '&#FFFFFFHide commands from tab while streaming.'
+      - '&#FFFFFFTyped commands still work for owners.'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to toggle'
+  information:
+    slot: 31
+    material: BOOK
+    permission: rarutils.staff.commands
+    name: '&#55FFAA&lInformation'
+    lore:
+      - '&8Staff Bag'
+      - '&7'
+      - '&#55FFAAInformation:'
+      - '&#FFFFFFQuick access to staff tools.'
+      - '&#FFFFFFOwner Mode hides tab commands on stream.'
+      - '&#888888ESC closes sub-menus back here.'
+      - '&7'
+      - '&#888888▶ &fReference panel'
+  staff-settings:
+    slot: 24
+    material: COMPARATOR
+    permission: rarutils.staffsettings
+    gui: staffsettings
+    name: '&#55FFAA&lStaff Settings'
+    lore:
+      - '&8Settings'
+      - '&7'
+      - '&#FFFFFFStaff alert & visibility toggles.'
+      - '&#888888ESC returns to this bag.'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open'
+  personal-settings:
+    slot: 25
+    material: NAME_TAG
+    permission: rarutils.settings
+    gui: settings
+    name: '&#55FFAA&lMy Settings'
+    lore:
+      - '&8Settings'
+      - '&7'
+      - '&#FFFFFFFull personal /settings menu.'
+      - '&#888888ESC returns to this bag.'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open'

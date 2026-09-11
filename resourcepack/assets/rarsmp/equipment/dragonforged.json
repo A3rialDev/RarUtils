@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "rarsmp:dragonforged"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "rarsmp:dragonforged"
+      }
+    ]
+  }
+}

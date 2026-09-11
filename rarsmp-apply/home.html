@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RarSMP | Minecraft Server</title>
+<link rel="icon" type="image/png" href="logo.png">
+<meta name="description" content="RarSMP — a Minecraft survival multiplayer server. Join the community and apply for staff.">
+<meta name="theme-color" content="#FF8C42">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RarSMP">
+<meta property="og:title" content="RarSMP | Minecraft Server">
+<meta property="og:description" content="RarSMP — a Minecraft survival multiplayer server. Join the community and apply for staff.">
+<meta property="og:url" content="https://apply.rarsmp.com/home.html">
+<meta property="og:image" content="https://apply.rarsmp.com/logo.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="RarSMP | Minecraft Server">
+<meta name="twitter:description" content="RarSMP — a Minecraft survival multiplayer server. Join the community and apply for staff.">
+<meta name="twitter:image" content="https://apply.rarsmp.com/logo.png">
+<link rel="canonical" href="https://apply.rarsmp.com/home.html">
+<meta name="keywords" content="RarSMP, RarSMP Minecraft server, RarSMP SMP, Minecraft survival server">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "RarSMP",
+  "url": "https://apply.rarsmp.com/home.html",
+  "logo": "https://apply.rarsmp.com/logo.png",
+  "description": "RarSMP — a Minecraft survival multiplayer server."
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+@font-face{
+  font-family:'FontPrimary';
+  src:url(assets/font-primary-regular.otf) format('opentype');
+  font-weight:400 700;font-style:normal;font-display:swap;
+}
+:root{
+  --bg:#0f1117;
+  --stone:#1e1e1e;
+  --frame:#323232;
+  --text:#f4f4f6;
+  --muted:#b1b1b8;
+  --accent:#ffc12d;
+  --accent-dark:#de8007;
+  --brand:#7ab9ff;
+  --good:#55ff55;
+  --shadow:0 4px 0 rgba(0,0,0,.55);
+  --shadow-sm:0 3px 0 rgba(0,0,0,.45);
+  --mc-text-shadow:0 2px 0 rgba(0,0,0,.65);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;}
+body{
+  font-family:'Noto Sans','Inter',system-ui,sans-serif;
+  color:var(--text);
+  background:#0e1420;
+  overflow-x:hidden;
+}
+.font-mc{font-family:'FontPrimary',system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;}
+.mc-text{
+  background:linear-gradient(#fff 50%,#9d9d9d 50%);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+}
+.mc-text-active{
+  background:linear-gradient(#ffc12d 50%,#de8007 50%);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+}
+.bg{
+  position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+}
+.bg img{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;object-position:center bottom;
+  image-rendering:pixelated;
+}
+.bg .rear{z-index:0;}
+.bg .sea{z-index:1;}
+.bg .fg{z-index:2;}
+.bg .flower{z-index:3;}
+.scrim{
+  position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:
+    radial-gradient(ellipse 90% 62% at 50% 38%, rgba(0,0,0,.45) 0%, rgba(0,0,0,.26) 38%, transparent 72%),
+    linear-gradient(180deg, rgba(0,0,0,.1), rgba(0,0,0,.26) 65%, rgba(0,0,0,.56));
+}
+.particle-layer{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden;}
+.particle{
+  position:absolute;width:5px;height:5px;opacity:0;
+  image-rendering:pixelated;border-radius:0;
+  animation:floatUp linear infinite;
+}
+.particle.spark{background:linear-gradient(180deg,#ffc12d,#de8007);box-shadow:0 0 8px rgba(255,193,45,.22);}
+.particle.soul{background:linear-gradient(180deg,#a0fff6,#40e0d0);box-shadow:0 0 8px rgba(64,224,208,.2);}
+.particle.mote{width:4px;height:4px;background:rgba(255,255,255,.55);box-shadow:0 0 6px rgba(255,255,255,.14);}
+@keyframes floatUp{
+  0%{transform:translate3d(0,106vh,0) scale(.85);opacity:0;}
+  8%{opacity:.26;}
+  100%{transform:translate3d(var(--dx,0px),-10vh,0) scale(1.03);opacity:0;}
+}
+.topbar{
+  position:sticky;top:0;z-index:20;padding:14px 24px;
+}
+.topbar-inner{
+  max-width:1160px;margin:0 auto;
+  display:flex;align-items:center;gap:12px;
+  padding:10px 14px;
+  background:rgba(30,30,30,.94);
+  border:2px solid #000;
+  box-shadow:inset 0 0 0 2px var(--frame),var(--shadow-sm),0 10px 28px rgba(0,0,0,.35);
+}
+.topbar img{width:40px;height:auto;image-rendering:pixelated;}
+.sep{width:2px;height:22px;background:var(--frame);}
+.top-actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;}
+.btn{
+  border:2px solid #000;background:var(--stone);
+  box-shadow:inset 0 0 0 2px var(--frame),var(--shadow-sm);
+  padding:9px 14px;cursor:pointer;text-decoration:none;
+  font-family:'FontPrimary',system-ui,sans-serif;font-size:12px;letter-spacing:.06em;text-transform:uppercase;
+  transition:transform .1s ease,filter .12s ease,box-shadow .12s ease;
+  color:var(--text);display:inline-flex;align-items:center;justify-content:center;
+}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.1);}
+.btn:active{transform:translateY(2px);}
+.btn.primary{background:linear-gradient(180deg,#2a2a2a,#1d1d1d);}
+.btn.store{background:linear-gradient(180deg,#2a2417,#1e1a11);}
+.btn.discord{background:linear-gradient(180deg,#1e2638,#181f2f);}
+.wrap{position:relative;z-index:5;max-width:1160px;margin:0 auto;padding:28px 24px 90px;}
+.hero{
+  display:grid;grid-template-columns:1.2fr .8fr;gap:22px;align-items:stretch;margin-bottom:26px;
+}
+.card{
+  background:linear-gradient(180deg, rgba(255,193,45,.08) 0%, rgba(255,193,45,.03) 20%, rgba(0,0,0,0) 58%), var(--stone);
+  border:2px solid #000;box-shadow:inset 0 0 0 2px var(--frame),var(--shadow);
+}
+.hero-main{padding:28px;}
+.hero-main .logo{width:112px;display:block;margin-bottom:14px;image-rendering:pixelated;}
+.hero-main h1{
+  font-family:'FontPrimary',system-ui,sans-serif;
+  font-size:clamp(28px,4vw,48px);line-height:1.15;margin-bottom:14px;letter-spacing:.04em;text-transform:uppercase;
+  text-shadow:var(--mc-text-shadow);
+}
+.hero-main p{color:var(--muted);font-size:17px;line-height:1.8;max-width:680px;}
+.cta-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;}
+.status{
+  padding:22px;display:flex;flex-direction:column;gap:14px;
+}
+.status h3{font-family:'FontPrimary',system-ui,sans-serif;font-size:14px;letter-spacing:.08em;text-transform:uppercase;}
+.stat{
+  border:2px solid #000;background:rgba(0,0,0,.3);
+  box-shadow:inset 0 0 0 1px var(--frame);
+  padding:12px 14px;
+}
+.stat .k{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9a9aa2;font-weight:700;}
+.stat .v{margin-top:5px;font-size:17px;font-weight:700;color:var(--text);}
+.section{margin-top:24px;}
+.section-title{
+  display:flex;align-items:center;gap:10px;
+  font-family:'FontPrimary',system-ui,sans-serif;font-size:22px;letter-spacing:.06em;text-transform:uppercase;
+  margin-bottom:12px;
+}
+.section-title img{width:24px;height:24px;image-rendering:pixelated;}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
+.feature{
+  padding:18px;border:2px solid #000;background:rgba(0,0,0,.26);
+  box-shadow:inset 0 0 0 1px var(--frame);
+}
+.feature .head{display:flex;gap:10px;align-items:center;margin-bottom:10px;}
+.feature .head img{width:22px;height:22px;image-rendering:pixelated;}
+.feature h4{font-family:'FontPrimary',system-ui,sans-serif;font-size:13px;letter-spacing:.08em;text-transform:uppercase;}
+.feature p{font-size:14px;line-height:1.75;color:var(--muted);}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+.rule{padding:16px;border:2px solid #000;background:rgba(0,0,0,.28);box-shadow:inset 0 0 0 1px var(--frame);}
+.rule b{display:block;font-family:'FontPrimary',system-ui,sans-serif;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px;}
+.rule p{color:var(--muted);font-size:14px;line-height:1.7;}
+.store-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
+.store-item{padding:18px;}
+.store-item p{font-size:14px;color:var(--muted);line-height:1.7;margin:10px 0 14px;}
+.store-item .btn{width:100%;}
+.footer-hub{
+  margin-top:34px;
+  padding:26px 0 18px;
+  border-top:1px solid rgba(255,255,255,.08);
+}
+.footer-grid{
+  display:grid;
+  grid-template-columns:1.2fr 1fr 1fr 1fr;
+  gap:28px;
+  align-items:start;
+}
+.footer-brand img{width:82px;height:auto;image-rendering:pixelated;margin-bottom:10px;}
+.footer-brand p{
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.7;
+  max-width:260px;
+}
+.footer-kicker{
+  margin-top:8px;
+  font-size:11px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:#8f8f98;
+  font-weight:700;
+}
+.footer-col h4{
+  font-size:11px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:#9d9da5;
+  margin-bottom:10px;
+  font-weight:800;
+}
+.footer-links{display:flex;flex-direction:column;gap:7px;}
+.footer-links a,.footer-links span{
+  color:var(--text);
+  text-decoration:none;
+  font-size:14px;
+  line-height:1.55;
+}
+.footer-links a:hover{color:var(--accent);}
+.footer-socials{
+  display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;
+}
+.footer-socials a{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:34px;height:34px;
+  border:2px solid #000;
+  background:rgba(0,0,0,.3);
+  box-shadow:inset 0 0 0 1px var(--frame);
+  color:#fff;text-decoration:none;font-size:15px;font-weight:800;
+}
+.footer-bottom{
+  margin-top:18px;
+  padding-top:12px;
+  border-top:1px solid rgba(255,255,255,.06);
+  color:#8f8f98;
+  font-size:11px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+footer{
+  margin-top:30px;text-align:center;color:#8f8f98;font-size:12px;
+  border-top:2px solid #000;background:rgba(0,0,0,.45);padding:14px 12px;
+}
+@media (max-width:980px){
+  .hero{grid-template-columns:1fr;}
+  .grid-3,.store-grid{grid-template-columns:1fr 1fr;}
+  .footer-grid{grid-template-columns:1fr 1fr;}
+}
+@media (max-width:720px){
+  .grid-3,.rules,.store-grid{grid-template-columns:1fr;}
+  .footer-grid{grid-template-columns:1fr;}
+  .topbar{padding:10px 14px;}
+  .topbar-inner{padding:8px 10px;}
+  .topbar img{width:34px;}
+  .wrap{padding:18px 14px 80px;}
+  .hero-main{padding:20px;}
+}
+</style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true">
+    <img class="rear" src="assets/dawn/rear.png" alt="">
+    <img class="sea" src="assets/dawn/sea-anim.webp" alt="">
+    <img class="fg" src="assets/dawn/foreground.png" alt="">
+    <img class="flower" src="assets/dawn/flower-anim.webp" alt="">
+  </div>
+  <div class="scrim" aria-hidden="true"></div>
+  <div class="particle-layer" id="particles" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <img src="logo.png" alt="RarSMP">
+      <span class="sep" aria-hidden="true"></span>
+      <div class="font-mc"><span class="mc-text">RarSMP </span><span class="mc-text-active">Network</span></div>
+      <div class="top-actions">
+        <a class="btn discord" href="https://discord.gg/rarsmp" target="_blank" rel="noopener">Discord</a>
+        <a class="btn store" href="https://store.rarsmp.net" target="_blank" rel="noopener">Store</a>
+        <a class="btn primary" href="apply.html">Apply</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <article class="card hero-main">
+        <img class="logo" src="logo.png" alt="RarSMP">
+        <h1><span class="mc-text">Welcome to </span><span class="mc-text-active">RarSMP</span></h1>
+        <p>RarSMP is a polished survival experience with custom systems, fair PvP, active moderation, and events that keep progression fresh. Built for players who want a long-term home, not a one-week server.</p>
+        <div class="cta-row">
+          <a class="btn primary" href="#rules">View Rules</a>
+          <a class="btn store" href="#store">Open Store</a>
+          <a class="btn" href="apply.html">Staff Application</a>
+        </div>
+      </article>
+      <aside class="card status">
+        <h3><span class="mc-text-active">Server Status</span></h3>
+        <div class="stat"><div class="k">IP</div><div class="v">play.rarsmp.net</div></div>
+        <div class="stat"><div class="k">Support</div><div class="v">Java + Bedrock</div></div>
+        <div class="stat"><div class="k">Season</div><div class="v">Season 1</div></div>
+        <div class="stat"><div class="k">Focus</div><div class="v">Survival | PvP | Economy</div></div>
+      </aside>
+    </section>
+
+    <section class="section" id="categories">
+      <h2 class="section-title"><img src="assets/book.png" alt=""><span class="mc-text-active">Server Categories</span></h2>
+      <div class="grid-3">
+        <article class="feature card">
+          <div class="head"><img src="assets/chestplate.png" alt=""><h4>Survival Core</h4></div>
+          <p>Balanced progression, anti-grief protection, and quality-of-life systems tuned for long-term worlds.</p>
+        </article>
+        <article class="feature card">
+          <div class="head"><img src="assets/sword.png" alt=""><h4>Competitive PvP</h4></div>
+          <p>Skill-based fights, clear combat rules, and event rotations for players who like pressure and action.</p>
+        </article>
+        <article class="feature card">
+          <div class="head"><img src="assets/emerald.png" alt=""><h4>Economy & Grind</h4></div>
+          <p>Stable economy loops with rewards, seasonal goals, and real reasons to keep building your profile.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="rules">
+      <h2 class="section-title"><img src="assets/nametag.png" alt=""><span class="mc-text-active">Rules & Moderation</span></h2>
+      <div class="rules">
+        <article class="rule card"><b>No cheating</b><p>Any hacked clients, macros, x-ray, dupes, or exploit abuse leads to direct punishment.</p></article>
+        <article class="rule card"><b>Respect players</b><p>Harassment, hate speech, doxxing, and targeted toxicity are not tolerated anywhere in network chat.</p></article>
+        <article class="rule card"><b>Keep chat clean</b><p>Spam, scams, and inappropriate content are removed quickly so chat stays usable for everyone.</p></article>
+        <article class="rule card"><b>Follow staff</b><p>Staff decisions are final during active incidents. Use proper appeal routes if you need review.</p></article>
+      </div>
+    </section>
+
+    <section class="section" id="store">
+      <h2 class="section-title"><img src="assets/star.png" alt=""><span class="mc-text-active">Store Categories</span></h2>
+      <div class="store-grid">
+        <article class="card store-item">
+          <h4 class="font-mc"><span class="mc-text-active">Ranks</span></h4>
+          <p>Unlock perks, cosmetic upgrades, and status tags designed to support the server without pay-to-win.</p>
+          <a class="btn store" href="https://store.rarsmp.net/category/ranks" target="_blank" rel="noopener">Open Ranks</a>
+        </article>
+        <article class="card store-item">
+          <h4 class="font-mc"><span class="mc-text-active">Crate Keys</span></h4>
+          <p>Get key bundles for seasonal crates and event drops. Built for excitement, not server-breaking power.</p>
+          <a class="btn store" href="https://store.rarsmp.net/category/keys" target="_blank" rel="noopener">Open Keys</a>
+        </article>
+        <article class="card store-item">
+          <h4 class="font-mc"><span class="mc-text-active">Bundles</span></h4>
+          <p>Value packs for active players who want a faster start each season with a cleaner pricing mix.</p>
+          <a class="btn store" href="https://store.rarsmp.net/category/bundles" target="_blank" rel="noopener">Open Bundles</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="footer-hub" id="apply-info">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <img src="logo.png" alt="RarSMP">
+          <p>The RarSMP network is built for long-term players who want polished survival, strong moderation, and a real community.</p>
+          <div class="footer-kicker">Applications open for helpers</div>
+        </div>
+
+        <div class="footer-col">
+          <h4>Applications</h4>
+          <div class="footer-links">
+            <a href="apply.html">Open Application</a>
+            <span>Helper Applications</span>
+            <span>Review Time: Up to 14 days</span>
+            <span>Decisions sent by Discord DM</span>
+            <span>Low-effort answers are denied</span>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4>Community</h4>
+          <div class="footer-socials">
+            <a href="https://discord.gg/rarsmp" target="_blank" rel="noopener">D</a>
+            <a href="https://www.tiktok.com" target="_blank" rel="noopener">T</a>
+            <a href="https://store.rarsmp.net" target="_blank" rel="noopener">$</a>
+          </div>
+          <div class="footer-links">
+            <a href="#categories">Server Categories</a>
+            <a href="#rules">Rules</a>
+            <a href="#store">Store</a>
+            <a href="apply.html">Staff Applications</a>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4>Support</h4>
+          <div class="footer-links">
+            <span>Need help? Join the Discord.</span>
+            <span>Appeals handled through staff tickets.</span>
+            <span>Do not DM staff for application results.</span>
+            <span>Terms</span>
+            <span>Privacy</span>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">© 2026 RARSMP. All rights reserved.</div>
+    </section>
+  </main>
+
+  <footer>RarSMP • Minecraft Java + Bedrock server • Not affiliated with Mojang or Microsoft.</footer>
+
+<script>
+(function(){
+  const layer=document.getElementById('particles');
+  if(!layer)return;
+  const kinds=['mote','spark','mote','soul','mote','spark'];
+  for(let i=0;i<26;i++){
+    const p=document.createElement('span');
+    const kind=kinds[i%kinds.length];
+    p.className='particle '+kind;
+    p.style.left=(2+Math.random()*96)+'%';
+    p.style.setProperty('--dx',((Math.random()-.5)*40)+'px');
+    p.style.animationDuration=(16+Math.random()*24).toFixed(2)+'s';
+    p.style.animationDelay=(-Math.random()*22).toFixed(2)+'s';
+    layer.appendChild(p);
+  }
+})();
+</script>
+</body>
+</html>

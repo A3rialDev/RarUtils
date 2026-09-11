@@ -3,6 +3,29 @@
 
 prefix: '&#2ba9fb&lRARUTILS &#888888▶'
 
+join-welcome:
+  enabled: true
+  broadcast: true
+  prefix: '&#FF9500★ &#FF9500&lNEW'
+  accent: '&#FF9500'
+  message: '{prefix} &#888888▶ &fWelcome &#FFFFFF{player} &fto &#FF9500RarSMP! &#FF9500[#{registered}]'
+
+# Returning-player join chat (first-time welcome uses join-welcome above).
+join-broadcast:
+  enabled: true
+  rate-limit-seconds: 45
+  message: '&a&l+ &a{player}'
+
+quit-broadcast:
+  enabled: true
+  message: '&#FF0000&l- &#FF0000{player}'
+
+lobby-switch-broadcast:
+  enabled: true
+  prefix: '&#2ba9fb&lRARUTILS &#888888▶'
+  join-message: '{prefix} &#55FFAA{player} &#FFFFFFjoined lobby from &#55AAFF{server}'
+  leave-message: '{prefix} &#FFAA55{player} &#FFFFFFleft lobby to &#FFAA00{server}'
+
 messages:
   no-permission:
     delivery: CHAT
@@ -12,13 +35,31 @@ messages:
     message: '{prefix} &cThis command can only be used by players.'
   reload-usage:
     delivery: CHAT
-    message: '{prefix} &cUsage: /rarutils <reload|move|state|crossserver>'
+    message: '{prefix} &cUsage: /rarutils <reload|move|state|crossserver|theme|prefix>'
   reload-success:
     delivery: CHAT
     message: '{prefix} &aRarUtils configs reloaded.'
   rarutils-usage:
     delivery: CHAT
-    message: '{prefix} &#AAAAAAUsage: &#55aaff/rarutils &#FFFFFF<reload|move|state|crossserver>'
+    message: '{prefix} &#AAAAAAUsage: &#55aaff/rarutils &#FFFFFF<reload|move|state|crossserver|theme|prefix>'
   move-usage:
     delivery: CHAT
     message: '{prefix} &#AAAAAAUsage: &#55aaff/rarutils move &#FFFFFF<server>'
+  server-usage:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAUsage: &#55aaff/server &#FFFFFF<server>'
+  servermove-usage:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAUsage: &#55aaff/servermove &#FFFFFF<player|*> &#FFFFFF<server>'
+  servermove-success:
+    delivery: CHAT
+    message: '{prefix} &#b5ff00Moved &#FFFFFF{target} &#b5ff00to &#FFFFFF{server}&#b5ff00.'
+  servermove-all-success:
+    delivery: CHAT
+    message: '{prefix} &#b5ff00Moved &#FFFFFF{count} &#b5ff00players to &#FFFFFF{server}&#b5ff00.'
+  servermove-player-offline:
+    delivery: CHAT
+    message: '{prefix} &#FF5555That player is not online.'
+  server-crossserver-disabled:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Cross-server is not available right now.'

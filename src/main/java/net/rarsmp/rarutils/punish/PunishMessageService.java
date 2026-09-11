@@ -35,6 +35,10 @@ public class PunishMessageService {
         config = ConfigLoader.load(plugin, "utils/gameplay/punish-messages.yml");
     }
 
+    public FileConfiguration config() {
+        return config;
+    }
+
     // ---- Message helpers ----
 
     /**
@@ -108,13 +112,34 @@ public class PunishMessageService {
     // ---- Broadcast helper ----
 
     /**
-     * Sends a colourised message to all staff (rarutils.punish.use) and to console.
+     * Sends a punishment message to staff with {@code rarutils.punish.use}.
      */
     public void broadcast(String messagePath, Object... kvPairs) {
+        broadcastToStaff(messagePath, kvPairs);
+    }
+
+    /** Staff-only punishment announcements (e.g. mutes). */
+    public void broadcastToStaff(String messagePath, Object... kvPairs) {
         Component comp = getComponent(messagePath, kvPairs);
         Bukkit.getOnlinePlayers().stream()
-              .filter(p -> p.hasPermission("rarutils.punish.use"))
-              .forEach(p -> p.sendMessage(comp));
+                .filter(p -> p.hasPermission("rarutils.punish.use"))
+                .filter(this::wantsPunishmentAlerts)
+                .forEach(p -> p.sendMessage(comp));
+        Bukkit.getConsoleSender().sendMessage(comp);
+    }
+
+    private boolean wantsPunishmentAlerts(Player player) {
+        if (!plugin.getFeatureManager().isEnabled("staffsettings")
+                || plugin.getStaffSettingsService() == null) {
+            return true;
+        }
+        return plugin.getStaffSettingsService().wantsAlert(player, "punishment-alerts");
+    }
+
+    /** Server-wide punishment announcements (e.g. bans). */
+    public void broadcastToAll(String messagePath, Object... kvPairs) {
+        Component comp = getComponent(messagePath, kvPairs);
+        Bukkit.getOnlinePlayers().forEach(p -> p.sendMessage(comp));
         Bukkit.getConsoleSender().sendMessage(comp);
     }
 
@@ -132,7 +157,10 @@ public class PunishMessageService {
         msg = msg.replace("{prefix}", prefix);
         msg = msg.replace("{emoji}", emoji).replace("<emoji>", emoji);
         for (int i = 0; i + 1 < kvPairs.length; i += 2) {
-            msg = msg.replace("{" + kvPairs[i] + "}", String.valueOf(kvPairs[i + 1]));
+            String key = String.valueOf(kvPairs[i]);
+            String value = String.valueOf(kvPairs[i + 1]);
+            msg = msg.replace("{" + key + "}", value);
+            msg = msg.replace("<" + key + ">", value);
         }
         return msg;
     }

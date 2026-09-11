@@ -7,9 +7,17 @@ import net.rarsmp.rarutils.chatfilter.ChatViolationFilter;
 import net.rarsmp.rarutils.chatfilter.ChatViolationSort;
 import net.rarsmp.rarutils.economy.WorthHolder;
 import net.rarsmp.rarutils.economy.WorthSort;
+import net.rarsmp.rarutils.bounty.BountyHolder;
+import net.rarsmp.rarutils.stats.LeaderboardHolder;
+import net.rarsmp.rarutils.stats.LeaderboardType;
 import net.rarsmp.rarutils.staffhistory.StaffHistoryFilter;
 import net.rarsmp.rarutils.staffhistory.StaffHistoryHolder;
 import net.rarsmp.rarutils.staffhistory.StaffHistorySort;
+import net.rarsmp.rarutils.punish.BanHistoryHolder;
+import net.rarsmp.rarutils.punish.BanListHolder;
+import net.rarsmp.rarutils.tags.TagsHolder;
+import net.rarsmp.rarutils.util.SignInputLayout;
+import net.rarsmp.rarutils.util.SignInputVisibility;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -17,8 +25,6 @@ import org.bukkit.block.Sign;
 import org.bukkit.block.sign.Side;
 import org.bukkit.block.sign.SignSide;
 import org.bukkit.entity.Player;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 
 import java.util.Map;
 import java.util.UUID;
@@ -32,7 +38,13 @@ public final class SignSearchService {
         STAFF_HISTORY,
         CHAT_HISTORY,
         CHAT_MONITOR,
-        WORTH
+        WORTH,
+        LEADERBOARD,
+        BOUNTIES,
+        TAGS,
+        WARP_CREATE,
+        PUNISH_HISTORY,
+        BAN_LIST
     }
 
     public record PendingSignSearch(
@@ -46,16 +58,56 @@ public final class SignSearchService {
             ChatViolationFilter chatFilter,
             WorthSort worthSort,
             String previousSearch,
-            Location signLocation
+            Location signLocation,
+            LeaderboardType leaderboardType,
+            TagsHolder.View tagsView
     ) {
     }
 
     private final RarUtils plugin;
     private final Map<UUID, PendingSignSearch> pending = new ConcurrentHashMap<>();
     private final Map<UUID, Long> editorOpenedAt = new ConcurrentHashMap<>();
+    private final Map<UUID, BanHistoryHolder> punishHistorySessions = new ConcurrentHashMap<>();
+    private final Map<UUID, BanListHolder> banListSessions = new ConcurrentHashMap<>();
 
     public SignSearchService(RarUtils plugin) {
         this.plugin = plugin;
+    }
+
+    public void openWarpCreate(Player player) {
+        openSearch(player, "", new PendingSignSearch(
+                SearchContext.WARP_CREATE,
+                null,
+                "",
+                0,
+                null,
+                null,
+                null,
+                null,
+                null,
+                "",
+                null,
+                null,
+                null
+        ));
+    }
+
+    public void openTagsSearch(Player player, TagsHolder holder) {
+        openSearch(player, holder.search(), new PendingSignSearch(
+                SearchContext.TAGS,
+                null,
+                "",
+                holder.page(),
+                null,
+                null,
+                null,
+                null,
+                null,
+                holder.search(),
+                null,
+                null,
+                holder.view()
+        ));
     }
 
     public void openStaffHistorySearch(Player player, StaffHistoryHolder holder) {
@@ -70,6 +122,44 @@ public final class SignSearchService {
                 null,
                 null,
                 holder.searchQuery(),
+                null,
+                null,
+                null
+        ));
+    }
+
+    public void openLeaderboardSearch(Player player, LeaderboardHolder holder) {
+        openSearch(player, holder.searchQuery(), new PendingSignSearch(
+                SearchContext.LEADERBOARD,
+                null,
+                "",
+                holder.page(),
+                null,
+                null,
+                null,
+                null,
+                null,
+                holder.searchQuery(),
+                null,
+                holder.type(),
+                null
+        ));
+    }
+
+    public void openBountySearch(Player player, BountyHolder holder) {
+        openSearch(player, holder.searchQuery(), new PendingSignSearch(
+                SearchContext.BOUNTIES,
+                null,
+                "",
+                holder.page(),
+                null,
+                null,
+                null,
+                null,
+                null,
+                holder.searchQuery(),
+                null,
+                null,
                 null
         ));
     }
@@ -86,6 +176,8 @@ public final class SignSearchService {
                 holder.filter(),
                 null,
                 holder.searchQuery(),
+                null,
+                null,
                 null
         ));
     }
@@ -102,6 +194,8 @@ public final class SignSearchService {
                 null,
                 holder.sort(),
                 holder.searchQuery(),
+                null,
+                null,
                 null
         ));
     }
@@ -118,8 +212,56 @@ public final class SignSearchService {
                 holder.filter(),
                 null,
                 holder.searchQuery(),
+                null,
+                null,
                 null
         ));
+    }
+
+    public void openPunishHistorySearch(Player player, BanHistoryHolder holder) {
+        punishHistorySessions.put(player.getUniqueId(), holder);
+        openSearch(player, holder.search == null ? "" : holder.search, new PendingSignSearch(
+                SearchContext.PUNISH_HISTORY,
+                holder.playerUuid,
+                holder.playerName,
+                holder.page,
+                null,
+                null,
+                null,
+                null,
+                null,
+                holder.search == null ? "" : holder.search,
+                null,
+                null,
+                null
+        ));
+    }
+
+    public void openBanListSearch(Player player, BanListHolder holder) {
+        banListSessions.put(player.getUniqueId(), holder);
+        openSearch(player, holder.search == null ? "" : holder.search, new PendingSignSearch(
+                SearchContext.BAN_LIST,
+                null,
+                "",
+                holder.page,
+                null,
+                null,
+                null,
+                null,
+                null,
+                holder.search == null ? "" : holder.search,
+                null,
+                null,
+                null
+        ));
+    }
+
+    public BanHistoryHolder consumePunishHistorySession(UUID playerId) {
+        return punishHistorySessions.remove(playerId);
+    }
+
+    public BanListHolder consumeBanListSession(UUID playerId) {
+        return banListSessions.remove(playerId);
     }
 
     private void openSearch(Player player, String currentQuery, PendingSignSearch sessionTemplate) {
@@ -131,16 +273,9 @@ public final class SignSearchService {
 
         Sign sign = (Sign) block.getState();
         SignSide side = sign.getSide(Side.FRONT);
-        side.line(0, Component.empty());
-        side.line(1, Component.text("Type here", NamedTextColor.GRAY));
-        side.line(2, Component.empty());
-        side.line(3, Component.empty());
-
-        if (currentQuery != null && !currentQuery.isBlank()) {
-            side.line(0, Component.text(currentQuery, NamedTextColor.WHITE));
-        }
-
+        SignInputLayout.apply(side, currentQuery);
         sign.update(true, false);
+        SignInputVisibility.hidePhysicalSign(signLocation);
 
         PendingSignSearch session = new PendingSignSearch(
                 sessionTemplate.context(),
@@ -153,7 +288,9 @@ public final class SignSearchService {
                 sessionTemplate.chatFilter(),
                 sessionTemplate.worthSort(),
                 sessionTemplate.previousSearch(),
-                signLocation.clone()
+                signLocation.clone(),
+                sessionTemplate.leaderboardType(),
+                sessionTemplate.tagsView()
         );
 
         plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
@@ -162,6 +299,7 @@ public final class SignSearchService {
                 return;
             }
             pending.put(player.getUniqueId(), session);
+            SignInputVisibility.hidePhysicalSign(signLocation);
             Block freshBlock = signLocation.getBlock();
             if (freshBlock.getState() instanceof Sign freshSign) {
                 player.openSign(freshSign, Side.FRONT);
@@ -202,6 +340,8 @@ public final class SignSearchService {
 
     public void cleanup(Player player) {
         editorOpenedAt.remove(player.getUniqueId());
+        punishHistorySessions.remove(player.getUniqueId());
+        banListSessions.remove(player.getUniqueId());
         PendingSignSearch session = pending.remove(player.getUniqueId());
         if (session != null) {
             restoreBlock(session.signLocation());
@@ -219,11 +359,6 @@ public final class SignSearchService {
     }
 
     public boolean isSearchLine(String text) {
-        if (text == null || text.isBlank()) {
-            return false;
-        }
-        return !text.equalsIgnoreCase("Search")
-                && !text.equalsIgnoreCase("Type command")
-                && !text.equalsIgnoreCase("Type here");
+        return !SignInputLayout.isMetaLine(text);
     }
 }

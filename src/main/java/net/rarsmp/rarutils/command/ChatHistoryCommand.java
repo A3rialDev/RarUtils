@@ -39,7 +39,7 @@ public final class ChatHistoryCommand implements CommandExecutor, TabCompleter {
             return true;
         }
         if (args.length == 0) {
-            sendConfigMessage(player, "messages.usage-history", "{prefix} &fUsage: &7/chathistory &a<player>", Map.of());
+            MessageUtil.sendUsage(player, plugin.getChatFilterConfig(), "usage-history");
             return true;
         }
 

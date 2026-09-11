@@ -1,0 +1,161 @@
+# RarGate — Velocity proxy client gate (runs before backend join)
+
+enabled: true
+bypass-permission: rargate.bypass
+
+gated-servers:
+  - rarsmp
+  - lobby
+  - dev
+
+kick-routing:
+  force-disconnect: true
+  servers:
+    - rarsmp
+    - dev
+
+scan-delay-ms: 1800
+max-delayed-passes: 2
+log-client-info: true
+
+# Disabled: "fabric/forge + no mod channels" also matches legit clients (e.g. Fabric with
+# only Sodium/Iris), so clean players got flagged as Meteor on first join. CheckHacks on the
+# backend handles real Meteor detection; hard signatures below still apply.
+blocked-brands:
+  enabled: false
+  display-name: Meteor Client
+  prefixes:
+    - fabric
+    - forge
+    - neoforge
+
+allowed-brand-prefixes:
+  - vanilla
+  - lunarclient
+  - badlion
+  - feather
+  - nrc
+
+# Main-server (RarUtils) bans also apply on these proxy servers.
+# Lobby is intentionally NOT listed — banned players may still sit there.
+ban-sync:
+  enabled: true
+  servers:
+    - event
+  poll-seconds: 30
+  mysql:
+    host: 172.18.0.1
+    port: 3306
+    database: s2_balls
+    username: u2_znRrvr3bTf
+    password: 'UUjxa.hwAuEq=WkvZcoa1st4'
+  screen:
+    title: '&#FF8C42&lrarsmp.com'
+    lines:
+      - ''
+      - '&#FF5555You are banned from RarSMP.'
+      - ''
+      - '&#FFFFFFReason: &#FF8C42{reason}'
+      - '&#FFFFFFExpires in: &#FF8C42{duration}'
+      - ''
+      - '&#FFFFFFAppeal at &#FF8C42discord.gg/rarsmp'
+
+server-list-background:
+  scale-multiplier: 1.0
+  brightness: 0.90
+
+blocked-signatures:
+  - pattern: meteor
+    name: Meteor Client
+  - pattern: meteor-client
+    name: Meteor Client
+  - pattern: baritone
+    name: Meteor Client
+  - pattern: wurst
+    name: Wurst Client
+  - pattern: liquidbounce
+    name: LiquidBounce
+  - pattern: ccbluex
+    name: LiquidBounce
+  - pattern: bleachhack
+    name: BleachHack
+  - pattern: impact
+    name: Impact Client
+  - pattern: aristois
+    name: Aristois
+  - pattern: inertia
+    name: Inertia Client
+  - pattern: sigma
+    name: Sigma Client
+  - pattern: rusherhack
+    name: RusherHack
+  - pattern: phobos
+    name: Phobos Client
+  - pattern: konas
+    name: Konas Client
+  - pattern: salhack
+    name: SalHack
+  - pattern: kami
+    name: Kami Blue
+  - pattern: gamesense
+    name: GameSense
+  - pattern: zeroday
+    name: ZeroDay
+  - pattern: astolfo
+    name: Astolfo Client
+  - pattern: future
+    name: Future Client
+  - pattern: raven
+    name: Raven B+
+  - pattern: vape
+    name: Vape Client
+  - pattern: flux
+    name: Flux Client
+
+vanilla-spoof:
+  enabled: true
+  display-name: Meteor Client
+  ignored-channel-prefixes:
+    - minecraft:register
+    - minecraft:unregister
+    - minecraft:brand
+    - bungeecord:main
+    - fabric:
+    - forge:
+    - neoforge:
+
+# First offense — warning screen (matches ShardSMP layout, orange RarSMP theme)
+warning:
+  title: '&#FF8C42&lrarsmp.com'
+  lines:
+    - ''
+    - '&#FF5555You cannot join with an unfair advantage.'
+    - ''
+    - '&#FFFFFFRemove the following to join:'
+    - ' &#FF8C42• &#FF8C42{detection}'
+    - ''
+    - '&#FFFFFFSupport on : &#FF8C42discord.gg/rarsmp'
+# Second offense — ban
+repeat-ban:
+  enabled: false
+  reason: 'Cheating: unauthorized client modifications ({detection})'
+  durations:
+    - 12h
+    - 1d
+    - 2d
+    - 4d
+    - 7d
+    - 14d
+    - 30d
+
+ban:
+  title: '&#FF8C42&lrarsmp.com'
+  lines:
+    - ''
+    - '&#FF5555{status}'
+    - ''
+    - '&#FFFFFFReason: &#FF8C42{reason}'
+    - '&#FFFFFFExpires: &#FF8C42{duration}'
+    - '&#FFFFFFIdentifier: &#FF8C42{id} &#FF0000( Do not share publically )'
+    - ''
+    - '&#FFFFFFSupport on : &#FF8C42discord.gg/rarsmp'

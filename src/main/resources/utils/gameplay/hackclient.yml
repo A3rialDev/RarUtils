@@ -1,0 +1,129 @@
+# RarUtils — block hacked / cheat clients (Wurst, Meteor, etc.)
+
+enabled: true
+bypass-permission: rarutils.hackclient.bypass
+
+# Ticks after join before the first scan (let mod channels register)
+brand-delay-ticks: 60
+# Extra passes for fabric clients still registering mod channels
+channel-recheck-delay-ticks: 40
+max-delayed-passes: 5
+log-client-info: true
+
+# These brand prefixes are allowed when no blocked signature is found
+allowed-brand-prefixes:
+  - vanilla
+  - lunarclient
+  - badlion
+  - feather
+  - nrc
+
+# Disabled: "fabric/forge + no mod channels" also matches legit clients (e.g. Fabric with
+# only Sodium/Iris), so clean players got flagged as Meteor on first join. CheckHacks
+# handles real Meteor detection; blocked-signatures below still apply.
+blocked-brands:
+  enabled: false
+  display-name: Meteor Client
+  prefixes:
+    - fabric
+    - forge
+    - neoforge
+
+blocked-signatures:
+  - pattern: meteor
+    name: Meteor Client
+  - pattern: meteor-client
+    name: Meteor Client
+  - pattern: baritone
+    name: Meteor Client
+  - pattern: wurst
+    name: Wurst Client
+  - pattern: liquidbounce
+    name: LiquidBounce
+  - pattern: ccbluex
+    name: LiquidBounce
+  - pattern: bleachhack
+    name: BleachHack
+  - pattern: impact
+    name: Impact Client
+  - pattern: aristois
+    name: Aristois
+  - pattern: inertia
+    name: Inertia Client
+  - pattern: sigma
+    name: Sigma Client
+  - pattern: rusherhack
+    name: RusherHack
+  - pattern: phobos
+    name: Phobos Client
+  - pattern: konas
+    name: Konas Client
+  - pattern: salhack
+    name: SalHack
+  - pattern: kami
+    name: Kami Blue
+  - pattern: gamesense
+    name: GameSense
+  - pattern: zeroday
+    name: ZeroDay
+  - pattern: astolfo
+    name: Astolfo Client
+  - pattern: future
+    name: Future Client
+  - pattern: raven
+    name: Raven B+
+  - pattern: vape
+    name: Vape Client
+  - pattern: flux
+    name: Flux Client
+
+vanilla-spoof:
+  enabled: true
+  display-name: Meteor Client
+  ignored-channel-prefixes:
+    - minecraft:register
+    - minecraft:unregister
+    - minecraft:brand
+    - bungeecord:main
+    - fabric:
+    - forge:
+    - neoforge:
+
+warning:
+  title: '&#FF8C42&lrarsmp.com'
+  lines:
+    - ''
+    - '&#FF5555You cannot join with an unfair advantage.'
+    - ''
+    - '&#FFFFFFRemove the following to join:'
+    - ' &#FF8C42• &#FF8C42{detection}'
+    - ''
+    - '&#FFFFFFSupport at &#FF8C42discord.gg/rarsmp'
+
+# false = kick every time, never ban (matches RarGate proxy behaviour)
+repeat-ban:
+  enabled: false
+  durations:
+    - 12h
+    - 1d
+    - 2d
+    - 4d
+    - 7d
+    - 14d
+    - 30d
+  staff-name: Security
+  reason: 'Cheating: unauthorized client modifications ({detection})'
+
+kick:
+  title: '&#FF8C42&lrarsmp.com'
+  lines:
+    - ''
+    - '&#FF5555You cannot join with an unfair advantage.'
+    - ''
+    - '&#FFFFFFRemove the following to join:'
+    - ' &#FF8C42• &#FF8C42{detection}'
+    - ''
+    - '&#FFFFFFSupport at &#FF8C42discord.gg/rarsmp'
+
+staff-notify:
+  enabled: false

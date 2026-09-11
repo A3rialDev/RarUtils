@@ -1,6 +1,7 @@
 package net.rarsmp.rarutils.punish.command;
 
 import net.rarsmp.rarutils.RarUtils;
+import net.rarsmp.rarutils.punish.AnticheatPunishHelper;
 import net.rarsmp.rarutils.punish.BanScreen;
 import net.rarsmp.rarutils.punish.PunishType;
 import net.rarsmp.rarutils.punish.Punishment;
@@ -52,10 +53,12 @@ public class DirectPunishCommand implements CommandExecutor, TabCompleter {
         String targetName = args[0];
         String durationStr = "perm";
         String reason;
+        boolean explicitDuration = false;
 
         if (type == PunishType.BAN || type == PunishType.MUTE) {
             String lastArg = args[args.length - 1];
             if (isDuration(lastArg)) {
+                explicitDuration = true;
                 durationStr = lastArg;
                 reason = String.join(" ", Arrays.copyOfRange(args, 1, args.length - 1));
             } else {
@@ -96,7 +99,14 @@ public class DirectPunishCommand implements CommandExecutor, TabCompleter {
 
         long   expiresAt     = -1;
         if (type == PunishType.BAN || type == PunishType.MUTE) {
-            expiresAt = Punishment.parseDuration(durationStr);
+            if (explicitDuration) {
+                expiresAt = Punishment.parseDuration(durationStr);
+            } else if (plugin.getPunishmentEscalationService() != null) {
+                expiresAt = plugin.getPunishmentEscalationService().resolveExpiresAt(
+                        targetUuid, type, Punishment.parseDuration(durationStr), null);
+            } else {
+                expiresAt = Punishment.parseDuration(durationStr);
+            }
         }
 
         UUID senderUuid = sender instanceof Player p
@@ -123,23 +133,28 @@ public class DirectPunishCommand implements CommandExecutor, TabCompleter {
                         "kick-screen.lines",
                         "reason", reason,
                         "staff",  sender.getName()));
-                plugin.getPunishMessageService().broadcast(
+                plugin.getPunishMessageService().broadcastToStaff(
                         "broadcasts.kick",
                         "player", resolvedName, "staff", sender.getName(),
                         "reason", reason,       "id",    punishment.getId());
             }
 
             case WARN -> {
+                if (AnticheatPunishHelper.isAnticheatInvocation(sender, reason)) {
+                    issueAnticheatBan(sender, targetUuid, resolvedName, reason);
+                    return true;
+                }
                 Player online = Bukkit.getPlayer(targetUuid);
                 if (online != null) {
                     online.sendMessage(plugin.getPunishMessageService().getComponent(
                             "broadcasts.warn-player", "reason", reason));
                     online.sendActionBar(ChatUtils.colorize("&eWarned &8| &7" + reason));
                 }
-                plugin.getPunishMessageService().broadcast(
+                plugin.getPunishMessageService().broadcastToStaff(
                         "broadcasts.warn",
                         "player", resolvedName, "staff", sender.getName(),
                         "reason", reason,       "id",    punishment.getId());
+                applyWarnEscalation(targetUuid, resolvedName, senderUuid, sender.getName());
             }
 
             case BAN -> {
@@ -147,7 +162,7 @@ public class DirectPunishCommand implements CommandExecutor, TabCompleter {
                 if (online != null) {
                     online.kick(BanScreen.build(punishment, plugin));
                 }
-                plugin.getPunishMessageService().broadcast(
+                plugin.getPunishMessageService().broadcastToAll(
                         "broadcasts.ban",
                         "player", resolvedName, "duration", durLabel,
                         "staff",  sender.getName(),
@@ -167,7 +182,7 @@ public class DirectPunishCommand implements CommandExecutor, TabCompleter {
                             "id", punishment.getId()
                     ));
                 }
-                plugin.getPunishMessageService().broadcast(
+                plugin.getPunishMessageService().broadcastToStaff(
                         "broadcasts.mute",
                         "player", resolvedName, "duration", durLabel,
                         "staff",  sender.getName(),
@@ -179,7 +194,7 @@ public class DirectPunishCommand implements CommandExecutor, TabCompleter {
                 if (online != null) {
                     online.kick(BanScreen.build(punishment, plugin));
                 }
-                plugin.getPunishMessageService().broadcast(
+                plugin.getPunishMessageService().broadcastToAll(
                         "broadcasts.ban",
                         "player", resolvedName, "duration", plugin.getPunishMessageService().get("duration.permanent"),
                         "staff", sender.getName(),
@@ -209,14 +224,16 @@ public class DirectPunishCommand implements CommandExecutor, TabCompleter {
     @Override
     public List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command,
                                       @NotNull String alias, @NotNull String[] args) {
-        if (!sender.hasPermission("rarutils.punish." + type.name().toLowerCase())) return List.of();
+        if (!sender.hasPermission("rarutils.punish." + type.name().toLowerCase())) {
+            return List.of();
+        }
+        if (type == PunishType.BAN || type == PunishType.MUTE) {
+            return PunishDirectTabCompleter.complete(type, args);
+        }
         if (args.length == 1) {
             List<String> opts = new ArrayList<>();
             Bukkit.getOnlinePlayers().forEach(p -> opts.add(p.getName()));
             return filter(opts, args[0]);
-        }
-        if (args.length > 2 && (type == PunishType.BAN || type == PunishType.MUTE)) {
-            return filter(List.of("1h", "6h", "1d", "7d", "30d", "perm"), args[args.length - 1]);
         }
         return List.of();
     }
@@ -226,5 +243,49 @@ public class DirectPunishCommand implements CommandExecutor, TabCompleter {
         List<String> out = new ArrayList<>();
         for (String s : list) if (s.toLowerCase().startsWith(lower)) out.add(s);
         return out;
+    }
+
+    private void applyWarnEscalation(UUID targetUuid, String targetName, UUID staffUuid, String staffName) {
+        if (!AnticheatPunishHelper.isStaffWarnSource(staffUuid, staffName)) {
+            return;
+        }
+        if (plugin.getWarnEscalationService() == null) {
+            return;
+        }
+        int activeWarns = plugin.getPunishmentManager().countActiveWarns(targetUuid);
+        plugin.getWarnEscalationService().applyAfterWarn(targetUuid, targetName, activeWarns, staffUuid, staffName);
+    }
+
+    private void issueAnticheatBan(CommandSender sender, UUID targetUuid, String targetName, String reason) {
+        String staffName = sender.getName() != null ? sender.getName() : "Anticheat";
+        UUID staffUuid = sender instanceof Player player
+                ? player.getUniqueId()
+                : AnticheatPunishHelper.ANTICHEAT_UUID;
+        long expiresAt;
+        if (plugin.getPunishmentEscalationService() != null) {
+            expiresAt = plugin.getPunishmentEscalationService().resolveExpiresAt(
+                    targetUuid, PunishType.BAN, Punishment.parseDuration("12h"), null);
+        } else {
+            expiresAt = Punishment.parseDuration("12h");
+        }
+        String banReason = reason.contains("Cheating") || reason.contains("cheating")
+                ? reason
+                : "Cheating — " + reason;
+        Punishment ban = plugin.getPunishmentManager().issue(
+                targetUuid, targetName, PunishType.BAN, banReason, staffUuid, "Anticheat", expiresAt, false);
+        Player online = Bukkit.getPlayer(targetUuid);
+        if (online != null && online.isOnline()) {
+            online.kick(BanScreen.build(ban, plugin));
+        }
+        String durLabel = ban.isPermanent()
+                ? "perm"
+                : Punishment.formatDuration(Math.max(0, ban.getExpiresAt() - System.currentTimeMillis()));
+        plugin.getPunishMessageService().broadcastToStaff(
+                "broadcasts.ban",
+                "player", targetName,
+                "duration", durLabel,
+                "staff", "Anticheat",
+                "reason", banReason,
+                "id", ban.getId());
     }
 }

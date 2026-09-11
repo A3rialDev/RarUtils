@@ -22,17 +22,26 @@ import java.util.stream.Stream;
 public class TextDisplayMetaConfiguration {
 
     public static boolean applyTextMeta(@NotNull ConfigurationSection section, @NotNull TextDisplayMeta to, @NotNull Player self) {
-        Stream<Component> stream = section.getStringList("text")
-            .stream()
-            .map((line) -> convertToComponent(self, line));
+        ConfigurationSection defaults = NameTagService.getInstance().getConfig().getConfigurationSection("defaults");
+        var plugin = NameTagService.getInstance().getPlugin();
 
-        if (NameTagService.getInstance().getConfig().getBoolean("defaults.remove-empty-lines", false)) {
-            stream = stream.filter(TextComponent.IS_NOT_EMPTY);
+        Component text;
+        if (NametagPlaceholderResolver.isNameHidden(plugin, self)) {
+            String hiddenLine = NametagPlaceholderResolver.resolveHiddenLine(plugin, defaults, section, self);
+            text = NameTagService.getInstance().getFormatter().format(hiddenLine);
+        } else {
+            java.util.List<String> lines = section.getStringList("text");
+            Stream<Component> stream = java.util.stream.IntStream.range(0, lines.size())
+                .mapToObj(index -> convertToComponent(defaults, section, self, lines.get(index), index > 0));
+
+            if (NameTagService.getInstance().getConfig().getBoolean("defaults.remove-empty-lines", false)) {
+                stream = stream.filter(TextComponent.IS_NOT_EMPTY);
+            }
+
+            text = stream
+                .reduce((a, b) -> a.append(Component.newline()).append(b))
+                .orElse(null);
         }
-
-        Component text = stream
-            .reduce((a, b) -> a.append(Component.newline()).append(b))
-            .orElse(null);
 
         if (text == null) return false;
 
@@ -91,11 +100,10 @@ public class TextDisplayMetaConfiguration {
             }
         });
 
-        ConfigHelper.takeIfPresent(section, "see-through", section::getBoolean, (seeThrough) -> {
-            if (to.isSeeThrough() != seeThrough) {
-                to.setSeeThrough(seeThrough);
-            }
-        });
+        boolean seeThrough = section.getBoolean("see-through", true);
+        if (to.isSeeThrough() != seeThrough) {
+            to.setSeeThrough(seeThrough);
+        }
 
         ConfigHelper.takeIfPresent(section, "line-width", section::getInt, (lineWidth) -> {
             if (to.getLineWidth() != lineWidth) {
@@ -181,14 +189,36 @@ public class TextDisplayMetaConfiguration {
         String pitch = section.getString("pitch");
     }
 
-    private static Component convertToComponent(Player self, String line) {
-        String formatted = line;
+    private static Component convertToComponent(
+            ConfigurationSection defaults,
+            ConfigurationSection section,
+            Player self,
+            String line,
+            boolean resetFormatting
+    ) {
+        String formatted = NametagPlaceholderResolver.resolve(
+                NameTagService.getInstance().getPlugin(),
+                defaults,
+                section,
+                self,
+                line
+        );
 
-        formatted = PapiHook.setPlaceholders(self, formatted);
+        if (resetFormatting && !formatted.contains("<reset>")) {
+            formatted = "<reset><!bold>" + formatted;
+        }
+
+        formatted = stripShadowTags(formatted);
 
         return NameTagService.getInstance()
             .getFormatter()
             .format(formatted);
+    }
+
+    private static String stripShadowTags(String formatted) {
+        return formatted
+                .replaceAll("(?i)<shadow:[^>]+>", "")
+                .replaceAll("(?i)</shadow>", "");
     }
 
 }

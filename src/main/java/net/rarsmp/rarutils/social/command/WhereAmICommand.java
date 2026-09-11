@@ -2,6 +2,7 @@ package net.rarsmp.rarutils.social.command;
 
 import net.rarsmp.rarutils.RarUtils;
 import net.rarsmp.rarutils.util.MessageUtil;
+import net.rarsmp.rarutils.util.PlayerCommandAccess;
 import net.rarsmp.rarutils.util.SoundUtil;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -23,7 +24,7 @@ public final class WhereAmICommand implements CommandExecutor {
             MessageUtil.sendFeature(sender, plugin.getSocialConfig(), "player-only");
             return true;
         }
-        if (!player.hasPermission("rarutils.whereami")) {
+        if (!PlayerCommandAccess.canUse(player, plugin, "rarutils.whereami", label)) {
             MessageUtil.sendFeature(player, plugin.getSocialConfig(), "no-permission");
             return true;
         }

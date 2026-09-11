@@ -2,7 +2,9 @@ package net.rarsmp.rarutils.gui;
 
 import net.kyori.adventure.text.Component;
 import net.rarsmp.rarutils.RarUtils;
+import net.rarsmp.rarutils.language.LanguageRenderContext;
 import net.rarsmp.rarutils.service.PlayerSettingsService;
+import net.rarsmp.rarutils.gui.SettingsGuiItems;
 import net.rarsmp.rarutils.settings.SettingsHolder;
 import net.rarsmp.rarutils.util.GuiUtil;
 import net.rarsmp.rarutils.util.TextUtil;
@@ -17,6 +19,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 public final class SettingsGuiService {
 
@@ -27,65 +30,85 @@ public final class SettingsGuiService {
     }
 
     public void open(Player player) {
-        open(player, 0);
+        open(player, null, null, 0);
     }
 
     public void open(Player player, int page) {
+        open(player, null, null, page);
+    }
+
+    public void open(Player editor, UUID targetUuid, String targetName, int page) {
+        LanguageRenderContext.withViewer(editor, () -> openLocalized(editor, targetUuid, targetName, page));
+    }
+
+    private void openLocalized(Player editor, UUID targetUuid, String targetName, int page) {
         FileConfiguration config = plugin.getSettingsConfig();
         int size = config.getInt("gui.size", 54);
         int totalPages = SettingsGuiLayout.totalPages(config);
         int safePage = Math.max(0, Math.min(page, totalPages - 1));
         List<String> pageSettings = SettingsGuiLayout.settingsOnPage(config, safePage);
 
-        String titleRaw = config.getString("gui.title", "&8Settings &7({page}/{pages})")
-                .replace("{page}", String.valueOf(safePage + 1))
-                .replace("{pages}", String.valueOf(totalPages));
+        String titleRaw;
+        if (totalPages <= 1) {
+            titleRaw = config.getString("gui.single-page-title", "&8Settings");
+        } else {
+            titleRaw = config.getString("gui.title", "&8Settings &7({page}/{pages})")
+                    .replace("{page}", String.valueOf(safePage + 1))
+                    .replace("{pages}", String.valueOf(totalPages));
+        }
+        if (targetUuid != null && targetName != null) {
+            titleRaw = "&8Settings: &f" + targetName + " &7({page}/{pages})"
+                    .replace("{page}", String.valueOf(safePage + 1))
+                    .replace("{pages}", String.valueOf(totalPages));
+        }
 
-        SettingsHolder holder = new SettingsHolder(safePage);
-        Inventory inventory = Bukkit.createInventory(holder, size, TextUtil.parse(titleRaw));
+        SettingsHolder holder = new SettingsHolder(safePage, targetUuid, targetName);
+        Inventory inventory = Bukkit.createInventory(holder, size, TextUtil.parseGuiTitle(titleRaw));
         holder.bind(inventory);
 
         applyFillers(inventory);
 
+        UUID settingsUuid = targetUuid != null ? targetUuid : editor.getUniqueId();
         for (int i = 0; i < pageSettings.size(); i++) {
             int mainSlot = SettingsGuiLayout.mainSlotForIndex(config, i);
             if (mainSlot >= 0) {
-                putSetting(player, inventory, config, pageSettings.get(i), mainSlot);
+                putSetting(settingsUuid, inventory, config, pageSettings.get(i), mainSlot);
             }
         }
 
         putControls(inventory, config, safePage, totalPages);
-        player.openInventory(inventory);
+        editor.openInventory(inventory);
     }
 
-    private void putSetting(Player player, Inventory inventory, FileConfiguration config, String settingKey, int mainSlot) {
+    private void putSetting(UUID targetUuid, Inventory inventory, FileConfiguration config, String settingKey, int mainSlot) {
         ConfigurationSection section = config.getConfigurationSection("settings." + settingKey);
         if (section == null) {
             return;
         }
 
         PlayerSettingsService settings = plugin.getPlayerSettingsService();
-        boolean enabled = settings.isEnabled(player, settingKey);
-        int statusOffset = section.getInt("status-offset", 9);
-        int statusSlot = mainSlot + statusOffset;
+        boolean enabled = settings.resolveEnabled(targetUuid, config, settingKey);
 
-        ConfigurationSection itemSection = section.getConfigurationSection(enabled ? "enabled" : "disabled");
-        ConfigurationSection statusSection = section.getConfigurationSection(enabled ? "status-on" : "status-off");
-        if (itemSection != null && mainSlot >= 0 && mainSlot < inventory.getSize()) {
-            inventory.setItem(mainSlot, buildItem(itemSection));
+        if (mainSlot < 10 || mainSlot > 43 || SettingsGuiLayout.isControlSlot(config, mainSlot)) {
+            return;
         }
-        if (statusSection != null && statusSlot >= 0 && statusSlot < inventory.getSize()) {
-            inventory.setItem(statusSlot, buildItem(statusSection));
+
+        if (mainSlot >= 0 && mainSlot < inventory.getSize()) {
+            inventory.setItem(mainSlot, SettingsGuiItems.buildToggleSettingItem(section, enabled));
         }
     }
 
     private void putControls(Inventory inventory, FileConfiguration config, int page, int totalPages) {
-        putControl(inventory, config, "previous-page", page > 0);
-        putControl(inventory, config, "information", true);
-        putControl(inventory, config, "next-page", page + 1 < totalPages);
+        if (page > 0) {
+            putControl(inventory, config, "previous-page");
+        }
+        putControl(inventory, config, "information");
+        if (page + 1 < totalPages) {
+            putControl(inventory, config, "next-page");
+        }
     }
 
-    private void putControl(Inventory inventory, FileConfiguration config, String key, boolean enabled) {
+    private void putControl(Inventory inventory, FileConfiguration config, String key) {
         ConfigurationSection section = config.getConfigurationSection("gui.controls." + key);
         if (section == null) {
             return;
@@ -135,6 +158,11 @@ public final class SettingsGuiService {
 
     public String settingKeyForSlot(int page, int slot) {
         return SettingsGuiLayout.settingKeyForSlot(plugin.getSettingsConfig(), page, slot);
+    }
+
+    public String displayNameForSetting(String settingKey, boolean enabled) {
+        ConfigurationSection section = plugin.getSettingsConfig().getConfigurationSection("settings." + settingKey);
+        return SettingsGuiItems.featureLabel(section, enabled);
     }
 
     public String prefixForSetting(String settingKey) {

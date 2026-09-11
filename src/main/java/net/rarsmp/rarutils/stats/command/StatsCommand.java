@@ -37,7 +37,8 @@ public final class StatsCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        if (!player.hasPermission("rarutils.stats.others")) {
+        if (!player.hasPermission("rarutils.profile.others")
+                && !player.hasPermission("rarutils.stats.others")) {
             MessageUtil.sendFeature(player, plugin.getStatsConfig(), "no-permission");
             return true;
         }
@@ -66,7 +67,8 @@ public final class StatsCommand implements CommandExecutor, TabCompleter {
     @Override
     public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command,
                                               @NotNull String alias, @NotNull String[] args) {
-        if (args.length == 1 && sender.hasPermission("rarutils.stats.others")) {
+        if (args.length == 1 && (sender.hasPermission("rarutils.profile.others")
+                || sender.hasPermission("rarutils.stats.others"))) {
             String prefix = args[0].toLowerCase(Locale.ROOT);
             return plugin.getServer().getOnlinePlayers().stream()
                     .map(Player::getName)

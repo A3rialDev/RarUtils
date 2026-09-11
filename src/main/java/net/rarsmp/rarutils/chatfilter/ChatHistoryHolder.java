@@ -13,6 +13,11 @@ public final class ChatHistoryHolder implements InventoryHolder {
         DETAIL
     }
 
+    public enum ListSource {
+        PLAYER_HISTORY,
+        GLOBAL_MONITOR
+    }
+
     private Inventory inventory;
     private final UUID targetUuid;
     private final String targetName;
@@ -22,14 +27,26 @@ public final class ChatHistoryHolder implements InventoryHolder {
     private final String searchQuery;
     private final View view;
     private final int violationId;
+    private final ListSource listSource;
 
     public ChatHistoryHolder(UUID targetUuid, String targetName, int page, ChatViolationSort sort,
                              ChatViolationFilter filter, String searchQuery) {
-        this(targetUuid, targetName, page, sort, filter, searchQuery, View.LIST, -1);
+        this(targetUuid, targetName, page, sort, filter, searchQuery, View.LIST, -1, ListSource.PLAYER_HISTORY);
+    }
+
+    public ChatHistoryHolder(UUID targetUuid, String targetName, int page, ChatViolationSort sort,
+                             ChatViolationFilter filter, String searchQuery, ListSource listSource) {
+        this(targetUuid, targetName, page, sort, filter, searchQuery, View.LIST, -1, listSource);
     }
 
     public ChatHistoryHolder(UUID targetUuid, String targetName, int page, ChatViolationSort sort,
                              ChatViolationFilter filter, String searchQuery, View view, int violationId) {
+        this(targetUuid, targetName, page, sort, filter, searchQuery, view, violationId, ListSource.PLAYER_HISTORY);
+    }
+
+    public ChatHistoryHolder(UUID targetUuid, String targetName, int page, ChatViolationSort sort,
+                             ChatViolationFilter filter, String searchQuery, View view, int violationId,
+                             ListSource listSource) {
         this.targetUuid = targetUuid;
         this.targetName = targetName;
         this.page = page;
@@ -38,6 +55,7 @@ public final class ChatHistoryHolder implements InventoryHolder {
         this.searchQuery = searchQuery == null ? "" : searchQuery;
         this.view = view;
         this.violationId = violationId;
+        this.listSource = listSource == null ? ListSource.PLAYER_HISTORY : listSource;
     }
 
     public void bind(Inventory inventory) {
@@ -74,6 +92,10 @@ public final class ChatHistoryHolder implements InventoryHolder {
 
     public int violationId() {
         return violationId;
+    }
+
+    public ListSource listSource() {
+        return listSource;
     }
 
     @Override

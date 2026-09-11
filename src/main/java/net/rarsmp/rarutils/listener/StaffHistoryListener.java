@@ -5,6 +5,8 @@ import net.rarsmp.rarutils.RarUtils;
 import net.rarsmp.rarutils.staffhistory.StaffHistoryFilter;
 import net.rarsmp.rarutils.staffhistory.StaffHistoryHolder;
 import net.rarsmp.rarutils.staffhistory.StaffHistorySort;
+import net.rarsmp.rarutils.staffhistory.StaffHistoryView;
+import net.rarsmp.rarutils.util.GuiUtil;
 import net.rarsmp.rarutils.util.SoundUtil;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -99,13 +101,15 @@ public final class StaffHistoryListener implements Listener {
         FileConfiguration config = plugin.getStaffHistoryConfig();
         int slot = event.getSlot();
         int previousSlot = controlSlot(config, "previous-page", 45);
-        int filterSlot = controlSlot(config, "filter", 47);
         int searchSlot = controlSlot(config, "search", 48);
         int refreshSlot = controlSlot(config, "refresh", 49);
         int sortSlot = controlSlot(config, "sort", 50);
         int nextSlot = controlSlot(config, "next-page", 53);
 
-        if (slot != previousSlot && slot != sortSlot && slot != refreshSlot && slot != filterSlot && slot != searchSlot && slot != nextSlot) {
+        if (slot != previousSlot && slot != sortSlot && slot != refreshSlot && slot != searchSlot && slot != nextSlot) {
+            return;
+        }
+        if (!GuiUtil.hasTopInventoryItem(event)) {
             return;
         }
 
@@ -127,13 +131,8 @@ public final class StaffHistoryListener implements Listener {
             return;
         }
         if (slot == sortSlot) {
-            StaffHistorySort nextSort = holder.sort().toggle();
-            reopen(player, holder, 0, nextSort, holder.filter(), holder.searchQuery());
-            return;
-        }
-        if (slot == filterSlot) {
-            StaffHistoryFilter nextFilter = holder.filter().next();
-            reopen(player, holder, 0, holder.sort(), nextFilter, holder.searchQuery());
+            StaffHistoryView nextView = new StaffHistoryView(holder.filter(), holder.sort()).next();
+            reopen(player, holder, 0, nextView.sort(), nextView.filter(), holder.searchQuery());
             return;
         }
         if (slot == searchSlot) {
@@ -166,6 +165,9 @@ public final class StaffHistoryListener implements Listener {
 
     private void reopen(Player player, StaffHistoryHolder holder, int page, StaffHistorySort sort,
                         StaffHistoryFilter filter, String searchQuery) {
+        if (plugin.getMonitorReturnService() != null) {
+            plugin.getMonitorReturnService().markNavigating(player);
+        }
         plugin.getStaffHistoryGuiService().open(
                 player,
                 holder.targetUuid(),

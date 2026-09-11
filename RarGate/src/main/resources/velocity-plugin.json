@@ -1,0 +1,8 @@
+{
+  "id": "rargate",
+  "name": "RarGate",
+  "version": "1.0.0",
+  "description": "Pre-join cheat client gate for RarSMP",
+  "authors": ["RarSMP"],
+  "main": "net.rarsmp.rargate.RarGate"
+}

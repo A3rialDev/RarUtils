@@ -23,7 +23,8 @@ public final class ShardsCommand implements CommandExecutor {
             return true;
         }
         long shards = plugin.getShardBalanceService().getBalance(player);
-        MessageUtil.sendFeature(player, plugin.getShardshopConfig(), "shard-balance", "{shards}", String.valueOf(shards));
+        MessageUtil.sendFeature(player, plugin.getShardshopConfig(), "shard-balance",
+                "{shards}", plugin.getShardBalanceService().format(shards));
         return true;
     }
 }

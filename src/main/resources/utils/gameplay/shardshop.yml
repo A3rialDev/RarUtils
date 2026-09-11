@@ -1,6 +1,7 @@
-# RarUtils — AFK shards and /afk teleports
+# RarUtils — AFK gems and /afk teleports
 
-prefix: '&#b347ff&lSHARDS &#888888▶'
+prefix: '&#b347ff&lGEMS &7▶'
+afk-prefix: '&#b347ff&lAFK &7▶'
 accent: '&#b347ff'
 
 # Optional whole-world AFK zone. Set with /setafk world while standing in that world.
@@ -13,6 +14,12 @@ afk-world: ''
 #   both       - either the whole afk-world OR a matching WG region
 afk-zone:
   mode: worldguard
+  move-effect:
+    enabled: true
+    interval-ticks: 8
+    amount: 2
+    offset-y: 0.2
+    dust-size: 1.0
 
 worldguard:
   enabled: true
@@ -28,12 +35,29 @@ sounds:
   volume: 1.0
   pitch: 1.2
   gui-click:
-    sound: BLOCK_WOODEN_BUTTON_CLICK_OFF
-    volume: 0.7
-    pitch: 0.7
-  countdown-tick: BLOCK_NOTE_BLOCK_PLING
+    sound: UI_BUTTON_CLICK
+    volume: 1.0
+    pitch: 1.2
+  buy:
+    sound: ENTITY_EXPERIENCE_ORB_PICKUP
+    volume: 1.0
+    pitch: 1.2
+  fail:
+    sound: ENTITY_VILLAGER_NO
+    volume: 1.0
+    pitch: 1.0
+  page-turn:
+    sound: ITEM_BOOK_PAGE_TURN
+    volume: 1.0
+    pitch: 1.0
+  countdown-tick:
+    sound: ENTITY_ENDERMAN_TELEPORT
+    volume: 1.0
+    pitch: 1.0
   teleport-success: ENTITY_ENDERMAN_TELEPORT
-  teleport-cancel: ENTITY_VILLAGER_NO
+  teleport-cancel:
+    sound: ENTITY_VILLAGER_NO
+    pitch: 1.0
   shard-received:
     sound: ENTITY_EXPERIENCE_ORB_PICKUP
     pitch: 1.4
@@ -41,92 +65,746 @@ sounds:
 messages:
   player-only:
     delivery: CHAT
-    message: '{prefix} &#FF5555Only players can use this command.'
+    message: '&#b347ff&lAFK &7▶ &#FF5555Only players can use this command.'
   no-permission:
     delivery: CHAT
-    message: '{prefix} &#FF5555You do not have permission.'
+    message: '&#b347ff&lAFK &7▶ &#FF5555You do not have permission.'
   no-permission-set:
     delivery: CHAT
-    message: '{prefix} &#FF5555You do not have permission to set AFK locations.'
+    message: '&#b347ff&lAFK &7▶ &#FF5555You do not have permission to set AFK locations.'
   usage-afk:
     delivery: CHAT
-    message: '{prefix} &#AAAAAAUsage: &#b347ff/afk &#888888[<spawn>|gui on|gui off]'
+    message: '&#b347ff&lAFK &7▶ &#AAAAAAUsage: &#b347ff/afk &#888888[<spawn>|gui on|gui off]'
   usage-setafk:
     delivery: CHAT
-    message: '{prefix} &#AAAAAAUsage: &#b347ff/setafk &#FFFFFF<world|location <name>|<name>>'
+    message: '&#b347ff&lAFK &7▶ &#AAAAAAUsage: &#b347ff/setafk &#888888[<name>|world|location <name>|remove <name>]'
+  usage-afk-remove:
+    delivery: CHAT
+    message: '&#b347ff&lAFK &7▶ &#AAAAAAUsage: &#b347ff/afk remove &#FFFFFF<name> &#888888| &#b347ff/setafk remove &#FFFFFF<name>'
   usage-shards:
     delivery: CHAT
-    message: '{prefix} &#AAAAAAYou have &#b347ff{shards} &#AAAAAAshard(s).'
+    message: '{prefix} &#AAAAAAYou have &#b347ff{shards} &#AAAAAAgems.'
   invalid-name:
     delivery: CHAT
-    message: '{prefix} &#FF5555Invalid AFK spawn name.'
+    message: '&#b347ff&lAFK &7▶ &#FF5555Invalid AFK spawn name.'
   afk-not-found:
     delivery: CHAT
-    message: '{prefix} &#FF5555AFK spawn &#FFFFFF{spawn} &#FF5555was not found.'
+    message: '&#b347ff&lAFK &#888888▶ &#FF5555AFK spawn &#FFFFFF{spawn} &#FF5555was not found.'
   afk-world-not-set:
     delivery: CHAT
-    message: '{prefix} &#FF5555No AFK world is configured. An admin must run &#FFFFFF/setafk world&#FF5555.'
+    message: '&#b347ff&lAFK &#888888▶ &#FF5555No AFK world is configured. An admin must run &#FFFFFF/setafk world&#FF5555.'
   afk-world-set:
-    delivery: BOTH
-    message: '{prefix} &#55FF55AFK world set to &#FFFFFF{world}&#55FF55.'
+    delivery: CHAT
+    message: '&#b347ff&lAFK &#888888▶ &#b5ff00AFK world set to &#FFFFFF{world}&#b5ff00.'
   afk-spawn-set:
-    delivery: BOTH
-    message: '{prefix} &#55FF55AFK spawn &#FFFFFF{name} &#55FF55set in &#FFFFFF{world}&#55FF55.'
+    delivery: CHAT
+    message: '&#b347ff&lAFK &#888888▶ &#b5ff00AFK spawn &#FFFFFF{name} &#b5ff00set in &#FFFFFF{world}&#b5ff00.'
   afk-spawn-set-region:
-    delivery: BOTH
-    message: '{prefix} &#55FF55AFK spawn &#FFFFFF{name} &#55FF55set in &#FFFFFF{world} &#888888(region &#FFFFFF{region}&#888888).'
+    delivery: CHAT
+    message: '&#b347ff&lAFK &#888888▶ &#b5ff00AFK spawn &#FFFFFF{name} &#b5ff00set in &#FFFFFF{world} &#888888(region &#FFFFFF{region}&#888888).'
   afk-no-spawns:
     delivery: CHAT
-    message: '{prefix} &#FF5555No AFK spawns are configured. An admin must run &#FFFFFF/setafk <name>&#FF5555.'
+    message: '&#b347ff&lAFK &#888888▶ &#FF5555No AFK spawns are configured. An admin must run &#FFFFFF/setafk <name>&#FF5555.'
   countdown:
     delivery: ACTIONBAR
-    message: '{prefix} &#AAAAAATeleporting in &#b347ff{seconds}&#b347ffs'
+    message: '&#b347ff&lAFK &#888888▶ &#AAAAAATeleporting in &#FF8900{seconds}s'
   cancel-moved:
-    delivery: BOTH
-    message: '{prefix} &#FF5555Teleport cancelled. You moved.'
+    delivery: CHAT
+    message: '&#b347ff&lAFK &#888888▶ &#FF5555Teleport cancelled. You moved.'
   falling:
-    delivery: BOTH
-    message: '{prefix} &#FF5555You cannot teleport while falling.'
+    delivery: CHAT
+    message: '&#b347ff&lAFK &#888888▶ &#FF5555You cannot teleport while falling.'
   already-teleporting:
     delivery: CHAT
-    message: '{prefix} &#FF5555You are already teleporting.'
-  success-to-afk:
-    delivery: BOTH
-    message: '{prefix} &#AAAAAATeleported to AFK.'
-  success-from-afk:
-    delivery: BOTH
-    message: '{prefix} &#AAAAAALeft AFK area.'
+    message: '&#b347ff&lAFK &#888888▶ &#FF5555You are already teleporting.'
   gui-usage:
     delivery: CHAT
-    message: '{prefix} &#AAAAAAUsage: &#b347ff/afk gui &#FFFFFF<on|off>'
+    message: '&#b347ff&lAFK &#888888▶ &#AAAAAAUsage: &#b347ff/afk gui &#FFFFFF<on|off>'
   gui-enabled:
-    delivery: BOTH
-    message: '{prefix} &#55FF55AFK GUI enabled.'
+    delivery: CHAT
+    message: '&#b347ff&lAFK &#888888▶ &#b5ff00AFK GUI enabled.'
   gui-disabled:
-    delivery: BOTH
-    message: '{prefix} &#FF5555AFK GUI disabled.'
+    delivery: CHAT
+    message: '&#b347ff&lAFK &#888888▶ &#FF5555AFK GUI disabled.'
   gui-status-on:
     delivery: CHAT
-    message: '{prefix} &#AAAAAAAFK GUI is &#55FF55enabled&#AAAAAA.'
+    message: '&#b347ff&lAFK &#888888▶ &#AAAAAAAFK GUI is &#b5ff00enabled&#AAAAAA.'
   gui-status-off:
     delivery: CHAT
-    message: '{prefix} &#AAAAAAAFK GUI is &#FF5555disabled&#AAAAAA.'
+    message: '&#b347ff&lAFK &#888888▶ &#AAAAAAAFK GUI is &#FF5555disabled&#AAAAAA.'
+  afk-full:
+    delivery: CHAT
+    message: '&#b347ff&lAFK &#888888▶ &#FF5555This AFK area is full.'
+  afk-unset-all:
+    delivery: CHAT
+    message: '&#b347ff&lAFK &#888888▶ &#b5ff00Removed all AFK spawns.'
+  afk-unset-world:
+    delivery: CHAT
+    message: '&#b347ff&lAFK &#888888▶ &#b5ff00AFK world unset.'
+  afk-unset-spawn:
+    delivery: CHAT
+    message: '&#b347ff&lAFK &#888888▶ &#b5ff00AFK spawn &#FFFFFF{name} &#b5ff00removed.'
+  usage-unsetafk:
+    delivery: CHAT
+    message: '&#b347ff&lAFK &#888888▶ &#AAAAAAUsage: &#b347ff/unsetafk &#FFFFFF<all|world|spawn <name>|<name>>'
   shard-balance:
-    delivery: BOTH
-    message: '{prefix} &#AAAAAAYou have &#b347ff{shards} &#AAAAAAshard(s).'
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAYou have &#b347ff{shards} &#AAAAAAgems.'
   shard-received:
+    delivery: CHAT
+    message: '{prefix} &#b347ff+1 gem ⭐'
+  shop-purchased:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAPurchased &#FFFFFF{item} &#AAAAAAfor &#b347ff{price} &#AAAAAAgems'
+  shop-insufficient:
+    delivery: BOTH
+    message: '{prefix} &#FF5555You do not have enough gems &#FFFFFF({price} needed)'
+  shop-already-owned:
+    delivery: CHAT
+    message: '{prefix} &#FF5555You already own this tag.'
+  shop-equipped:
     delivery: ACTIONBAR
-    message: '{prefix} &#55FF55+1 Shard'
+    message: '{prefix} &#55FF55Equipped'
+
+shop-gui:
+  filler: GRAY_STAINED_GLASS_PANE
+  main:
+    title: '&8Gem Shop'
+    size: 27
+    balance-slot: 18
+    balance:
+      material: AMETHYST_SHARD
+      name: '&#b347ff&lYour Balance'
+      lore:
+        - '&8Gem Shop'
+        - '&7'
+        - '&#b347ffInformation:'
+        - '&#FFFFFFYou have &#b347ff{shards} &#FFFFFFgems'
+    categories:
+      cosmetics:
+        slot: 12
+        material: NAME_TAG
+        name: '&#b347ff&lCosmetic Shop'
+        lore:
+          - '&8Gem Shop'
+          - '&7'
+          - '&#b347ffInformation:'
+          - '&#FFFFFFTags, kill effects & chat colors'
+          - '&7'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to browse'
+      exclusive:
+        slot: 14
+        material: DRAGON_EGG
+        name: '&#b347ff&lExclusive Items'
+        lore:
+          - '&8Gem Shop'
+          - '&7'
+          - '&#b347ffInformation:'
+          - '&#FFFFFFExclusive items, crates & spawners'
+          - '&7'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to browse'
+  exclusive-hub:
+    title: '&8Exclusive Shop'
+    size: 27
+    close-slot: 22
+    categories:
+      exclusive:
+        slot: 11
+        material: DRAGON_EGG
+        name: '&#b347ff&lExclusive Items'
+        lore:
+          - '&8Exclusive Shop'
+          - '&7'
+          - '&#b347ffInformation:'
+          - '&#FFFFFFRare items and rewards'
+          - '&7'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to browse'
+      crates:
+        slot: 13
+        material: ENDER_CHEST
+        name: '&#b347ff&lCrate Shop'
+        lore:
+          - '&8Exclusive Shop'
+          - '&7'
+          - '&#b347ffInformation:'
+          - '&#FFFFFFBuy crate keys and rewards'
+          - '&7'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to browse'
+      spawners:
+        slot: 15
+        material: SPAWNER
+        name: '&#b347ff&lSpawner Shop'
+        lore:
+          - '&8Exclusive Shop'
+          - '&7'
+          - '&#b347ffInformation:'
+          - '&#FFFFFFBuy spawners with gems'
+          - '&7'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to browse'
+  cosmetic-hub:
+    title: '&8Cosmetic Shop'
+    size: 27
+    close-slot: 22
+    categories:
+      tags:
+        slot: 11
+        material: NAME_TAG
+        name: '&#b347ff&lTag Shop'
+        lore:
+          - '&8Cosmetic Shop'
+          - '&7'
+          - '&#b347ffInformation:'
+          - '&#FFFFFFBuy player tags with gems'
+          - '&7'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to browse'
+      killeffects:
+        slot: 13
+        material: BLAZE_POWDER
+        name: '&#b347ff&lKill Effects'
+        lore:
+          - '&8Cosmetic Shop'
+          - '&7'
+          - '&#b347ffInformation:'
+          - '&#FFFFFFBuy kill effect animations'
+          - '&7'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to browse'
+      chatcolors:
+        slot: 15
+        material: CYAN_DYE
+        name: '&#b347ff&lChat Colors'
+        lore:
+          - '&8Cosmetic Shop'
+          - '&7'
+          - '&#b347ffInformation:'
+          - '&#FFFFFFBuy and equip chat colors'
+          - '&7'
+          - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to browse'
+  category:
+    size: 45
+    prev-slot: 36
+    close-slot: 40
+    next-slot: 44
+  quick-buy:
+    lines:
+      - '&#b347ffQuick buy:'
+      - '&#FFFFFF&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to quick buy'
+      - '&#FFFFFFOr press &#b347ffQ &#FFFFFF/ keys &#b347ff1-9'
+    lines-disabled:
+      - '&#888888Quick buy: &7Disabled'
+      - '&#888888Enable in &#FFFFFF/settings'
+  purchase:
+    title: '&8Confirm Purchase'
+    size: 27
+    item-slot: 13
+    cancel-slot: 11
+    confirm-slot: 15
+    cancel:
+      name: '&#FF0000&lCancel'
+      lore:
+        - '&8Gem Shop'
+        - '&7'
+        - '&#FF0000Information:'
+        - '&7Return to the shop'
+        - '&7'
+        - '&#FF0000▶ &#FF0000&l&nCLICK&r &#FF0000to cancel'
+    confirm:
+      name: '&#b5ff00&lConfirm'
+      lore:
+        - '&8Gem Shop'
+        - '&7'
+        - '&#b5ff00Information:'
+        - '&7Buy for &#b347ff{price} &7gems'
+        - '&7'
+        - '&#b5ff00▶ &#b5ff00&l&nCLICK&r &#b5ff00to confirm'
+
+shop-categories:
+  tags:
+    title: '&8Tag Shop &7({page}/{pages})'
+    items:
+      00_rarsmp:
+        type: tag
+        tag-id: rarsmp
+        material: NAME_TAG
+        name: '&#FF9500&l✦ RARSMP Tag'
+        price: 500
+      star:
+        type: tag
+        tag-id: star
+        material: NAME_TAG
+        name: '&#FFD700&l★ Star Tag'
+        price: 25
+      crown:
+        type: tag
+        tag-id: crown
+        material: NAME_TAG
+        name: '&#FF5555&l♛ Crown Tag'
+        price: 50
+      crystal:
+        type: tag
+        tag-id: crystal
+        material: NAME_TAG
+        name: '&#b347ff&l✦ Crystal Tag'
+        price: 35
+      dragon:
+        type: tag
+        tag-id: dragon
+        material: NAME_TAG
+        name: '&#AA00FF&lDragon Tag'
+        price: 100
+      blaze:
+        type: tag
+        tag-id: blaze
+        material: NAME_TAG
+        name: '&#FF6A00&l🔥 Blaze Tag'
+        price: 30
+      phantom:
+        type: tag
+        tag-id: phantom
+        material: NAME_TAG
+        name: '&#7B68EE&lPhantom Tag'
+        price: 45
+      wither:
+        type: tag
+        tag-id: wither
+        material: NAME_TAG
+        name: '&#444444&l☠ Wither Tag'
+        price: 80
+      guardian:
+        type: tag
+        tag-id: guardian
+        material: NAME_TAG
+        name: '&#00BFFF&l⚓ Guardian Tag'
+        price: 40
+      slime:
+        type: tag
+        tag-id: slime
+        material: NAME_TAG
+        name: '&#b5ff00&l● Slime Tag'
+        price: 20
+      ender:
+        type: tag
+        tag-id: ender
+        material: NAME_TAG
+        name: '&#9B59B6&l👁 Ender Tag'
+        price: 60
+      ice:
+        type: tag
+        tag-id: ice
+        material: NAME_TAG
+        name: '&#AADDFF&l❄ Ice Tag'
+        price: 25
+      lava:
+        type: tag
+        tag-id: lava
+        material: NAME_TAG
+        name: '&#FF4500&l🌋 Lava Tag'
+        price: 35
+      lightning:
+        type: tag
+        tag-id: lightning
+        material: NAME_TAG
+        name: '&#FFFF00&l⚡ Lightning Tag'
+        price: 55
+      void:
+        type: tag
+        tag-id: void
+        material: NAME_TAG
+        name: '&#111111&l▪ Void Tag'
+        price: 70
+      emerald:
+        type: tag
+        tag-id: emerald
+        material: NAME_TAG
+        name: '&#00FF7F&l◆ Emerald Tag'
+        price: 50
+      ruby:
+        type: tag
+        tag-id: ruby
+        material: NAME_TAG
+        name: '&#FF2244&l♦ Ruby Tag'
+        price: 65
+      sapphire:
+        type: tag
+        tag-id: sapphire
+        material: NAME_TAG
+        name: '&#4169E1&l◈ Sapphire Tag'
+        price: 65
+      ghost:
+        type: tag
+        tag-id: ghost
+        material: NAME_TAG
+        name: '&#DDDDDD&l👻 Ghost Tag'
+        price: 30
+      shadow:
+        type: tag
+        tag-id: shadow
+        material: NAME_TAG
+        name: '&#555555&l🌑 Shadow Tag'
+        price: 45
+      myth:
+        type: tag
+        tag-id: myth
+        material: NAME_TAG
+        name: '&#FFD700&l✧ Myth Tag'
+        price: 90
+      storm:
+        type: tag
+        tag-id: storm
+        material: NAME_TAG
+        name: '&#88AAFF&l⛈ Storm Tag'
+        price: 40
+      beast:
+        type: tag
+        tag-id: beast
+        material: NAME_TAG
+        name: '&#CC6633&l🦴 Beast Tag'
+        price: 35
+      phoenix:
+        type: tag
+        tag-id: phoenix
+        material: NAME_TAG
+        name: '&#FF8C00&l🦅 Phoenix Tag'
+        price: 75
+      titan:
+        type: tag
+        tag-id: titan
+        material: NAME_TAG
+        name: '&#999999&l⚒ Titan Tag'
+        price: 120
+      angel:
+        type: tag
+        tag-id: angel
+        material: NAME_TAG
+        name: '&#FFFFAA&l✦ Angel Tag'
+        price: 50
+      demon:
+        type: tag
+        tag-id: demon
+        material: NAME_TAG
+        name: '&#CC0000&l👿 Demon Tag'
+        price: 70
+      chaos:
+        type: tag
+        tag-id: chaos
+        material: NAME_TAG
+        name: '&#8B008B&l✖ Chaos Tag'
+        price: 85
+      viper:
+        type: tag
+        tag-id: viper
+        material: NAME_TAG
+        name: '&#39B54A&l🐍 Viper Tag'
+        price: 40
+      reaper:
+        type: tag
+        tag-id: reaper
+        material: NAME_TAG
+        name: '&#4B0082&l☽ Reaper Tag'
+        price: 90
+      noble:
+        type: tag
+        tag-id: noble
+        material: NAME_TAG
+        name: '&#DAA520&l🏆 Noble Tag'
+        price: 60
+      plague:
+        type: tag
+        tag-id: plague
+        material: NAME_TAG
+        name: '&#556B2F&l☣ Plague Tag'
+        price: 55
+      cosmic:
+        type: tag
+        tag-id: cosmic
+        material: NAME_TAG
+        name: '&#E040FB&l✷ Cosmic Tag'
+        price: 150
+      sunset:
+        type: tag
+        tag-id: sunset
+        material: NAME_TAG
+        name: '&#FF8800&lSunset Tag'
+        price: 95
+      ocean:
+        type: tag
+        tag-id: ocean
+        material: NAME_TAG
+        name: '&#00BFFF&lOcean Tag'
+        price: 95
+      toxic:
+        type: tag
+        tag-id: toxic
+        material: NAME_TAG
+        name: '&#b5ff00&lToxic Tag'
+        price: 90
+      candy:
+        type: tag
+        tag-id: candy
+        material: NAME_TAG
+        name: '&#FF69B4&lCandy Tag'
+        price: 90
+      midnight:
+        type: tag
+        tag-id: midnight
+        material: NAME_TAG
+        name: '&#4B0082&lMidnight Tag'
+        price: 100
+      aurora:
+        type: tag
+        tag-id: aurora
+        material: NAME_TAG
+        name: '&#00FF7F&lAurora Tag'
+        price: 110
+      bloodmoon:
+        type: tag
+        tag-id: bloodmoon
+        material: NAME_TAG
+        name: '&#DC143C&lBloodmoon Tag'
+        price: 105
+      neon:
+        type: tag
+        tag-id: neon
+        material: NAME_TAG
+        name: '&#FF00FF&lNeon Tag'
+        price: 115
+      frostfire:
+        type: tag
+        tag-id: frostfire
+        material: NAME_TAG
+        name: '&#AADDFF&lFrostfire Tag'
+        price: 110
+      royal:
+        type: tag
+        tag-id: royal
+        material: NAME_TAG
+        name: '&#FFD700&lRoyal Tag'
+        price: 125
+  killeffects:
+    title: '&8Kill Effects &7({page}/{pages})'
+    items:
+      # ---- Basic tier ----
+      smoke:
+        type: killeffect
+        effect-id: smoke
+        material: GUNPOWDER
+        name: '&#888888&lSmokescreen'
+        price: 40
+      blood:
+        type: killeffect
+        effect-id: blood
+        material: REDSTONE
+        name: '&#CC0000&lBloodburst'
+        price: 50
+      flame:
+        type: killeffect
+        effect-id: flame
+        material: BLAZE_POWDER
+        name: '&#FF6A00&lFlame Ring'
+        price: 60
+      # ---- Advanced tier ----
+      slash:
+        type: killeffect
+        effect-id: slash
+        material: IRON_SWORD
+        name: '&#E0E0E0&lSlash'
+        price: 120
+      lightning:
+        type: killeffect
+        effect-id: lightning
+        material: LIGHTNING_ROD
+        name: '&#FFFF66&lThunderstrike'
+        price: 150
+      soul:
+        type: killeffect
+        effect-id: soul
+        material: SOUL_LANTERN
+        name: '&#33CCCC&lSoul Harvest'
+        price: 160
+      nova:
+        type: killeffect
+        effect-id: nova
+        material: HEART_OF_THE_SEA
+        name: '&#66CCFF&lShock Nova'
+        price: 175
+      # ---- Elite tier ----
+      explosion:
+        type: killeffect
+        effect-id: explosion
+        material: TNT
+        name: '&#FF3300&lDetonation'
+        price: 300
+      spiral:
+        type: killeffect
+        effect-id: spiral
+        material: END_ROD
+        name: '&#AADDFF&lAscension'
+        price: 325
+      vortex:
+        type: killeffect
+        effect-id: vortex
+        material: ENDER_EYE
+        name: '&#AA00FF&lVortex'
+        price: 350
+      firework:
+        type: killeffect
+        effect-id: firework
+        material: FIREWORK_ROCKET
+        name: '&#FF66CC&lCelebration'
+        price: 375
+      # ---- Legendary tier ----
+      galaxy:
+        type: killeffect
+        effect-id: galaxy
+        material: NETHER_STAR
+        name: '&#E040FB&lGalaxy'
+        price: 750
+      undying:
+        type: killeffect
+        effect-id: totem
+        material: TOTEM_OF_UNDYING
+        name: '&#FFD700&lUndying'
+        price: 800
+      ember:
+        type: killeffect
+        effect-id: ember
+        material: MAGMA_CREAM
+        name: '&#FF3300&lEmber'
+        price: 55
+      venom:
+        type: killeffect
+        effect-id: venom
+        material: LIME_DYE
+        name: '&#39B54A&lVenom'
+        price: 50
+      shadow:
+        type: killeffect
+        effect-id: shadow
+        material: BLACK_DYE
+        name: '&#333333&lShadow'
+        price: 45
+      frost:
+        type: killeffect
+        effect-id: frost
+        material: PACKED_ICE
+        name: '&#AADDFF&lFrostwave'
+        price: 165
+      static:
+        type: killeffect
+        effect-id: static
+        material: COPPER_INGOT
+        name: '&#CCFFFF&lStatic'
+        price: 155
+      inferno:
+        type: killeffect
+        effect-id: inferno
+        material: FIRE_CHARGE
+        name: '&#8B0000&lInferno'
+        price: 320
+      comet:
+        type: killeffect
+        effect-id: comet
+        material: SNOWBALL
+        name: '&#66AAFF&lComet'
+        price: 330
+      abyss:
+        type: killeffect
+        effect-id: abyss
+        material: OBSIDIAN
+        name: '&#6A0DAD&lAbyss'
+        price: 340
+      prism:
+        type: killeffect
+        effect-id: prism
+        material: PRISMARINE_CRYSTALS
+        name: '&#00FFCC&lPrism'
+        price: 775
+      radiant:
+        type: killeffect
+        effect-id: radiant
+        material: GLOWSTONE
+        name: '&#FFF3B0&lRadiant'
+        price: 780
+  crates:
+    title: '&8Crate Shop &7({page}/{pages})'
+    size: 36
+    items:
+      legendary_key:
+        type: item
+        slot: 11
+        material: TRIPWIRE_HOOK
+        name: '&#FFD700&lLegendary Key'
+        price: 100
+        amount: 1
+      epic_key:
+        type: item
+        slot: 13
+        material: TRIPWIRE_HOOK
+        name: '&#AA00FF&lEpic Key'
+        price: 60
+        amount: 1
+      rare_key:
+        type: item
+        slot: 15
+        material: TRIPWIRE_HOOK
+        name: '&#55AAFF&lRare Key'
+        price: 35
+        amount: 1
+  spawners:
+    title: '&8Spawner Shop &7({page}/{pages})'
+    size: 36
+    items:
+      zombie_spawner:
+        type: item
+        slot: 11
+        material: SPAWNER
+        name: '&#b5ff00&lZombie Spawner'
+        price: 120
+        amount: 1
+      skeleton_spawner:
+        type: item
+        slot: 13
+        material: SPAWNER
+        name: '&#AAAAAA&lSkeleton Spawner'
+        price: 120
+        amount: 1
+      blaze_spawner:
+        type: item
+        slot: 15
+        material: SPAWNER
+        name: '&#FFAA00&lBlaze Spawner'
+        price: 200
+        amount: 1
+  exclusive:
+    title: '&8Exclusive &7({page}/{pages})'
+    items:
+      totem:
+        type: item
+        material: TOTEM_OF_UNDYING
+        name: '&#b5ff00&lTotem of Undying'
+        price: 75
+        amount: 1
+      golden_apple:
+        type: item
+        material: ENCHANTED_GOLDEN_APPLE
+        name: '&#FFD700&lEnchanted Golden Apple'
+        price: 40
+        amount: 1
 
 rewards:
   interval-seconds: 60
   title: '&#b347ff&lAFK'
-  subtitle: '&fEarn shards afk'
-  countdown-actionbar: '&fNext shard: &#b347ff{seconds}s'
+  subtitle: '&fEarn gems'
+  countdown-actionbar: '&#b347ff&l⭐ &#FFFFFFNext gem: &#b347ff{seconds}'
 
 teleport:
   countdown: 5
   open-gui-on-command: false
+
+idle-teleport:
+  enabled: true
+  idle-minutes: 20
+  check-interval-seconds: 30
+  bypass-permission: rarutils.afk.idle.bypass
 
 gui:
   title: '&8Afk &7({page}/{pages})'

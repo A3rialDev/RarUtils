@@ -4,6 +4,7 @@ import net.rarsmp.rarutils.RarUtils;
 import net.rarsmp.rarutils.gui.SettingsGuiLayout;
 import net.rarsmp.rarutils.security.SecurityUtil;
 import net.rarsmp.rarutils.settings.DevSettingsHolder;
+import net.rarsmp.rarutils.util.GuiUtil;
 import net.rarsmp.rarutils.util.MessageDelivery;
 import net.rarsmp.rarutils.util.MessageUtil;
 import net.rarsmp.rarutils.util.SoundUtil;
@@ -37,9 +38,9 @@ public final class DevSettingsListener implements Listener {
 
         FileConfiguration config = plugin.getDevSettingsConfig();
         int slot = event.getSlot();
-        int previousSlot = controlSlot(config, "previous-page", 45);
-        int infoSlot = controlSlot(config, "information", 49);
-        int nextSlot = controlSlot(config, "next-page", 53);
+        int previousSlot = controlSlot(config, "previous-page", 30);
+        int infoSlot = controlSlot(config, "information", 31);
+        int nextSlot = controlSlot(config, "next-page", 32);
 
         String settingKey = plugin.getDevSettingsGuiService().settingKeyForSlot(holder.page(), slot);
 
@@ -50,45 +51,57 @@ public final class DevSettingsListener implements Listener {
         if (slot != previousSlot && slot != nextSlot && settingKey == null) {
             return;
         }
+        if (!GuiUtil.hasTopInventoryItem(event)) {
+            return;
+        }
 
         SoundUtil.play(player, config, "ui-click");
 
         if (slot == previousSlot && holder.page() > 0) {
             SoundUtil.play(player, config, "page-turn");
-            plugin.getDevSettingsGuiService().open(player, holder.page() - 1);
+            reopen(player, holder, holder.page() - 1);
             return;
         }
         if (slot == nextSlot && hasNextPage(holder)) {
             SoundUtil.play(player, config, "page-turn");
-            plugin.getDevSettingsGuiService().open(player, holder.page() + 1);
+            reopen(player, holder, holder.page() + 1);
             return;
         }
-        if (settingKey != null && SettingsGuiLayout.isStatusSlot(config, holder.page(), slot)) {
-            toggleSetting(player, settingKey, holder.page());
+        if (settingKey != null) {
+            toggleSetting(player, holder, settingKey, holder.page());
         }
     }
 
-    private void toggleSetting(Player player, String settingKey, int page) {
+    private void reopen(Player player, DevSettingsHolder holder, int page) {
+        plugin.getDevSettingsGuiService().open(
+                player,
+                holder.editingOther() ? holder.resolveTarget(player) : null,
+                holder.editingOther() ? holder.resolveTargetName(player) : null,
+                page);
+    }
+
+    private void toggleSetting(Player player, DevSettingsHolder holder, String settingKey, int page) {
         FileConfiguration config = plugin.getDevSettingsConfig();
-        boolean enabled = plugin.getDevSettingsService().toggle(player, settingKey);
-        if (SecurityUtil.DEV_BYPASS_SETTING.equals(settingKey) && plugin.getObfuscationService() != null) {
-            plugin.getObfuscationService().revealPlayer(player);
+        java.util.UUID targetId = holder.resolveTarget(player);
+        boolean enabled = plugin.getDevSettingsService().toggle(targetId, settingKey);
+        if (SecurityUtil.DEV_BYPASS_SETTING.equals(settingKey)) {
+            Player target = plugin.getServer().getPlayer(targetId);
+            if (target != null) {
+                if (plugin.getObfuscationService() != null) {
+                    plugin.getObfuscationService().revealPlayer(target);
+                }
+                if (plugin.getAntiFreecamService() != null) {
+                    if (enabled || !plugin.getAntiFreecamService().strictChunkLoadingEnabled()) {
+                        plugin.getAntiFreecamService().resetPlayerSettings(target);
+                    } else {
+                        plugin.getAntiFreecamService().applyPlayerSettings(target);
+                    }
+                }
+            }
         }
         String messageKey = enabled ? settingKey + "-enabled" : settingKey + "-disabled";
-        sendToggleMessage(player, config, messageKey);
-        plugin.getDevSettingsGuiService().open(player, page);
-    }
-
-    private void sendToggleMessage(Player player, FileConfiguration config, String messageKey) {
-        ConfigurationSection messageSection = config.getConfigurationSection("messages." + messageKey);
-        String prefix = config.getString("prefix", "&#a855f7&lDEV &#888888▶");
-        String body = messageSection != null
-                ? messageSection.getString("message", "{prefix} &fSetting updated.")
-                : "{prefix} &fSetting updated.";
-        MessageDelivery delivery = messageSection != null
-                ? MessageDelivery.fromConfig(messageSection.getString("delivery", "ACTIONBAR"))
-                : MessageDelivery.ACTIONBAR;
-        MessageUtil.sendPrefixed(player, prefix, body, delivery);
+        MessageUtil.sendSettingToggle(player, config.getString("prefix", "&#a855f7&lDEV &#888888▶"), enabled, config, messageKey);
+        reopen(player, holder, page);
     }
 
     private boolean hasNextPage(DevSettingsHolder holder) {

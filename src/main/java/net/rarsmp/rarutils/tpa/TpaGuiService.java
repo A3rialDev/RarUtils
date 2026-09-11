@@ -37,7 +37,7 @@ public final class TpaGuiService {
         int rows = gui != null ? gui.getInt("rows", 3) : 3;
 
         TpaGuiHolder holder = new TpaGuiHolder(TpaGuiHolder.GuiType.SEND, null, targetUuid, targetName, type);
-        Inventory inventory = Bukkit.createInventory(holder, rows * 9, TextUtil.parse(title));
+        Inventory inventory = Bukkit.createInventory(holder, rows * 9, TextUtil.parseGuiTitle(title));
 
         String worldLabel = resolveWorldLabel(worldName);
         String region = plugin.getDatabaseService().getServerName();
@@ -46,7 +46,9 @@ public final class TpaGuiService {
         }
 
         inventory.setItem(slot(gui, "cancel-button", 10), buildButton(gui, "cancel-button",
-                Material.RED_STAINED_GLASS_PANE, "&#FF0000Cancel", List.of("&7Click to cancel"),
+                Material.RED_STAINED_GLASS_PANE, "&#FF0000Cancel", List.of(
+                        "&8TPA Request", "&7", "&#FF5555Information:", "&fDecline this request", "&7",
+                        TextUtil.guiClickLine("to cancel")),
                 targetName, worldLabel, region));
         inventory.setItem(slot(gui, "location-item", 12), buildWorldItem(gui, worldName, targetName, region));
         inventory.setItem(slot(gui, "player-head-item", 13), buildHeadItem(gui, targetUuid, targetName));
@@ -54,10 +56,9 @@ public final class TpaGuiService {
                 Material.FEATHER, "&#3bf77aRegion", List.of("&7" + region),
                 targetName, worldLabel, region));
         inventory.setItem(slot(gui, "confirm-button", 16), buildButton(gui, "confirm-button",
-                Material.LIME_STAINED_GLASS_PANE, "&#4efe38Confirm",
-                List.of(type == TpaType.TPAHERE
-                        ? "&7Click to ask " + targetName + " to teleport to you"
-                        : "&7Click to send " + targetName + " a tpa request"),
+                Material.LIME_STAINED_GLASS_PANE, TextUtil.GUI_CONFIRM_COLOR + "&lConfirm",
+                List.of("&8TPA Request", "&7", TextUtil.guiConfirmInformationHeader(), "&fSend this request", "&7",
+                        TextUtil.guiConfirmClickLine("to confirm")),
                 targetName, worldLabel, region));
 
         sender.openInventory(inventory);
@@ -70,7 +71,7 @@ public final class TpaGuiService {
         int rows = gui != null ? gui.getInt("rows", 3) : 3;
 
         TpaGuiHolder holder = new TpaGuiHolder(TpaGuiHolder.GuiType.ACCEPT, request.getId(), null, request.getSenderName(), null);
-        Inventory inventory = Bukkit.createInventory(holder, rows * 9, TextUtil.parse(title));
+        Inventory inventory = Bukkit.createInventory(holder, rows * 9, TextUtil.parseGuiTitle(title));
 
         Player sender = Bukkit.getPlayer(request.getSenderUuid());
         String senderWorld = sender != null ? sender.getWorld().getName() : null;
@@ -81,7 +82,9 @@ public final class TpaGuiService {
         }
 
         inventory.setItem(slot(gui, "cancel-button", 10), buildButton(gui, "cancel-button",
-                Material.RED_STAINED_GLASS_PANE, "&#FF0000Deny", List.of("&7Click to deny"),
+                Material.RED_STAINED_GLASS_PANE, "&#FF0000Deny", List.of(
+                        "&8TPA Request", "&7", "&#FF5555Information:", "&fDeny this request", "&7",
+                        TextUtil.guiClickLine("to cancel")),
                 request.getSenderName(), worldLabel, region));
         inventory.setItem(slot(gui, "location-item", 12), buildWorldItem(gui, senderWorld, request.getSenderName(), region));
         inventory.setItem(slot(gui, "player-head-item", 13), buildHeadItem(gui, request.getSenderUuid(), request.getSenderName()));
@@ -89,7 +92,9 @@ public final class TpaGuiService {
                 Material.FEATHER, "&#3bf77aRegion", List.of("&7" + region),
                 request.getSenderName(), worldLabel, region));
         inventory.setItem(slot(gui, "confirm-button", 16), buildButton(gui, "confirm-button",
-                Material.LIME_STAINED_GLASS_PANE, "&#4efe38Accept", List.of("&7Click to accept"),
+                Material.LIME_STAINED_GLASS_PANE, TextUtil.GUI_CONFIRM_COLOR + "&lAccept", List.of(
+                        "&8TPA Request", "&7", TextUtil.guiConfirmInformationHeader(), "&fAccept this request", "&7",
+                        TextUtil.guiConfirmClickLine("to confirm")),
                 request.getSenderName(), worldLabel, region));
 
         acceptor.openInventory(inventory);

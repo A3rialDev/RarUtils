@@ -25,33 +25,94 @@ public final class AdminSettingsService {
     }
 
     public boolean isEnabled(Player player, String settingKey) {
-        return storage.getBoolean(path(player.getUniqueId(), settingKey), defaultFor(settingKey));
-    }
-
-    public boolean bypassesPunishments(Player player) {
-        return isEnabled(player, "punishment-bypass");
-    }
-
-    public boolean bypassesMutes(Player player) {
-        if (bypassesPunishments(player)) {
-            return true;
+        if (!player.hasPermission("rarutils.admin.settings")) {
+            clearIfPresent(player.getUniqueId());
+            return defaultFor(settingKey);
         }
-        return isEnabled(player, "mute-bypass");
+        return isEnabled(player.getUniqueId(), settingKey);
+    }
+
+    public boolean isEnabled(UUID uuid, String settingKey) {
+        return storage.getBoolean(path(uuid, settingKey), defaultFor(settingKey));
+    }
+
+    public boolean bypassesChatFilter(Player player) {
+        if (!player.hasPermission("rarutils.admin.settings")) {
+            return false;
+        }
+        return isEnabled(player, "chat-filter-bypass");
+    }
+
+    public boolean bypassesVoiceFilter(Player player) {
+        if (!player.hasPermission("rarutils.admin.settings")) {
+            return false;
+        }
+        return isEnabled(player, "voice-filter-bypass");
+    }
+
+    public boolean bypassesAnticheat(Player player) {
+        if (!player.hasPermission("rarutils.anticheat.bypass")) {
+            return false;
+        }
+        return isEnabled(player, "anticheat-bypass");
+    }
+
+    public boolean bypassesGuard(Player player) {
+        if (!player.hasPermission("rarutils.admin.settings")) {
+            return false;
+        }
+        return isEnabled(player, "guard-bypass");
+    }
+
+    public boolean bypassesCombat(Player player) {
+        if (!player.hasPermission("rarutils.admin.settings")) {
+            return false;
+        }
+        return isEnabled(player, "combat-bypass");
+    }
+
+    public boolean bypassesTeleport(Player player) {
+        if (!player.hasPermission("rarutils.admin.settings")) {
+            return false;
+        }
+        return isEnabled(player, "teleport-bypass");
     }
 
     public void setEnabled(Player player, String settingKey, boolean enabled) {
-        storage.set(path(player.getUniqueId(), settingKey), enabled);
+        setEnabled(player.getUniqueId(), settingKey, enabled);
+    }
+
+    public void setEnabled(UUID uuid, String settingKey, boolean enabled) {
+        storage.set(path(uuid, settingKey), enabled);
         plugin.getAsyncExecutor().debouncedSave("admin-settings", this::save);
     }
 
     public boolean toggle(Player player, String settingKey) {
-        boolean next = !isEnabled(player, settingKey);
-        setEnabled(player, settingKey, next);
+        return toggle(player.getUniqueId(), settingKey);
+    }
+
+    public boolean toggle(UUID uuid, String settingKey) {
+        boolean next = !isEnabled(uuid, settingKey);
+        setEnabled(uuid, settingKey, next);
         return next;
     }
 
+    public void enforceAccess(Player player) {
+        if (!player.hasPermission("rarutils.admin.settings")) {
+            clearIfPresent(player.getUniqueId());
+        }
+    }
+
+    private void clearIfPresent(UUID uuid) {
+        if (storage.getConfigurationSection("admins." + uuid) == null) {
+            return;
+        }
+        storage.set("admins." + uuid, null);
+        plugin.getAsyncExecutor().debouncedSave("admin-settings", this::save);
+    }
+
     private boolean defaultFor(String settingKey) {
-        return "punishment-bypass".equals(settingKey);
+        return "anticheat-bypass".equals(settingKey);
     }
 
     private String path(UUID uuid, String settingKey) {

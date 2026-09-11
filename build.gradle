@@ -14,17 +14,24 @@ repositories {
     maven { url = 'https://repo.codemc.io/repository/maven-releases/' }
     maven { url = 'https://jitpack.io' }
     maven { url = 'https://repo.extendedclip.com/content/repositories/placeholderapi/' }
+    maven { url = 'https://repo.feathermc.net/artifactory/maven-releases' }
+    maven { url = 'https://maven.maxhenkel.de/repository/public' }
 }
 
 dependencies {
     compileOnly 'io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT'
     compileOnly 'net.luckperms:api:5.4'
-    compileOnly 'com.github.retrooper:packetevents-spigot:2.8.0'
+    compileOnly 'com.github.retrooper:packetevents-spigot:2.12.2'
     compileOnly 'me.clip:placeholderapi:2.11.6'
+    compileOnly 'net.digitalingot.feather-server-api:api:0.0.5'
+    compileOnly 'de.maxhenkel.voicechat:voicechat-api:2.6.20'
+    compileOnly 'de.maxhenkel.voicechat:voicechat-api:2.6.20'
 
     implementation 'io.github.tofaa2:spigot:3.0.3-SNAPSHOT'
     implementation 'com.github.ben-manes.caffeine:caffeine:3.2.0'
-    implementation 'io.lettuce:lettuce-core:6.5.5.RELEASE'
+    implementation 'redis.clients:jedis:5.2.0'
+    implementation 'com.zaxxer:HikariCP:6.2.1'
+    implementation 'com.mysql:mysql-connector-j:9.2.0'
 }
 
 java {
@@ -40,6 +47,19 @@ tasks.withType(JavaCompile).configureEach {
 shadowJar {
     archiveFileName.set('RarUtils.jar')
     mergeServiceFiles()
+    minimize {
+        exclude(dependency('com.mysql:mysql-connector-j:.*'))
+        exclude(dependency('io.github.tofaa2:spigot:.*'))
+    }
+    exclude 'META-INF/native-image/**'
+    exclude 'META-INF/maven/**'
+    exclude 'META-INF/versions/**'
+    exclude 'LICENSE'
+    exclude 'LICENSE.txt'
+    exclude 'NOTICE'
+    exclude 'README'
+    exclude 'INFO_BIN'
+    exclude 'INFO_SRC'
 }
 
 jar {

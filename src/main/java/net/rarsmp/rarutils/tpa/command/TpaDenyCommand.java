@@ -3,6 +3,7 @@ package net.rarsmp.rarutils.tpa.command;
 import net.rarsmp.rarutils.RarUtils;
 import net.rarsmp.rarutils.tpa.TpaRequest;
 import net.rarsmp.rarutils.util.MessageUtil;
+import net.rarsmp.rarutils.util.PlayerCommandAccess;
 import net.rarsmp.rarutils.util.SoundUtil;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -30,7 +31,7 @@ public final class TpaDenyCommand implements CommandExecutor, TabCompleter {
             MessageUtil.sendFeature(sender, plugin.getTpaConfig(), "player-only");
             return true;
         }
-        if (!player.hasPermission("rarutils.tpadeny")) {
+        if (!PlayerCommandAccess.canUse(player, plugin, "rarutils.tpadeny", "tpadeny")) {
             MessageUtil.sendFeature(player, plugin.getTpaConfig(), "no-permission");
             return true;
         }

@@ -52,7 +52,7 @@ public final class SpawnGuiService {
 
         SpawnHolder holder = new SpawnHolder(safePage);
         int size = config.getInt("gui.size", 54);
-        Inventory inventory = Bukkit.createInventory(holder, size, TextUtil.parse(titleRaw));
+        Inventory inventory = Bukkit.createInventory(holder, size, TextUtil.parseGuiTitle(titleRaw));
         holder.bind(inventory);
 
         applyFillers(inventory);

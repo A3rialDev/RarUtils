@@ -1,0 +1,117 @@
+# RarUtils — /spoof gui settings
+
+prefix: '&#FF9500&lSPOOF &#888888▶'
+accent: '&#FF9500'
+
+# Show spoof bots in the multiplayer server list (player count + hover names).
+# Note: behind a Velocity proxy the client pings the PROXY, not this server —
+# ping-passthrough must be enabled in velocity.toml for these to show up.
+server-list:
+  enabled: true
+  max-sample: 12
+
+gui:
+  title: '&8Spoof Settings'
+  size: 27
+  filler: GRAY_STAINED_GLASS_PANE
+  close-slot: 22
+  chat-slot: 10
+  pace-slot: 12
+  visible-slot: 14
+  info-slot: 16
+  chat:
+    enabled:
+      material: LIME_DYE
+      name: '&#FF9500&lBot Chat'
+      lore:
+        - '&8Spoof'
+        - '&7'
+        - '&#FF9500Information:'
+        - '&#FFFFFFBots talk in chat like real players'
+        - '&#FFFFFFHeads, hover stats, click-to-msg included'
+        - '&7'
+        - '&#FF9500Status:'
+        - '&#FFFF00▶ &#b5ff00Enabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
+    disabled:
+      material: GRAY_DYE
+      name: '&#FF9500&lBot Chat'
+      lore:
+        - '&8Spoof'
+        - '&7'
+        - '&#FF9500Information:'
+        - '&#FFFFFFBots stay silent in chat'
+        - '&7'
+        - '&#FF9500Status:'
+        - '&#FFFF00▶ &#ff0000Disabled'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
+  pace:
+    material: CLOCK
+    name: '&#FF9500&lChat Pace'
+    lore:
+      - '&8Spoof'
+      - '&7'
+      - '&#FF9500Information:'
+      - '&#FFFFFFOne message every &#FF9500{min}-{max}s'
+      - '&#FFFFFFCycles Chatty, Normal, Quiet'
+      - '&7'
+      - '&#FF9500Status:'
+      - '&#FFFF00▶ &#FFFFFF{pace}'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to cycle pace'
+  visibility:
+    low:
+      material: GLASS
+      name: '&#FF9500&lVisibility: &fLow'
+      lore:
+        - '&8Spoof'
+        - '&7'
+        - '&#FF9500Information:'
+        - '&#FFFFFFTab list and chat only'
+        - '&#FFFFFFHidden from server list, no bodies'
+        - '&7'
+        - '&#FF9500Status:'
+        - '&#FFFF00▶ &#FFFFFFLow'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00for medium'
+    medium:
+      material: SPYGLASS
+      name: '&#FF9500&lVisibility: &#FFD700Medium'
+      lore:
+        - '&8Spoof'
+        - '&7'
+        - '&#FF9500Information:'
+        - '&#FFFFFFTab list, chat and the multiplayer'
+        - '&#FFFFFFserver list count & hover names'
+        - '&7'
+        - '&#FF9500Status:'
+        - '&#FFFF00▶ &#FFD700Medium'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00for high'
+    high:
+      material: PLAYER_HEAD
+      name: '&#FF9500&lVisibility: &#b5ff00High'
+      lore:
+        - '&8Spoof'
+        - '&7'
+        - '&#FF9500Information:'
+        - '&#FFFFFFEverything, plus NPC bodies walking'
+        - '&#FFFFFFaround spawn with random gear'
+        - '&7'
+        - '&#FF9500Status:'
+        - '&#FFFF00▶ &#b5ff00High'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00for low'
+  info:
+    material: PAPER
+    name: '&#FF9500&lActive Bots'
+    lore:
+      - '&8Spoof'
+      - '&7'
+      - '&#FF9500Information:'
+      - '&#FFFFFFBots online: &#FF9500{count}'
+      - '&#FFFFFFBodies at spawn: &#FF9500{bodies}'
+      - '&7'
+      - '&#FFFFFFManage with &#FF9500/spoof add|remove|clear'

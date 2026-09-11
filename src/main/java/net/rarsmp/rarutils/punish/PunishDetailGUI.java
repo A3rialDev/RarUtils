@@ -1,7 +1,8 @@
 package net.rarsmp.rarutils.punish;
 
 import net.rarsmp.rarutils.RarUtils;
-import net.rarsmp.rarutils.util.ChatUtils;
+import net.rarsmp.rarutils.util.GuiCloseItems;
+import net.rarsmp.rarutils.util.TextUtil;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -16,247 +17,263 @@ import java.util.List;
 
 public class PunishDetailGUI {
 
-    public static final int SLOT_SKULL     = 2;
-    public static final int SLOT_INFO      = 4;
-    public static final int SLOT_BADGE     = 7;
-    public static final int SLOT_STATUS    = 8;
-    public static final int SLOT_STAFF     = 10;
-    public static final int SLOT_REASON    = 13;
-    public static final int SLOT_NOTES     = 17;
-    public static final int SLOT_EXT_1H    = 19;
-    public static final int SLOT_EXT_1D    = 20;
-    public static final int SLOT_EXT_7D    = 21;
-    public static final int SLOT_EXT_30D   = 22;
-    public static final int SLOT_PERM      = 24;
-    public static final int SLOT_REVOKE    = 31;
-    public static final int SLOT_BACK      = 45;
+    public static final int SLOT_SKULL = 10;
+    public static final int SLOT_INFO = 12;
+    public static final int SLOT_BADGE = 14;
+    public static final int SLOT_STATUS = 16;
+    public static final int SLOT_STAFF = 19;
+    public static final int SLOT_REASON = 22;
+    public static final int SLOT_NOTES = 25;
+    public static final int SLOT_EXT_1H = 28;
+    public static final int SLOT_EXT_1D = 29;
+    public static final int SLOT_EXT_7D = 30;
+    public static final int SLOT_EXT_30D = 31;
+    public static final int SLOT_PERM = 33;
+    public static final int SLOT_REVOKE = 37;
+    public static final int SLOT_BACK = 40;
     public static final int SLOT_HISTORY_BACK = 22;
 
     private PunishDetailGUI() {}
 
     public static void open(Player viewer, Punishment p, PunishListHolder listState, RarUtils plugin) {
-        PunishDetailHolder holder = new PunishDetailHolder(p, listState);
-        openInternal(viewer, p, holder, plugin);
+        openInternal(viewer, p, new PunishDetailHolder(p, listState), plugin, false);
     }
 
     public static void openFromHistory(Player viewer, Punishment p, BanHistoryHolder historyState, RarUtils plugin) {
         PunishDetailHolder holder = new PunishDetailHolder(p, historyState);
-        Component title = ChatUtils.colorize("&8Punishment &8- &f" + p.getPlayerName());
-        Inventory inv = Bukkit.createInventory(holder, 27, title);
-        holder.setInventory(inv);
-
-        ItemStack bg = sep(Material.GRAY_STAINED_GLASS_PANE);
-        for (int i = 0; i < 27; i++) inv.setItem(i, bg);
-
-        inv.setItem(11, buildSkull(p));
-        inv.setItem(13, buildInfoCompact(p));
-        inv.setItem(15, buildStatusCompact(p));
-        inv.setItem(SLOT_HISTORY_BACK, buildHistoryBack());
-
-        viewer.openInventory(inv);
+        openInternal(viewer, p, holder, plugin, true);
     }
 
-    private static void openInternal(Player viewer, Punishment p, PunishDetailHolder holder, RarUtils plugin) {
-        Component title = ChatUtils.colorize("&8✦ &f" + p.getPlayerName() + " &8| &b" + p.getId());
-        Inventory inv = Bukkit.createInventory(holder, 54, title);
+    public static void openLookup(Player viewer, Punishment p, RarUtils plugin) {
+        openInternal(viewer, p, new PunishDetailHolder(p), plugin, false);
+    }
+
+    private static void openInternal(Player viewer, Punishment p, PunishDetailHolder holder,
+                                     RarUtils plugin, boolean compact) {
+        Component title = TextUtil.parseGuiTitle(compact
+                ? p.getPlayerName() + " &8| &f" + p.getType().getDisplay()
+                : p.getPlayerName() + " &8| &f" + p.getId());
+        int size = compact ? 27 : 54;
+        Inventory inv = Bukkit.createInventory(holder, size, title);
         holder.setInventory(inv);
+        PunishGuiUtil.applyOutline(inv);
 
-        ItemStack bg = sep(Material.BLACK_STAINED_GLASS_PANE);
-        for (int i = 0; i < 54; i++) inv.setItem(i, bg);
+        if (compact) {
+            inv.setItem(11, buildSkull(p));
+            inv.setItem(13, buildInfoCompact(p));
+            inv.setItem(15, buildStatusCompact(p));
+            inv.setItem(SLOT_HISTORY_BACK, buildBackCompact(plugin));
+            viewer.openInventory(inv);
+            return;
+        }
 
-        inv.setItem(SLOT_SKULL,  buildSkull(p));
-        inv.setItem(SLOT_INFO,   buildInfo(p));
-        inv.setItem(SLOT_BADGE,  buildBadge(p));
+        inv.setItem(SLOT_SKULL, buildSkull(p));
+        inv.setItem(SLOT_INFO, buildInfo(p));
+        inv.setItem(SLOT_BADGE, buildBadge(p));
         inv.setItem(SLOT_STATUS, buildStatus(p));
-
-        inv.setItem(SLOT_STAFF,  buildStaffInfo(p));
+        inv.setItem(SLOT_STAFF, buildStaffInfo(p));
         inv.setItem(SLOT_REASON, buildReason(p));
-        inv.setItem(SLOT_NOTES,  buildNotesBtn(p));
+        inv.setItem(SLOT_NOTES, buildNotesBtn(p));
 
         boolean canModify = p.isActive() && !p.isExpired();
         if (canModify) {
-            inv.setItem(SLOT_EXT_1H,  buildExtend( 3_600_000L,       "+1 Hour",  Material.LIME_DYE));
-            inv.setItem(SLOT_EXT_1D,  buildExtend( 86_400_000L,      "+1 Day",   Material.LIME_DYE));
-            inv.setItem(SLOT_EXT_7D,  buildExtend( 604_800_000L,     "+7 Days",  Material.GREEN_DYE));
-            inv.setItem(SLOT_EXT_30D, buildExtend(2_592_000_000L,   "+30 Days", Material.GREEN_DYE));
-            if (!p.isPermanent()) inv.setItem(SLOT_PERM, buildMakePerm());
+            inv.setItem(SLOT_EXT_1H, buildExtend("+1 Hour", Material.LIME_DYE));
+            inv.setItem(SLOT_EXT_1D, buildExtend("+1 Day", Material.LIME_DYE));
+            inv.setItem(SLOT_EXT_7D, buildExtend("+7 Days", Material.GREEN_DYE));
+            inv.setItem(SLOT_EXT_30D, buildExtend("+30 Days", Material.GREEN_DYE));
+            if (!p.isPermanent()) {
+                inv.setItem(SLOT_PERM, buildMakePerm());
+            }
         }
 
-        if (p.isActive()) inv.setItem(SLOT_REVOKE, buildRevoke());
+        if (p.isActive()) {
+            inv.setItem(SLOT_REVOKE, buildRevoke());
+        }
 
-        inv.setItem(SLOT_BACK, buildBack());
-
+        inv.setItem(SLOT_BACK, buildBack(plugin));
         viewer.openInventory(inv);
     }
 
     private static ItemStack buildSkull(Punishment p) {
         ItemStack skull = new ItemStack(Material.PLAYER_HEAD);
-        SkullMeta meta  = (SkullMeta) skull.getItemMeta();
+        SkullMeta meta = (SkullMeta) skull.getItemMeta();
         meta.setOwningPlayer(Bukkit.getOfflinePlayer(p.getPlayerUuid()));
-        meta.displayName(ChatUtils.colorizeGuiItemName("&f" + p.getPlayerName()));
-        meta.lore(ChatUtils.colorizeList(List.of("§7UUID: §8" + p.getPlayerUuid())));
+        meta.displayName(TextUtil.parseGuiItemName("&#F29348&l" + p.getPlayerName()));
+        meta.lore(TextUtil.parseGuiLoreList(List.of(
+                "&8Player",
+                "&7",
+                "&#F29348Information:",
+                "&fType: " + p.getType().getColor() + p.getType().getDisplay(),
+                "&fID: &#F29348" + p.getId()
+        )));
         skull.setItemMeta(meta);
         return skull;
     }
 
     private static ItemStack buildInfo(Punishment p) {
-        ItemStack item = new ItemStack(Material.PAPER);
-        ItemMeta  meta = item.getItemMeta();
-        meta.displayName(ChatUtils.colorizeGuiItemName("&fPunishment Info"));
-        List<String> lore = new ArrayList<>();
-        lore.add("§8┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄");
-        lore.add("§8▸ §7Ticket ID:  §b" + p.getId());
-        lore.add("§8▸ §7Type:       " + p.getType().label());
-        lore.add("§8▸ §7Issued:     §f" + p.getFormattedIssuedAt());
-        lore.add("§8▸ §7Expires:    " + p.getFormattedExpiresAt());
-        lore.add("§8▸ §7Remaining:  " + p.getFormattedRemaining());
-        lore.add("§8┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄");
-        meta.lore(ChatUtils.colorizeList(lore));
-        item.setItemMeta(meta);
-        return item;
+        return labeledItem(Material.PAPER, "&#F29348&lDetails", List.of(
+                "&8Punishment",
+                "&7",
+                "&#F29348Information:",
+                "&fIdentifier: &#F29348" + p.getId(),
+                "&fIssued: &7" + p.getFormattedIssuedAt(),
+                "&fExpires: &7" + p.getFormattedExpiresAt(),
+                "&fRemaining: &7" + p.getFormattedRemaining()
+        ));
     }
 
     private static ItemStack buildBadge(Punishment p) {
         ItemStack item = new ItemStack(p.getType().getBadge());
-        ItemMeta  meta = item.getItemMeta();
-        meta.displayName(ChatUtils.colorizeGuiItemName(p.getType().label()));
+        ItemMeta meta = item.getItemMeta();
+        meta.displayName(TextUtil.parseGuiItemName(p.getType().getColor() + "&l" + p.getType().getDisplay()));
+        meta.lore(TextUtil.parseGuiLoreList(List.of(
+                "&8Type",
+                "&7",
+                "&#F29348Information:",
+                "&f" + p.getType().getDisplay() + " punishment"
+        )));
         item.setItemMeta(meta);
         return item;
     }
 
     private static ItemStack buildStatus(Punishment p) {
         boolean active = p.isActive() && !p.isExpired();
-        Material mat   = active ? Material.LIME_CONCRETE : Material.RED_CONCRETE;
-        String   name  = active ? "&a&lACTIVE" : "&c&lINACTIVE";
-        ItemStack item = new ItemStack(mat);
-        ItemMeta  meta = item.getItemMeta();
-        meta.displayName(ChatUtils.colorizeGuiItemName(name));
-        item.setItemMeta(meta);
-        return item;
+        Material mat = active ? Material.LIME_DYE : Material.GRAY_DYE;
+        String name = active ? "&#55FF55&lActive" : "&#888888&lInactive";
+        return labeledItem(mat, name, List.of(
+                "&8Status",
+                "&7",
+                "&#F29348Information:",
+                active ? "&fThis punishment is currently active." : "&fThis punishment is no longer active."
+        ));
     }
 
     private static ItemStack buildInfoCompact(Punishment p) {
-        ItemStack item = new ItemStack(Material.PAPER);
-        ItemMeta meta = item.getItemMeta();
-        meta.displayName(ChatUtils.colorizeGuiItemName("&fPunishment Details"));
-        meta.lore(ChatUtils.colorizeList(List.of(
-                "&7Type: &f" + p.getType().getDisplay(),
-                "&7Reason: &f" + p.getReason(),
-                "&7Staff: &f" + p.getStaffName(),
-                "&7ID: &b" + p.getId()
-        )));
-        item.setItemMeta(meta);
-        return item;
+        return labeledItem(Material.PAPER, "&#F29348&lDetails", List.of(
+                "&8Punishment",
+                "&7",
+                "&#F29348Information:",
+                "&fReason: &7" + p.getReason(),
+                "&fStaff: &7" + p.getStaffName(),
+                "&fID: &#F29348" + p.getId()
+        ));
     }
 
     private static ItemStack buildStatusCompact(Punishment p) {
-        ItemStack item = new ItemStack(p.isActive() && !p.isExpired() ? Material.LIME_DYE : Material.GRAY_DYE);
-        ItemMeta meta = item.getItemMeta();
-        meta.displayName(ChatUtils.colorizeGuiItemName((p.isActive() && !p.isExpired() ? "&aActive" : "&8Inactive")));
-        meta.lore(ChatUtils.colorizeList(List.of(
-                "&7Issued: &f" + p.getFormattedIssuedAt(),
-                "&7Expires: &f" + p.getFormattedExpiresAt()
-        )));
-        item.setItemMeta(meta);
-        return item;
+        boolean active = p.isActive() && !p.isExpired();
+        return labeledItem(active ? Material.LIME_DYE : Material.GRAY_DYE,
+                active ? "&#55FF55&lActive" : "&#888888&lInactive",
+                List.of(
+                        "&8Status",
+                        "&7",
+                        "&#F29348Information:",
+                        "&fIssued: &7" + p.getFormattedIssuedAt(),
+                        "&fExpires: &7" + p.getFormattedExpiresAt()
+                ));
     }
 
     private static ItemStack buildStaffInfo(Punishment p) {
-        ItemStack item = new ItemStack(Material.SHIELD);
-        ItemMeta  meta = item.getItemMeta();
-        meta.displayName(ChatUtils.colorizeGuiItemName("&7Issued By"));
-        List<String> lore = new ArrayList<>();
-        lore.add("§8▸ §7Name: §f" + p.getStaffName());
-        lore.add("§8▸ §7UUID: §8" + p.getStaffUuid());
-        meta.lore(ChatUtils.colorizeList(lore));
-        item.setItemMeta(meta);
-        return item;
+        return labeledItem(Material.SHIELD, "&#F29348&lStaff", List.of(
+                "&8Staff",
+                "&7",
+                "&#F29348Information:",
+                "&fName: &7" + p.getStaffName(),
+                "&fUUID: &8" + p.getStaffUuid()
+        ));
     }
 
     private static ItemStack buildReason(Punishment p) {
-        ItemStack item = new ItemStack(Material.WRITABLE_BOOK);
-        ItemMeta  meta = item.getItemMeta();
-        meta.displayName(ChatUtils.colorizeGuiItemName("&eReason"));
-        meta.lore(ChatUtils.colorizeList(List.of("§f" + p.getReason())));
-        item.setItemMeta(meta);
-        return item;
+        return labeledItem(Material.WRITABLE_BOOK, "&#F29348&lReason", List.of(
+                "&8Reason",
+                "&7",
+                "&#F29348Information:",
+                "&f" + p.getReason()
+        ));
     }
 
     private static ItemStack buildNotesBtn(Punishment p) {
-        ItemStack item = new ItemStack(Material.FEATHER);
-        ItemMeta  meta = item.getItemMeta();
         int count = p.getNotes().size();
-        meta.displayName(ChatUtils.colorizeGuiItemName("&eNotes &8(" + count + ")"));
         List<String> lore = new ArrayList<>();
+        lore.add("&8Notes");
+        lore.add("&7");
+        lore.add("&#F29348Information:");
         if (count == 0) {
-            lore.add("§8No notes yet.");
+            lore.add("&fNo notes yet.");
         } else {
-            int show = Math.min(count, 5);
+            int show = Math.min(count, 4);
             for (int i = count - 1; i >= count - show; i--) {
-                lore.add("§8▸ §7" + p.getNotes().get(i));
+                lore.add("&7- " + p.getNotes().get(i));
             }
-            if (count > 5) lore.add("§8...and §7" + (count - 5) + " §8more.");
+            if (count > 4) {
+                lore.add("&7...and " + (count - 4) + " more.");
+            }
         }
-        lore.add("");
-        lore.add("§7Left-click §8» §fAdd a note (chat)");
-        meta.lore(ChatUtils.colorizeList(lore));
-        item.setItemMeta(meta);
-        return item;
+        lore.add("&7");
+        lore.add(TextUtil.guiClickLine("to add a note"));
+        return labeledItem(Material.FEATHER, "&#F29348&lNotes &8(" + count + ")", lore);
     }
 
-    private static ItemStack buildExtend(long ms, String label, Material mat) {
-        ItemStack item = new ItemStack(mat);
-        ItemMeta  meta = item.getItemMeta();
-        meta.displayName(ChatUtils.colorizeGuiItemName("&a" + label));
-        meta.lore(ChatUtils.colorizeList(List.of("§7Extends the punishment by §f" + label + "§7.")));
-        item.setItemMeta(meta);
-
-        return item;
+    private static ItemStack buildExtend(String label, Material mat) {
+        return labeledItem(mat, "&#55FF55&l" + label, List.of(
+                "&8Extend",
+                "&7",
+                "&#55FF55Information:",
+                "&fAdds " + label.replace("+", "") + " to this punishment.",
+                "&7",
+                TextUtil.guiClickLine("to extend")
+        ));
     }
 
     private static ItemStack buildMakePerm() {
-        ItemStack item = new ItemStack(Material.NETHER_STAR);
-        ItemMeta  meta = item.getItemMeta();
-        meta.displayName(ChatUtils.colorizeGuiItemName("&c&lMake Permanent"));
-        meta.lore(ChatUtils.colorizeList(List.of(
-                "§7Removes the expiry date.",
-                "§cThis cannot be undone (use Revoke instead).")));
-        item.setItemMeta(meta);
-        return item;
+        return labeledItem(Material.NETHER_STAR, "&#FF5555&lMake Permanent", List.of(
+                "&8Permanent",
+                "&7",
+                "&#FF5555Information:",
+                "&fRemoves the expiry date.",
+                "&fUse revoke instead to undo.",
+                "&7",
+                TextUtil.guiClickLine("to make permanent")
+        ));
     }
 
     private static ItemStack buildRevoke() {
-        ItemStack item = new ItemStack(Material.TNT);
-        ItemMeta  meta = item.getItemMeta();
-        meta.displayName(ChatUtils.colorizeGuiItemName("&c&lRevoke Punishment"));
-        meta.lore(ChatUtils.colorizeList(List.of(
-                "§7Immediately deactivates this punishment.",
-                "§eRight-click to confirm.")));
-        item.setItemMeta(meta);
-        return item;
+        return labeledItem(Material.TNT, "&#FF5555&lRevoke", List.of(
+                "&8Revoke",
+                "&7",
+                "&#FF5555Information:",
+                "&fImmediately deactivates this punishment.",
+                "&7",
+                "&#FF5555▶ &#FF5555&l&nRIGHT-CLICK&r &#FF5555to confirm"
+        ));
     }
 
-    private static ItemStack buildBack() {
-        ItemStack item = new ItemStack(Material.ARROW);
-        ItemMeta  meta = item.getItemMeta();
-        meta.displayName(ChatUtils.colorizeGuiItemName("&7« Back to List"));
-        item.setItemMeta(meta);
-        return item;
+    private static ItemStack buildBack(RarUtils plugin) {
+        return GuiCloseItems.build(plugin);
     }
 
-    private static ItemStack buildHistoryBack() {
-        ItemStack item = new ItemStack(Material.BARRIER);
+    private static ItemStack buildBackCompact(RarUtils plugin) {
+        ItemStack item = GuiCloseItems.build(plugin);
         ItemMeta meta = item.getItemMeta();
-        meta.displayName(ChatUtils.colorizeGuiItemName("&cReturn"));
-        meta.lore(ChatUtils.colorizeList(List.of("&7Back to history list")));
-        item.setItemMeta(meta);
+        if (meta != null) {
+            meta.displayName(TextUtil.parseGuiItemName("&#FF5555&lBack"));
+            meta.lore(TextUtil.parseGuiLoreList(List.of(
+                    "&8Back",
+                    "&7",
+                    "&#FF5555Information:",
+                    "&fReturn to the history list.",
+                    "&7",
+                    TextUtil.guiClickLine("to go back")
+            )));
+            item.setItemMeta(meta);
+        }
         return item;
     }
 
-    private static ItemStack sep(Material mat) {
+    private static ItemStack labeledItem(Material mat, String name, List<String> lore) {
         ItemStack item = new ItemStack(mat);
-        ItemMeta  meta = item.getItemMeta();
-        meta.displayName(ChatUtils.colorizeGuiItemName(" "));
+        ItemMeta meta = item.getItemMeta();
+        meta.displayName(TextUtil.parseGuiItemName(name));
+        meta.lore(TextUtil.parseGuiLoreList(lore));
         item.setItemMeta(meta);
         return item;
     }

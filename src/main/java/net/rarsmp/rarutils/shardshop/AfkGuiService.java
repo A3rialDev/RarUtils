@@ -48,7 +48,7 @@ public final class AfkGuiService {
 
         AfkHolder holder = new AfkHolder(safePage);
         int size = config.getInt("gui.size", 54);
-        Inventory inventory = Bukkit.createInventory(holder, size, TextUtil.parse(titleRaw));
+        Inventory inventory = Bukkit.createInventory(holder, size, TextUtil.parseGuiTitle(titleRaw));
         holder.bind(inventory);
 
         applyFillers(inventory);

@@ -1,8 +1,11 @@
 package net.rarsmp.rarutils.home;
 
 import net.rarsmp.rarutils.RarUtils;
+import net.rarsmp.rarutils.home.HomeNameUtil;
+import net.rarsmp.rarutils.util.GuiUtil;
 import net.rarsmp.rarutils.util.MessageUtil;
 import net.rarsmp.rarutils.util.SoundUtil;
+import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -46,7 +49,9 @@ public final class HomeGuiListener implements Listener {
             return;
         }
         event.setCancelled(true);
-        SoundUtil.play(player, plugin.getHomesConfig(), "gui-click");
+        if (!GuiUtil.hasTopInventoryItem(event)) {
+            return;
+        }
 
         if (holder.getType() == HomeHolder.GuiType.MAIN) {
             handleMainClick(player, holder, event.getRawSlot(), event.getClick());
@@ -117,15 +122,19 @@ public final class HomeGuiListener implements Listener {
             SoundUtil.play(player, plugin.getHomesConfig(), "fail");
             return;
         }
-        String newName = "Home " + (homeService.getHomeCount(player.getUniqueId()) + 1);
+        FileConfiguration homesConfig = plugin.getHomesConfig();
+        String accent = homesConfig.getString("accent", "&#FF8C42");
+        int next = homeService.getHomeCount(player.getUniqueId()) + 1;
+        String newName = HomeNameUtil.defaultName(next, accent);
         if (homeService.getHomeCount(player.getUniqueId()) >= homeService.getPlayerLimit(player)) {
-            MessageUtil.sendFeature(player, plugin.getHomesConfig(), "max-homes");
+            MessageUtil.sendFeature(player, homesConfig, "max-homes");
             SoundUtil.play(player, plugin.getHomesConfig(), "fail");
             return;
         }
         homeService.setHome(player, newName).thenRun(() ->
                 plugin.getServer().getScheduler().runTask(plugin, () -> {
-                    MessageUtil.sendFeature(player, plugin.getHomesConfig(), "home-set", "{name}", newName);
+                    MessageUtil.sendFeature(player, homesConfig, "home-set", "{name}",
+                            HomeNameUtil.forMessage(newName, accent));
                     SoundUtil.play(player, plugin.getHomesConfig(), "success");
                     plugin.getHomeGuiService().openMain(player);
                 }));
@@ -188,14 +197,31 @@ public final class HomeGuiListener implements Listener {
                 plugin.getHomeGuiService().openMain(player);
                 return;
             }
-            if (plugin.getHomeService().hasHome(player.getUniqueId(), message)) {
-                MessageUtil.sendFeature(player, plugin.getHomesConfig(), "name-taken", "{name}", message);
+            FileConfiguration homesConfig = plugin.getHomesConfig();
+            String accent = homesConfig.getString("accent", "&#FF8C42");
+            String newName = HomeNameUtil.withHomePrefix(message, accent);
+            var homeService = plugin.getHomeService();
+            if (HomeNameUtil.isBlank(newName)) {
+                MessageUtil.sendFeature(player, homesConfig, "name-empty");
                 plugin.getHomeGuiService().openMain(player);
                 return;
             }
-            plugin.getHomeService().renameHome(player.getUniqueId(), oldName, message).thenRun(() ->
+            int maxLen = homesConfig.getInt("settings.max-name-length", 32);
+            if (HomeNameUtil.exceedsPlainLength(newName, maxLen)) {
+                MessageUtil.sendFeature(player, homesConfig, "name-too-long", "{max}", String.valueOf(maxLen));
+                plugin.getHomeGuiService().openMain(player);
+                return;
+            }
+            if (HomeNameUtil.nameTaken(homeService.getHomeNames(player.getUniqueId()), newName, oldName)) {
+                MessageUtil.sendFeature(player, homesConfig, "name-taken", "{name}",
+                        HomeNameUtil.forMessage(newName, accent));
+                plugin.getHomeGuiService().openMain(player);
+                return;
+            }
+            homeService.renameHome(player.getUniqueId(), oldName, newName).thenRun(() ->
                     plugin.getServer().getScheduler().runTask(plugin, () -> {
-                        MessageUtil.sendFeature(player, plugin.getHomesConfig(), "renamed", "{name}", message);
+                        MessageUtil.sendFeature(player, homesConfig, "renamed", "{name}",
+                                HomeNameUtil.forMessage(newName, accent));
                         plugin.getHomeGuiService().openMain(player);
                     }));
         });

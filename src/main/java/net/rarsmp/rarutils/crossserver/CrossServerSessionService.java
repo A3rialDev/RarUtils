@@ -114,6 +114,18 @@ public final class CrossServerSessionService {
         return Optional.of(presence.server());
     }
 
+    public Optional<String> findMovingTarget(UUID uuid) {
+        RedisService redis = plugin.getRedisService();
+        if (redis == null || !redis.isConnected()) {
+            return Optional.empty();
+        }
+        String moving = redis.get(MOVING_PREFIX + uuid);
+        if (moving == null || moving.isBlank()) {
+            return Optional.empty();
+        }
+        return Optional.of(moving.trim());
+    }
+
     public boolean shouldBlockDuplicateLogin(UUID uuid, String targetServer) {
         Optional<String> active = findActiveSession(uuid);
         if (active.isEmpty()) {

@@ -1,29 +1,36 @@
 # RarUtils — /spawn teleport GUI
 
-prefix: '&#20e3b2&lSPAWN &#888888▶'
+prefix: '&#FF8900&lSPAWN &7▶'
 
 sounds:
   volume: 1.0
   pitch: 1.2
   gui-click:
-    sound: BLOCK_WOODEN_BUTTON_CLICK_OFF
+    sound: UI_BUTTON_CLICK
     volume: 0.7
     pitch: 0.7
-  countdown-tick: BLOCK_NOTE_BLOCK_PLING
+  countdown-tick:
+    sound: ENTITY_ENDERMAN_TELEPORT
+    volume: 1.0
+    pitch: 1.0
   teleport-success: ENTITY_ENDERMAN_TELEPORT
-  teleport-cancel: ENTITY_VILLAGER_NO
-  already-teleporting: ENTITY_VILLAGER_NO
+  teleport-cancel:
+    sound: ENTITY_VILLAGER_NO
+    pitch: 1.0
+  already-teleporting:
+    sound: ENTITY_VILLAGER_NO
+    pitch: 1.0
 
 messages:
   countdown:
     delivery: ACTIONBAR
-    message: '{prefix} &7Teleporting in &#20e3b2{seconds}&#20e3b2s'
+    message: '&7Teleporting in &#FF8900{seconds}s'
   cancel-moved:
     delivery: BOTH
-    message: '{prefix} &cTeleport cancelled. You moved.'
+    message: '{prefix} &cTeleport cancelled because you moved'
   success:
     delivery: BOTH
-    message: '{prefix} &7Successfully teleported to spawn'
+    message: '{prefix} &7Teleported successfully'
   already-teleporting:
     delivery: CHAT
     message: '{prefix} &cYou are already teleporting.'
@@ -32,10 +39,10 @@ messages:
     message: '{prefix} &cPlease wait &f{seconds}s &cbefore using spawn again'
   falling:
     delivery: BOTH
-    message: '{prefix} &cYou cannot teleport while falling.'
+    message: '{prefix} &cYou cannot teleport while falling'
   spawn-full:
     delivery: BOTH
-    message: '{prefix} &cThat spawn area is full.'
+    message: '{prefix} &cThat spawn area is full'
   spawn-not-found:
     delivery: CHAT
     message: '{prefix} &#FF5555Spawn &#FFFFFF{spawn} &#FF5555does not exist.'
@@ -46,17 +53,29 @@ messages:
     delivery: CHAT
     message: '{prefix} &#AAAAAAUsage: &#20e3b2/spawn gui &#FFFFFF<on|off>'
   gui-enabled:
-    delivery: BOTH
-    message: '{prefix} &#55FF55Spawn GUI enabled. &#AAAAAA/spawn &#FFFFFFwill open the menu.'
+    delivery: CHAT
+    message: '{prefix} &#b5ff00Enabled'
   gui-disabled:
-    delivery: BOTH
-    message: '{prefix} &#FF5555Spawn GUI disabled. &#AAAAAA/spawn &#FFFFFFwill teleport directly.'
+    delivery: CHAT
+    message: '{prefix} &#FF5555Disabled'
   gui-status-on:
     delivery: CHAT
-    message: '{prefix} &#AAAAAASpawn GUI is &#55FF55enabled&#AAAAAA. Use &#20e3b2/spawn gui off &#AAAAAAto disable.'
+    message: '{prefix} &#AAAAAASpawn GUI is &#b5ff00enabled&#AAAAAA. Use &#20e3b2/spawn gui off &#AAAAAAto disable.'
   gui-status-off:
     delivery: CHAT
     message: '{prefix} &#AAAAAASpawn GUI is &#FF5555disabled&#AAAAAA. Use &#20e3b2/spawn gui on &#AAAAAAto enable.'
+  spawn-set:
+    delivery: BOTH
+    message: '{prefix} &#b5ff00Spawn &#FFFFFF{name} &#b5ff00set in &#FFFFFF{world}&#b5ff00.'
+  spawn-invalid-name:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Invalid spawn name.'
+  spawn-removed:
+    delivery: BOTH
+    message: '{prefix} &#b5ff00Spawn &#FFFFFF{name} &#b5ff00removed.'
+  usage-setspawn-remove:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAUsage: &#20e3b2/spawn remove &#FFFFFF<name> &#888888| &#20e3b2/setspawn remove &#FFFFFF<name>'
   player-only:
     delivery: CHAT
     message: '{prefix} &cOnly players can use this command.'
@@ -68,6 +87,15 @@ teleport:
   countdown: 5
   cooldown: 10
   open-gui-on-command: false
+
+join:
+  # When true, every rejoin teleports to default-spawn (first join always does).
+  teleport-on-rejoin: false
+  # If a player rejoins within this many minutes of quitting, keep their last logout spot.
+  rejoin-grace-minutes: 10
+  delay-ticks: 1
+
+default-spawn: '1'
 
 gui:
   title: '&8Spawn &7({page}/{pages})'

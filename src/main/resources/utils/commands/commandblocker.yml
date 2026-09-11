@@ -3,9 +3,9 @@
 
 unknown-command:
   enabled: true
-  delivery: BOTH
-  prefix: '&#aa0e0e&lERROR &#888888▶'
-  message: '{prefix} &cSorry, this command doesn''t exist'
+  delivery: CHAT
+  prefix: '&#E22F2F&lERROR &#888888▶'
+  message: '{prefix} &#E22F2FSorry, this command doesn''t exist'
   sound: ENTITY_VILLAGER_NO
   volume: 1.0
   pitch: 1.0
@@ -14,16 +14,23 @@ command-blocker:
   enabled: true
   delivery: BOTH
   bypass-permission: rarutils.commandblocker.bypass
-  prefix: '&#ff5555&lERROR &#888888▶'
-  message: '{prefix} &fYou cannot use this command'
+  # Deopped staff keep player commands only unless they hold this permission (default: op)
+  staff-command-permission: rarutils.staff.commands
+  player-tier-groups:
+    - default
+    - member
+    - vip
+    - media
+  prefix: '&#FF0000&lERROR &#888888▶'
+  message: '{prefix} &cYou cannot use this command'
   sound: ENTITY_VILLAGER_NO
   volume: 1.0
   pitch: 1.0
 
-# Always allowed for every player (basic vanilla + public plugin commands)
-always-allowed:
+# Public player commands — tab visibility, command blocker, and no LuckPerms node required.
+player-commands: &player-commands
   - help
-  - ?
+  - '?'
   - list
   - me
   - msg
@@ -42,50 +49,152 @@ always-allowed:
   - spawn
   - afk
   - shards
+  - gems
   - home
+  - homes
+  - sethome
+  - delhome
   - tpa
+  - tpahere
   - tpaccept
-  - tpdeny
+  - tpadeny
+  - tpacancel
+  - tpauto
   - rules
   - discord
+  - dc
   - store
+  - ranks
+  - buy
   - media
   - links
+  - website
   - settings
-  - tpauto
+  - language
+  - lang
+  - voicechat
+  - vcterms
+  - hidechat
+  - scoreboard
+  - sb
+  - togglemsg
+  - scramble
+  - hide
+  - nightvision
+  - nv
+  - tags
+  - tagshop
+  - shardshop
+  - gemshop
+  - chatcolors
+  - chatcolor
+  - cc
+  - quests
+  - rewards
+  - freerewards
+  - freeshards
+  - freegems
+  - freemoney
+  - market
+  - leaderboards
+  - lb
+  - rtp
+  - rtpqueue
+  - wildtp
+  - profile
+  - stats
+  - statistics
+  - playtime
+  - shop
+  - sell
+  - worth
+  - money
+  - balance
+  - bal
+  - pay
+  - warps
+  - warp
+  - guide
+  - coinflip
+  - duel
+  - draw
+  - spectate
+  - leave
+  - queue
+  - bounties
+  - bounty
+  - team
+  - kit
+  - kits
+  - crates
+  - ping
+  - lobby
+  - events
+  - rarutilsdismissstatus
+
+always-allowed: *player-commands
+
+# LuckPerms-safe permission nodes for basic player commands (members keep access even if LP negates the node)
+player-permissions:
+  - rarutils.msg
+  - rarutils.msg.block
+  - rarutils.findplayer
+  - rarutils.whereami
+  - rarutils.spawn
+  - rarutils.afk
+  - rarutils.shards
+  - rarutils.shardshop
+  - rarutils.tags
+  - rarutils.chatcolors
+  - rarutils.quests
+  - rarutils.rewards
+  - rarutils.freemoney
+  - rarutils.market
+  - rarutils.warp
+  - rarutils.warps
+  - rarutils.home
+  - rarutils.home.set
+  - rarutils.home.delete
+  - rarutils.homes
+  - rarutils.tpa
+  - rarutils.tpahere
+  - rarutils.tpaccept
+  - rarutils.tpadeny
+  - rarutils.tpacancel
+  - rarutils.tpauto
+  - rarutils.settings
+  - rarutils.rtp
+  - rarutils.rtpqueue
+  - rarutils.sell
+  - rarutils.worth
+  - rarutils.money
+  - rarutils.pay
+  - rarutils.shop
+  - rarutils.guide
+  - rarutils.coinflip
+  - rarutils.bounties
+  - rarutils.team
+  - rarutils.duel
+  - rarutils.kit
+  - rarutils.crates.use
+  - rarutils.ping
+  - rarutils.profile
+  - rarutils.stats
+  - rarutils.playtime
+  - rarutils.leaderboards
+  - rarutils.api
+  - rarutils.matchreplay
 
 # LuckPerms groups — players get commands from every group they inherit
 groups:
   default:
-    commands:
-      - help
-      - spawn
-      - afk
-      - shards
-      - home
-      - tpa
-      - tpaccept
-      - tpdeny
-      - rules
-      - discord
-      - store
-      - media
-      - links
-      - settings
-      - tpauto
-      - msg
-      - tell
-      - w
-      - whisper
-      - reply
-      - r
-      - findplayer
-      - whereami
-      - block
-      - bblock
-      - ignore
-      - unblock
-      - unignore
+    commands: *player-commands
+  member:
+    commands: *player-commands
+  vip:
+    commands: *player-commands
+  media:
+    commands: *player-commands
   staff:
     commands:
       - tp
@@ -96,10 +205,88 @@ groups:
       - spectator
       - survival
       - staffhistory
+      - monitor
       - invsee
       - invrollback
       - alts
       - vanish
+      - sfmode
+      - chathistory
+      - chatmonitor
+      - staffchat
+      - adminchat
+      - staffsettings
+      - setafk
+      - unsetafk
+      - setwarp
+      - delwarp
+      - servermove
+  helper:
+    commands:
+      - tp
+      - gmc
+      - gms
+      - gmsp
+      - creative
+      - spectator
+      - survival
+      - staffhistory
+      - monitor
+      - invsee
+      - invrollback
+      - alts
+      - vanish
+      - sfmode
+      - chathistory
+      - chatmonitor
+      - staffchat
+      - staffsettings
+      - setafk
+      - unsetafk
+      - setwarp
+      - delwarp
+  mod:
+    commands:
+      - tp
+      - gmc
+      - gms
+      - gmsp
+      - creative
+      - spectator
+      - survival
+      - staffhistory
+      - monitor
+      - invsee
+      - invrollback
+      - alts
+      - vanish
+      - sfmode
+      - chathistory
+      - chatmonitor
+      - staffchat
+      - adminchat
+      - staffsettings
+      - setafk
+      - unsetafk
+      - setwarp
+      - delwarp
+      - servermove
+  srmod:
+    commands:
+      - tp
+      - gmc
+      - gms
+      - gmsp
+      - creative
+      - spectator
+      - survival
+      - staffhistory
+      - monitor
+      - invsee
+      - invrollback
+      - alts
+      - vanish
+      - sfmode
       - chathistory
       - chatmonitor
       - staffchat
@@ -112,6 +299,9 @@ groups:
       - hadmin
       - setafk
       - unsetafk
+      - setwarp
+      - delwarp
+      - servermove
   admin:
     commands:
       - '*'

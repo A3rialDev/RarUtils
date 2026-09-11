@@ -41,7 +41,7 @@ public final class WorthGuiService {
                 .replace("{page}", String.valueOf(safePage + 1))
                 .replace("{pages}", String.valueOf(totalPages))
                 .replace("{search}", searchLabel);
-        Inventory inventory = Bukkit.createInventory(holder, size, TextUtil.parse(titleRaw));
+        Inventory inventory = Bukkit.createInventory(holder, size, TextUtil.parseGuiTitle(titleRaw));
         holder.bind(inventory);
 
         ItemStack filler = pane(Material.BLACK_STAINED_GLASS_PANE);

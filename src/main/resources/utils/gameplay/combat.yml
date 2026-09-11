@@ -5,12 +5,12 @@ prefix: '&#ff3333&lCOMBAT &#888888▶'
 combat:
   duration-seconds: 15
   bypass-permission: rarutils.combat.bypass
-  actionbar: '&#ff3333🗡 Combat: {time}'
+  actionbar: '&#FF0000🗡 &fCombat: &#FF0000{time}'
   update-interval-ticks: 10
   combat-log:
     enabled: true
     drop-loot: true
-    broadcast: '{prefix} &c{player} &7combat logged!'
+    broadcast: ''
 
 item-cooldowns:
   enabled: true
@@ -31,3 +31,42 @@ item-cooldowns:
     chorus_fruit:
       material: CHORUS_FRUIT
       cooldown-seconds: 5
+
+safe-zone-barrier:
+  enabled: true
+  render-distance: 32
+  update-interval-ticks: 5
+  block-material: RED_STAINED_GLASS
+  message-cooldown-seconds: 2
+
+# Blocks end crystal / respawn anchor crystal PvP.
+anti-crystal-pvp:
+  enabled: true
+  block-end-crystals: true
+  block-respawn-anchors: true
+  bypass-permission: rarutils.combat.crystal.bypass
+  message-cooldown-seconds: 2
+  prefix: '&#b347ff&lCRYSTAL &#888888▶'
+  messages:
+    blocked:
+      delivery: ACTIONBAR
+      message: '{prefix} &#FF5555You cannot use end crystals'
+    anchor-blocked:
+      delivery: ACTIONBAR
+      message: '{prefix} &#FF5555You cannot use respawn anchors'
+  sounds:
+    blocked:
+      sound: ENTITY_VILLAGER_NO
+      volume: 1.0
+      pitch: 1.0
+
+sounds:
+  safe-zone-blocked:
+    sound: ENTITY_VILLAGER_NO
+    volume: 1.0
+    pitch: 1.0
+
+messages:
+  safe-zone-blocked:
+    delivery: ACTIONBAR
+    message: '{prefix} &#FF5555You cannot enter safe zones while in combat'

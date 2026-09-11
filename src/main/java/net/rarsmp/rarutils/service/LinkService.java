@@ -37,36 +37,46 @@ public final class LinkService {
 
 
     public void sendDiscord(Player player) {
-
-        sendLink(player, "discord");
-
+        sendLink(player, "discord", false);
     }
-
-
 
     public void sendStore(Player player) {
-
-        sendLink(player, "store");
-
+        sendLink(player, "store", false);
     }
 
+    public void sendRanks(Player player) {
+        sendLink(player, "ranks", false);
+    }
 
+    public void sendWebsite(Player player) {
+        sendLink(player, "website", false);
+    }
+
+    public void broadcastLink(String type) {
+        for (Player player : plugin.getServer().getOnlinePlayers()) {
+            sendLink(player, type, true);
+        }
+    }
 
     public void sendLink(Player player, String type) {
+        sendLink(player, type, false);
+    }
 
+    private void sendLink(Player player, String type, boolean announcement) {
+        if (announcement && plugin.getPlayerSettingsService() != null
+                && !plugin.getPlayerSettingsService().getBooleanOrDefault(player, "announcement-notifications", true)) {
+            return;
+        }
         FileConfiguration guis = plugin.getLinksConfig();
-
-
-
         SoundUtil.play(player, guis, "link");
 
-
-
-        Component actionBar = TextUtil.parse(guis.getString("chat-messages.actionbar.link-sent", "&7Link sent in chat"));
-
-        player.sendActionBar(actionBar);
-
-
+        if (!announcement) {
+            String actionBarKey = "chat-messages.actionbar." + type + "-link-sent";
+            String fallback = guis.getString("chat-messages.actionbar.link-sent", "&7Link sent in chat");
+            String actionBarRaw = guis.getString(actionBarKey, fallback);
+            Component actionBar = TextUtil.parse(actionBarRaw);
+            player.sendActionBar(actionBar);
+        }
 
         String link = guis.getString("links." + type, "");
 

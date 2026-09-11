@@ -1,8 +1,11 @@
 package net.rarsmp.rarutils.home.command;
 
 import net.rarsmp.rarutils.home.Home;
+import net.rarsmp.rarutils.home.HomeNameUtil;
 import net.rarsmp.rarutils.RarUtils;
 import net.rarsmp.rarutils.util.MessageUtil;
+import net.rarsmp.rarutils.util.PlayerCommandAccess;
+import net.rarsmp.rarutils.util.TabCompleteUtil;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -30,7 +33,7 @@ public final class HomeCommand implements CommandExecutor, TabCompleter {
             MessageUtil.sendFeature(sender, plugin.getHomesConfig(), "player-only");
             return true;
         }
-        if (!player.hasPermission("rarutils.home")) {
+        if (!PlayerCommandAccess.canUse(player, plugin, "rarutils.home", "home")) {
             MessageUtil.sendFeature(player, plugin.getHomesConfig(), "no-permission");
             return true;
         }
@@ -70,12 +73,16 @@ public final class HomeCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String alias, @NotNull String[] args) {
-        if (!(sender instanceof Player player) || args.length != 1) {
+        if (!(sender instanceof Player player)) {
             return Collections.emptyList();
         }
-        String prefix = args[0].toLowerCase(Locale.ROOT);
+        if (args.length > 1) {
+            return Collections.emptyList();
+        }
+        String prefix = TabCompleteUtil.arg(args, 0).toLowerCase(Locale.ROOT);
         List<String> suggestions = plugin.getHomeService().getHomeNames(player.getUniqueId()).stream()
-                .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(prefix))
+                .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(prefix)
+                        || HomeNameUtil.plain(name).toLowerCase(Locale.ROOT).startsWith(prefix))
                 .toList();
         if (suggestions.isEmpty() && prefix.matches("\\d*")) {
             int limit = plugin.getHomeService().getPlayerLimit(player);

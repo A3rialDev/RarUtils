@@ -1,14 +1,20 @@
 # RarUtils — command cooldowns (same delay for every listed command)
 
 enabled: true
-cooldown-seconds: 3
+cooldown-seconds: 1
+# When true, every command is cooldown-protected (not only the list below).
+all-commands: true
+# When true, using any command starts a cooldown for all of them.
+shared-cooldown: true
 bypass-permission: rarutils.commandcooldown.bypass
-delivery: ACTIONBAR
-prefix: '&#aa0e0e&lERROR &#888888▶'
-message: '{prefix} &#FF5555Please wait &#FFFFFF{time} &#FF5555before using this again'
+time-color: '&#FFB347'
+actionbar-message: '&cPlease slow down on commands'
+chat-message: '&cPlease wait {time-color}{time}&c seconds to do this again.'
 sound: ENTITY_VILLAGER_NO
 volume: 1.0
 pitch: 1.0
+
+excluded-commands: []
 
 commands:
   - gtp
@@ -16,11 +22,18 @@ commands:
   - tp
   - ping
   - discord
+  - dc
   - store
+  - ranks
+  - buy
+  - ranks
+  - buy
   - media
   - links
+  - website
   - rules
   - vanish
+  - sfmode
   - gmc
   - gms
   - gmsp

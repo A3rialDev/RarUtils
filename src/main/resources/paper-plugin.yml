@@ -1,0 +1,62 @@
+name: RarUtils
+
+version: '1.0.0'
+
+main: net.rarsmp.rarutils.RarUtils
+
+api-version: '1.21'
+
+bootstrapper: net.rarsmp.rarutils.bootstrap.RarUtilsBootstrap
+
+dependencies:
+
+  server:
+
+    packetevents:
+
+      load: BEFORE
+
+      required: false
+
+      join-classpath: true
+
+    ViaVersion:
+
+      load: BEFORE
+
+      required: false
+
+      join-classpath: true
+
+    ProtocolLib:
+
+      load: BEFORE
+
+      required: false
+
+      join-classpath: true
+
+    PlaceholderAPI:
+
+      load: BEFORE
+
+      required: false
+
+      join-classpath: true
+
+    voicechat:
+
+      load: BEFORE
+
+      required: false
+
+      join-classpath: true
+
+    voicechat:
+
+      load: BEFORE
+
+      required: false
+
+      join-classpath: true
+

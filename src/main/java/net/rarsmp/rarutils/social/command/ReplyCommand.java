@@ -2,6 +2,7 @@ package net.rarsmp.rarutils.social.command;
 
 import net.rarsmp.rarutils.RarUtils;
 import net.rarsmp.rarutils.util.MessageUtil;
+import net.rarsmp.rarutils.util.PlayerCommandAccess;
 import net.rarsmp.rarutils.util.SoundUtil;
 import net.rarsmp.rarutils.util.TextUtil;
 import org.bukkit.Bukkit;
@@ -25,7 +26,7 @@ public final class ReplyCommand implements CommandExecutor {
             MessageUtil.sendFeature(sender, plugin.getSocialConfig(), "player-only");
             return true;
         }
-        if (!player.hasPermission("rarutils.msg")) {
+        if (!PlayerCommandAccess.canUse(player, plugin, "rarutils.msg", label)) {
             MessageUtil.sendFeature(player, plugin.getSocialConfig(), "no-permission");
             return true;
         }
@@ -54,7 +55,7 @@ public final class ReplyCommand implements CommandExecutor {
             return true;
         }
 
-        MsgCommand.deliver(plugin, player, target, message);
+        MsgCommand.deliver(plugin, player, target, message, true);
         return true;
     }
 }

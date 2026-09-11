@@ -31,6 +31,28 @@ public final class ConfigLoader {
         } catch (IOException exception) {
             plugin.getLogger().log(Level.WARNING, "Could not load defaults for " + resourcePath, exception);
         }
+        if (plugin.getThemeService() != null) {
+            return plugin.getThemeService().apply(resourcePath, config);
+        }
+        return config;
+    }
+
+    /** Loads config without applying the orange theme (used for theme.yml itself). */
+    public static FileConfiguration loadUnthemed(RarUtils plugin, String resourcePath) {
+        File file = new File(plugin.getDataFolder(), resourcePath);
+        if (!file.exists()) {
+            plugin.saveResource(resourcePath, false);
+        }
+        FileConfiguration config = YamlConfiguration.loadConfiguration(file);
+        try (InputStream stream = plugin.getResource(resourcePath)) {
+            if (stream != null) {
+                YamlConfiguration defaults = YamlConfiguration.loadConfiguration(
+                        new InputStreamReader(stream, StandardCharsets.UTF_8));
+                config.setDefaults(defaults);
+            }
+        } catch (IOException exception) {
+            plugin.getLogger().log(Level.WARNING, "Could not load defaults for " + resourcePath, exception);
+        }
         return config;
     }
 }

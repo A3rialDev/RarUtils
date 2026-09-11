@@ -1,4 +1,4 @@
-# RarUtils — /admin settings GUI for staff preferences
+# RarUtils — /adminsettings GUI for admin bypass preferences
 
 prefix: '&#FF0000&lADMIN &#888888▶'
 
@@ -9,32 +9,65 @@ sounds:
   pitch: 1.2
 
 messages:
-  punishment-bypass-enabled:
+  anticheat-bypass-enabled:
     delivery: ACTIONBAR
-    message: '{prefix} &#55FF55Punishment bypass &#55FF55enabled'
-  punishment-bypass-disabled:
+    message: '{prefix} &#FFFFFF{feature} &#b5ff00has been enabled'
+  anticheat-bypass-disabled:
     delivery: ACTIONBAR
-    message: '{prefix} &#FF5555Punishment bypass &#FF5555disabled'
-  mute-bypass-enabled:
+    message: '{prefix} &#FFFFFF{feature} &#FF5555has been disabled'
+  chat-filter-bypass-enabled:
     delivery: ACTIONBAR
-    message: '{prefix} &#55FF55Mute bypass &#55FF55enabled'
-  mute-bypass-disabled:
+    message: '{prefix} &#FFFFFF{feature} &#b5ff00has been enabled'
+  chat-filter-bypass-disabled:
     delivery: ACTIONBAR
-    message: '{prefix} &#FF5555Mute bypass &#FF5555disabled'
+    message: '{prefix} &#FFFFFF{feature} &#FF5555has been disabled'
+  voice-filter-bypass-enabled:
+    delivery: ACTIONBAR
+    message: '{prefix} &#FFFFFF{feature} &#b5ff00has been enabled'
+  voice-filter-bypass-disabled:
+    delivery: ACTIONBAR
+    message: '{prefix} &#FFFFFF{feature} &#FF5555has been disabled'
+  guard-bypass-enabled:
+    delivery: ACTIONBAR
+    message: '{prefix} &#FFFFFF{feature} &#b5ff00has been enabled'
+  guard-bypass-disabled:
+    delivery: ACTIONBAR
+    message: '{prefix} &#FFFFFF{feature} &#FF5555has been disabled'
+  combat-bypass-enabled:
+    delivery: ACTIONBAR
+    message: '{prefix} &#FFFFFF{feature} &#b5ff00has been enabled'
+  combat-bypass-disabled:
+    delivery: ACTIONBAR
+    message: '{prefix} &#FFFFFF{feature} &#FF5555has been disabled'
+  teleport-bypass-enabled:
+    delivery: ACTIONBAR
+    message: '{prefix} &#FFFFFF{feature} &#b5ff00has been enabled'
+  teleport-bypass-disabled:
+    delivery: ACTIONBAR
+    message: '{prefix} &#FFFFFF{feature} &#FF5555has been disabled'
 
 gui:
-  title: '&8Admin Settings &7({page}/{pages})'
-  size: 54
+  title: '&8Admin Settings'
+  single-page-title: '&8Admin Settings'
+  size: 27
   settings-slots:
     - 10
     - 11
+    - 12
+    - 13
+    - 14
+    - 15
   pages:
-    - punishment-bypass
-    - mute-bypass
+    - anticheat-bypass
+    - chat-filter-bypass
+    - voice-filter-bypass
+    - guard-bypass
+    - combat-bypass
+    - teleport-bypass
 
   controls:
     previous-page:
-      slot: 45
+      slot: 18
       material: ARROW
       name: '&#FF0000&lPrevious Page'
       lore:
@@ -42,22 +75,22 @@ gui:
         - '&7'
         - '&#FF0000Information:'
         - '&fGo to the previous page'
-        - '&fView other settings'
         - '&7'
         - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to go back'
     information:
-      slot: 49
+      slot: 22
       material: BOOK
       name: '&#FF0000&lInformation'
       lore:
         - '&8Admin Settings'
         - '&7'
         - '&#FF0000Information:'
-        - '&fAdmin-only preferences'
-        - '&fToggle features on or off'
-        - '&fClick the dye below each setting'
+        - '&fAdmin-only bypass toggles'
+        - '&fUse when testing or building'
+        - '&7'
+        - '&fClick a setting to enable or disable it'
     next-page:
-      slot: 53
+      slot: 26
       material: ARROW
       name: '&#FF0000&lNext Page'
       lore:
@@ -65,97 +98,147 @@ gui:
         - '&7'
         - '&#FF0000Information:'
         - '&fGo to the next page'
-        - '&fView other settings'
         - '&7'
         - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to continue'
 
 settings:
-  punishment-bypass:
-    status-offset: 9
+  anticheat-bypass:
     enabled:
-      material: SHIELD
-      name: '&#FF0000&lPunishment Bypass'
+      material: NETHERITE_CHESTPLATE
+      name: '&#FF0000&lAnticheat Bypass'
       lore:
         - '&8Admin Settings'
         - '&7'
         - '&#FFFF00Information:'
-        - '&#FFFFFFYou are immune to punishments'
-        - '&#FFFFFFDisable with the dye below'
+        - '&#FFFFFFAnticheat ignores your movement'
+        - '&#888888Fly, creative, and tp without flags'
         - '&7'
-        - '&#55FF55▶ &fStatus: &#55FF55Enabled'
+        - '&#b5ff00▶ &fStatus: &#b5ff00Enabled'
     disabled:
-      material: SHIELD
-      name: '&#FF0000&lPunishment Bypass'
+      material: NETHERITE_CHESTPLATE
+      name: '&#FF0000&lAnticheat Bypass'
       lore:
         - '&8Admin Settings'
         - '&7'
         - '&#FFFF00Information:'
-        - '&#FFFFFFPunishments can apply to you'
-        - '&#FFFFFFEnable with the dye below to become immune'
+        - '&#FFFFFFAnticheat checks you normally'
+        - '&#888888Useful to test your own detections'
         - '&7'
-        - '&#FF0055▶ &fStatus: &#FF0055Disabled'
-    status-on:
-      material: LIME_DYE
-      name: '&#55FF55&lEnabled'
-      lore:
-        - '&8Status'
-        - '&7'
-        - '&#55FF55Information:'
-        - '&fYou bypass bans, mutes, kicks, and warns'
-        - '&7'
-        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
-    status-off:
-      material: GRAY_DYE
-      name: '&#888888&lDisabled'
-      lore:
-        - '&8Status'
-        - '&7'
-        - '&#888888Information:'
-        - '&fYou can be punished normally'
-        - '&7'
-        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
+        - '&#FF5555▶ &fStatus: &#FF5555Disabled'
 
-  mute-bypass:
-    status-offset: 9
+  chat-filter-bypass:
     enabled:
-      material: BELL
-      name: '&#FF0000&lMute Bypass'
+      material: WRITABLE_BOOK
+      name: '&#FF0000&lChat Filter Bypass'
       lore:
         - '&8Admin Settings'
         - '&7'
         - '&#FFFF00Information:'
-        - '&#FFFFFFChat mutes do not apply to you'
-        - '&#FFFFFFDisable with the dye below'
+        - '&#FFFFFFYour chat ignores the filter'
+        - '&#888888Swears and blocked words pass through'
         - '&7'
-        - '&#55FF55▶ &fStatus: &#55FF55Enabled'
+        - '&#b5ff00▶ &fStatus: &#b5ff00Enabled'
     disabled:
-      material: BELL
-      name: '&#FF0000&lMute Bypass'
+      material: WRITABLE_BOOK
+      name: '&#FF0000&lChat Filter Bypass'
       lore:
         - '&8Admin Settings'
         - '&7'
         - '&#FFFF00Information:'
-        - '&#FFFFFFChat mutes apply to you normally'
-        - '&#FFFFFFEnable with the dye below'
+        - '&#FFFFFFChat filter applies to you normally'
         - '&7'
-        - '&#FF0055▶ &fStatus: &#FF0055Disabled'
-    status-on:
-      material: LIME_DYE
-      name: '&#55FF55&lEnabled'
+        - '&#FF5555▶ &fStatus: &#FF5555Disabled'
+
+  voice-filter-bypass:
+    enabled:
+      material: GOAT_HORN
+      name: '&#FF0000&lVoice Filter Bypass'
       lore:
-        - '&8Status'
+        - '&8Admin Settings'
         - '&7'
-        - '&#55FF55Information:'
-        - '&fYou ignore chat mutes'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFVoice moderation ignores you'
+        - '&#888888Swear filter and AI checks are off'
         - '&7'
-        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to disable'
-    status-off:
-      material: GRAY_DYE
-      name: '&#888888&lDisabled'
+        - '&#b5ff00▶ &fStatus: &#b5ff00Enabled'
+    disabled:
+      material: GOAT_HORN
+      name: '&#FF0000&lVoice Filter Bypass'
       lore:
-        - '&8Status'
+        - '&8Admin Settings'
         - '&7'
-        - '&#888888Information:'
-        - '&fChat mutes apply to you'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFVoice moderation applies to you'
+        - '&#888888Same swear strikes as normal players'
         - '&7'
-        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to enable'
+        - '&#FF5555▶ &fStatus: &#FF5555Disabled'
+
+  guard-bypass:
+    enabled:
+      material: GOLDEN_AXE
+      name: '&#FF0000&lGuard Bypass'
+      lore:
+        - '&8Admin Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFIgnore region build & PvP rules'
+        - '&#888888Break blocks and fight in guarded zones'
+        - '&7'
+        - '&#b5ff00▶ &fStatus: &#b5ff00Enabled'
+    disabled:
+      material: GOLDEN_AXE
+      name: '&#FF0000&lGuard Bypass'
+      lore:
+        - '&8Admin Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFGuard regions apply to you normally'
+        - '&#888888Same rules as regular players'
+        - '&7'
+        - '&#FF5555▶ &fStatus: &#FF5555Disabled'
+
+  combat-bypass:
+    enabled:
+      material: DIAMOND_SWORD
+      name: '&#FF0000&lCombat Bypass'
+      lore:
+        - '&8Admin Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFSkip combat tag & item cooldowns'
+        - '&#888888Pearl, gapple, and PvP timers ignored'
+        - '&7'
+        - '&#b5ff00▶ &fStatus: &#b5ff00Enabled'
+    disabled:
+      material: DIAMOND_SWORD
+      name: '&#FF0000&lCombat Bypass'
+      lore:
+        - '&8Admin Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFCombat rules apply to you normally'
+        - '&7'
+        - '&#FF5555▶ &fStatus: &#FF5555Disabled'
+
+  teleport-bypass:
+    enabled:
+      material: ENDER_PEARL
+      name: '&#FF0000&lTeleport Bypass'
+      lore:
+        - '&8Admin Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFSkip teleport countdowns'
+        - '&#888888TPA, home, and warp delays are instant'
+        - '&7'
+        - '&#b5ff00▶ &fStatus: &#b5ff00Enabled'
+    disabled:
+      material: ENDER_PEARL
+      name: '&#FF0000&lTeleport Bypass'
+      lore:
+        - '&8Admin Settings'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&#FFFFFFTeleport countdowns apply normally'
+        - '&7'
+        - '&#FF5555▶ &fStatus: &#FF5555Disabled'

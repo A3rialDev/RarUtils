@@ -2,6 +2,7 @@ package net.rarsmp.rarutils.gui;
 
 import net.kyori.adventure.text.Component;
 import net.rarsmp.rarutils.RarUtils;
+import net.rarsmp.rarutils.language.LanguageRenderContext;
 import net.rarsmp.rarutils.util.TextUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -51,34 +52,34 @@ public final class GuiService {
     }
 
     private void openItemGui(Player player, FileConfiguration config, String path, GuiHolder holder) {
-        int size = config.getInt(path + ".size", 27);
-        Component title = TextUtil.parse(config.getString(path + ".title", "&8Menu"));
-        Inventory inventory = Bukkit.createInventory(holder, size, title);
+        LanguageRenderContext.withViewer(player, () -> {
+            int size = config.getInt(path + ".size", 27);
+            Component title = TextUtil.parseGuiTitle(config.getString(path + ".title", "Menu"));
+            Inventory inventory = Bukkit.createInventory(holder, size, title);
 
-        applyBlackFillers(inventory);
-
-        ConfigurationSection items = config.getConfigurationSection(path + ".items");
-        if (items != null) {
-            for (String key : items.getKeys(false)) {
-                ConfigurationSection itemSection = items.getConfigurationSection(key);
-                if (itemSection == null) {
-                    continue;
-                }
-                int slot = itemSection.getInt("slot", -1);
-                if (slot >= 0 && slot < size) {
-                    inventory.setItem(slot, buildItem(itemSection));
+            // /media keeps its CLICK-to-apply lines in the item-name color instead of the
+            // plugin-wide yellow.
+            boolean keepClickColors = "media-gui".equals(path);
+            ConfigurationSection items = config.getConfigurationSection(path + ".items");
+            if (items != null) {
+                for (String key : items.getKeys(false)) {
+                    ConfigurationSection itemSection = items.getConfigurationSection(key);
+                    if (itemSection == null) {
+                        continue;
+                    }
+                    int slot = itemSection.getInt("slot", -1);
+                    if (slot >= 0 && slot < size) {
+                        inventory.setItem(slot, buildItem(itemSection, keepClickColors));
+                    }
                 }
             }
-        }
 
-        player.openInventory(inventory);
+            player.openInventory(inventory);
+        });
     }
 
     private void applyBlackFillers(Inventory inventory) {
-        ItemStack filler = pane(Material.BLACK_STAINED_GLASS_PANE);
-        for (int i = 0; i < inventory.getSize(); i++) {
-            inventory.setItem(i, filler);
-        }
+        net.rarsmp.rarutils.util.GuiUtil.fillAll(inventory, pane(Material.BLACK_STAINED_GLASS_PANE));
     }
 
     private ItemStack pane(Material material) {
@@ -91,7 +92,7 @@ public final class GuiService {
         return stack;
     }
 
-    private ItemStack buildItem(ConfigurationSection section) {
+    private ItemStack buildItem(ConfigurationSection section, boolean keepClickColors) {
         Material material = Material.matchMaterial(section.getString("material", "STONE"));
         if (material == null) {
             material = Material.STONE;
@@ -104,7 +105,7 @@ public final class GuiService {
         meta.displayName(TextUtil.parseGuiItemName(section.getString("name", "")));
         List<String> loreLines = section.getStringList("lore");
         if (!loreLines.isEmpty()) {
-            meta.lore(TextUtil.parseGuiLoreList(loreLines));
+            meta.lore(TextUtil.parseGuiLoreList(loreLines, keepClickColors));
         }
         if (material == Material.PLAYER_HEAD && meta instanceof SkullMeta skullMeta) {
             applySkullTexture(skullMeta, section.getString("texture"));

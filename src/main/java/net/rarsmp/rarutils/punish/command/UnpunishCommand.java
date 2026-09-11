@@ -40,8 +40,20 @@ public class UnpunishCommand implements CommandExecutor, TabCompleter {
         OfflinePlayer target = Bukkit.getOfflinePlayer(args[0]);
         String name = target.getName() != null ? target.getName() : args[0];
 
-        Punishment active = plugin.getPunishmentManager()
-                .getActivePunishment(target.getUniqueId(), type);
+        Punishment active = null;
+        Punishment byIdentifier = plugin.getPunishmentManager().findByIdentifier(args[0]);
+        if (byIdentifier != null && byIdentifier.isActive() && !byIdentifier.isExpired()
+                && plugin.getPunishmentManager().matchesCheckType(byIdentifier, type)) {
+            active = byIdentifier;
+        }
+        if (active == null) {
+            active = type == PunishType.BAN
+                    ? plugin.getPunishmentManager().getActiveBan(target.getUniqueId())
+                    : plugin.getPunishmentManager().getActivePunishment(target.getUniqueId(), type);
+        }
+        if (active == null) {
+            active = plugin.getPunishmentManager().getActivePunishmentByName(name, type);
+        }
         if (active == null) {
             sender.sendMessage(plugin.getPunishMessageService().getComponent(
                     type == PunishType.BAN ? "check.ban-not" : "check.mute-not",

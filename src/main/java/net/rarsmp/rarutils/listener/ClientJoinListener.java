@@ -38,6 +38,7 @@ public final class ClientJoinListener implements Listener {
             }
             String client = resolveClientBrand(joined, config);
             notifyStaff(joined, client, config);
+            notifyStaffJoin(joined);
         }, delay);
     }
 
@@ -92,8 +93,48 @@ public final class ClientJoinListener implements Listener {
             if (!canNotify(viewer, permissions)) {
                 continue;
             }
+            if (!wantsClientJoinAlerts(viewer)) {
+                continue;
+            }
             MessageUtil.send(viewer, body, delivery);
         }
+    }
+
+    private void notifyStaffJoin(Player joined) {
+        if (!joined.hasPermission("rarutils.punish.use")) {
+            return;
+        }
+        String prefix = TextUtil.normalizePrefix(plugin.getStaffSettingsConfig().getString(
+                "prefix", "&#2ba9fb&lSTAFF &#888888▶"));
+        String body = prefix + " &#55FF55" + joined.getName() + " &#AAAAAAjoined the server";
+        for (Player viewer : Bukkit.getOnlinePlayers()) {
+            if (viewer.equals(joined)) {
+                continue;
+            }
+            if (!viewer.hasPermission("rarutils.punish.use")) {
+                continue;
+            }
+            if (!wantsStaffJoinAlerts(viewer)) {
+                continue;
+            }
+            MessageUtil.send(viewer, body, MessageDelivery.CHAT);
+        }
+    }
+
+    private boolean wantsClientJoinAlerts(Player viewer) {
+        if (!plugin.getFeatureManager().isEnabled("staffsettings")
+                || plugin.getStaffSettingsService() == null) {
+            return true;
+        }
+        return plugin.getStaffSettingsService().wantsAlert(viewer, "client-join-alerts");
+    }
+
+    private boolean wantsStaffJoinAlerts(Player viewer) {
+        if (!plugin.getFeatureManager().isEnabled("staffsettings")
+                || plugin.getStaffSettingsService() == null) {
+            return true;
+        }
+        return plugin.getStaffSettingsService().wantsAlert(viewer, "staff-join-alerts");
     }
 
     private boolean canNotify(Player viewer, List<String> permissions) {

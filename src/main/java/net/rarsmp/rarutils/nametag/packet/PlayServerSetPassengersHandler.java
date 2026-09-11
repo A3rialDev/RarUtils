@@ -18,6 +18,10 @@ public class PlayServerSetPassengersHandler {
 
         if (nameTagEntity == null) return;
 
+        if (nameTagEntity.isPassengerHidden()) {
+            return;
+        }
+
         // If the packet doesn't already contain our entity
         boolean containsNameTagPassenger = false;
         for (final int passengerId : packet.getPassengers()) {

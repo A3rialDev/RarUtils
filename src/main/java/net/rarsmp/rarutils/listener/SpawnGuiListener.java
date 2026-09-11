@@ -3,6 +3,7 @@ package net.rarsmp.rarutils.listener;
 import net.rarsmp.rarutils.RarUtils;
 import net.rarsmp.rarutils.spawn.SpawnHolder;
 import net.rarsmp.rarutils.spawn.SpawnPoint;
+import net.rarsmp.rarutils.util.GuiUtil;
 import net.rarsmp.rarutils.util.MessageUtil;
 import net.rarsmp.rarutils.util.SoundUtil;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -34,6 +35,9 @@ public final class SpawnGuiListener implements Listener {
             return;
         }
         event.setCancelled(true);
+        if (!GuiUtil.hasTopInventoryItem(event)) {
+            return;
+        }
 
         FileConfiguration config = plugin.getSpawnConfig();
         int slot = event.getSlot();
@@ -42,8 +46,6 @@ public final class SpawnGuiListener implements Listener {
         int nextSlot = plugin.getSpawnGuiService().controlSlot("next-page", 50);
         int mainSlot = plugin.getSpawnGuiService().mainSlot();
         String pointId = plugin.getSpawnGuiService().pointIdForPage(holder.page());
-
-        SoundUtil.play(player, config, "gui-click");
 
         if (slot == previousSlot && holder.page() > 0) {
             plugin.getSpawnGuiService().open(player, holder.page() - 1);

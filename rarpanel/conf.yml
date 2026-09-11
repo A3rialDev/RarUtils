@@ -1,0 +1,18 @@
+info:
+  name: 'RarPanel'
+  identifier: 'rarpanel'
+  description: 'RarSMP panel polish — smooth animations, refined interactions and client-side theme options.'
+  version: '1.1.0'
+  target: 'beta-2026-05'
+  author: 'RarSMP'
+  icon: 'icon.png'
+  website: 'https://apply.rarsmp.com'
+
+admin:
+  view: 'admin/view.blade.php'
+
+dashboard:
+  wrapper: 'wrapper.blade.php'
+
+data:
+  public: 'public'

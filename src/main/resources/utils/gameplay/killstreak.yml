@@ -1,0 +1,11 @@
+# RarUtils — PvP killstreak milestones (every N kills without dying)
+
+enabled: true
+milestone-interval: 10
+
+prefix: '&#E11B34&lKILLSTREAK &#888888▶ &#FF0000🗡'
+
+messages:
+  milestone:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{player} &#E11B34got a &#FF0000{streak} &#E11B34kill streak!'

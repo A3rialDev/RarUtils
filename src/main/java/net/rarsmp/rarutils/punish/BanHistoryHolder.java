@@ -11,6 +11,8 @@ public class BanHistoryHolder implements InventoryHolder {
     public final String     playerName;
     public final PunishType type;
     public       int        page;
+    public       String     search;
+    public       PunishHistorySort sort;
     public final UUID       returnChatTargetUuid;
     public final String     returnChatTargetName;
     public final int        returnChatPage;
@@ -20,6 +22,8 @@ public class BanHistoryHolder implements InventoryHolder {
         this.playerName = playerName;
         this.type       = type;
         this.page       = 0;
+        this.search     = null;
+        this.sort       = PunishHistorySort.NEWEST;
         this.returnChatTargetUuid = null;
         this.returnChatTargetName = null;
         this.returnChatPage = 0;
@@ -31,6 +35,8 @@ public class BanHistoryHolder implements InventoryHolder {
         this.playerName = playerName;
         this.type       = type;
         this.page       = 0;
+        this.search     = null;
+        this.sort       = PunishHistorySort.NEWEST;
         this.returnChatTargetUuid = returnChatTargetUuid;
         this.returnChatTargetName = returnChatTargetName;
         this.returnChatPage = Math.max(0, returnChatPage);

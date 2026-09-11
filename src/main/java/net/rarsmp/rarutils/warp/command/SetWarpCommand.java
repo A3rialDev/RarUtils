@@ -3,6 +3,7 @@ package net.rarsmp.rarutils.warp.command;
 import net.rarsmp.rarutils.RarUtils;
 import net.rarsmp.rarutils.util.MessageUtil;
 import net.rarsmp.rarutils.warp.Warp;
+import net.rarsmp.rarutils.warp.WarpShortcutListener;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -33,7 +34,7 @@ public final class SetWarpCommand implements CommandExecutor, TabCompleter {
             return true;
         }
         if (!player.hasPermission("rarutils.warp.set")) {
-            MessageUtil.sendFeature(player, plugin.getWarpsConfig(), "no-permission");
+            MessageUtil.sendFeature(player, plugin.getWarpsConfig(), "no-permission-set");
             return true;
         }
         if (args.length != 1) {
@@ -43,6 +44,10 @@ public final class SetWarpCommand implements CommandExecutor, TabCompleter {
         String name = args[0].toLowerCase(Locale.ROOT);
         if (!VALID_NAME.matcher(name).matches()) {
             MessageUtil.sendFeature(player, plugin.getWarpsConfig(), "invalid-name");
+            return true;
+        }
+        if (WarpShortcutListener.commandLabelTaken(name)) {
+            MessageUtil.sendFeature(player, plugin.getWarpsConfig(), "reserved-name", "{warp}", name);
             return true;
         }
 

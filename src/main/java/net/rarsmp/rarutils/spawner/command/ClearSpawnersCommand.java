@@ -34,7 +34,7 @@ public final class ClearSpawnersCommand implements CommandExecutor, TabCompleter
             MessageUtil.sendFeature(player, plugin.getSpawnersConfig(), "no-permission");
             return true;
         }
-        if (args.length != 1 || !args[0].equalsIgnoreCase("all")) {
+        if (args.length != 1 || (!args[0].equalsIgnoreCase("remove") && !args[0].equalsIgnoreCase("all"))) {
             MessageUtil.sendFeature(player, plugin.getSpawnersConfig(), "clear-usage");
             return true;
         }
@@ -59,7 +59,7 @@ public final class ClearSpawnersCommand implements CommandExecutor, TabCompleter
             return Collections.emptyList();
         }
         if (args.length == 1) {
-            return List.of("all");
+            return List.of("remove", "all");
         }
         return Collections.emptyList();
     }

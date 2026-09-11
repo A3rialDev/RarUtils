@@ -1,0 +1,41 @@
+gui.title: '&8Language'
+gui.selected-lore: '&#b5ff00✔ Currently selected'
+gui.click-lore: '&#FFFF00▶ Click to select'
+gui.current-name: '&#55AAFF&lYour Language'
+gui.info-name: '&#55AAFF&lLanguages'
+gui.info-lore: '&#FFFFFFPick your preferred language'
+
+dialog.current: '&#55AAFFCurrent: &#FFFFFF{language}'
+dialog.body-line: '{text}'
+
+language-gui.selected: Selected
+language-name.en: English
+language-name.es: Español
+language-name.fr: Français
+language-name.de: Deutsch
+language-name.it: Italiano
+language-name.pt: Português
+language-name.pt_br: Português (Brasil)
+language-name.nl: Nederlands
+language-name.pl: Polski
+language-name.ru: Русский
+language-name.uk: Українська
+language-name.cs: Čeština
+language-name.hu: Magyar
+language-name.ro: Română
+language-name.fi: Suomi
+language-name.sv: Svenska
+language-name.no: Norsk
+language-name.da: Dansk
+language-name.el: Ελληνικά
+language-name.tr: Türkçe
+language-name.ar: العربية
+language-name.he: עברית
+language-name.ja: 日本語
+language-name.ko: 한국어
+language-name.zh_cn: 简体中文
+language-name.zh_tw: 繁體中文
+language-name.th: ไทย
+language-name.vi: Tiếng Việt
+language-name.id: Bahasa Indonesia
+language-name.hi: हिन्दी

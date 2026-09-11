@@ -29,7 +29,7 @@ public final class DelWarpCommand implements CommandExecutor, TabCompleter {
             return true;
         }
         if (!player.hasPermission("rarutils.warp.delete")) {
-            MessageUtil.sendFeature(player, plugin.getWarpsConfig(), "no-permission");
+            MessageUtil.sendFeature(player, plugin.getWarpsConfig(), "no-permission-delete");
             return true;
         }
         if (args.length != 1) {

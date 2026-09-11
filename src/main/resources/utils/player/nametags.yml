@@ -11,14 +11,41 @@ defaults:
   # How often should we refresh tags (in milliseconds)
   # Do not go lower than 50ms (1 tick) or clients may be kicked.
   refresh-every: 500
-  # Lines of text to display.
+  # Line 1: LuckPerms prefix + name color + player name + suffix
+  # Line 2: separator
+  # Line 2: kills + team name (same team display as scoreboard)
+  #
+  # Placeholders:
+  #   {prefix} {suffix} {player} {name_color} {prefix_color}
+  #   {kills} {kills_icon} {kills_icon_color} {kills_color}
+  #   {team_name} {team_icon} {team_icon_color} {team_color}
+  #   {tag} — equipped shardshop tag, same format as chat
+  #   {separator} {separator_line}
+  #   PlaceholderAPI: %luckperms_prefix%, %rarutils_team_name%, etc.
   text:
-    - "&f%player_name%"
-  background: '#80000000'
+    - '{prefix}<reset>{name_color}{player}{suffix}'
+    - '{kills_icon_color}{kills_icon} {kills_color}{kills} {team_icon_color}{team_icon} {team_color}{team_name}'
+  name-color-fallback: '&#FFFFFF'
+  separator-line: ''
+  kills-icon: '🗡'
+  team-icon: '👥'
+  money-icon: '$'
+  # Combat actionbar uses &#FF0000 for the sword emoji
+  kills-icon-color: '&#FF0000'
+  kills-color: '&#FF0000'
+  team-icon-color: '&#55AAFF'
+  team-color: '&#55AAFF'
+  team-no-team: 'No Team'
+  money-color: '&#b5ff00'
+  separator: ' '
+  money-formatted: false
+  background: '#40000000'
+  # Vanilla-style semi-transparent nameplate (0x40 alpha). text-shadow stays on below.
   # Billboard display type.
   # You can choose 'center', 'vertical' or 'horizontal
   billboard: center
   text-shadow: true
+  # Drop shadow is applied via the text display entity (text-shadow above), not MiniMessage tags.
   # Visual display range.
   # You can specify range in blocks or use 'default'
   # which will use the server's simulation distance.
@@ -31,8 +58,9 @@ defaults:
   # Higher values will allow more text before wrapping
   # Default Minecraft text display width is 200
   line-width: 200
-  # Makes the text display see-through
-  see-through: false
+  # Vanilla-like visibility: show through blocks while standing; hide behind walls only when sneaking.
+  # Sneak wall occlusion is handled by sneak.occlusion-enabled (line-of-sight checks).
+  see-through: true
   # Controls the opacity of the text (0-255)
   text-opacity: 255
   # Fine-tune the position offset
@@ -57,6 +85,7 @@ defaults:
 show-self: false
 
 sneak:
+  # Slight opacity dim while sneaking (vanilla-style). Wall hiding uses occlusion below.
   enabled: true
   opacity: 70
   occlusion-enabled: true
@@ -76,11 +105,11 @@ sneak:
 groups:
   # e.g nametags.groups.vip
   vip:
-    background: gray
+    background: '#40000000'
   mvp:
-    background: green
+    background: '#40000000'
   staff:
-    background: red
+    background: '#40000000'
 
 # Formatting.
 # Select a formatter for your text, default is minimessage.
@@ -88,7 +117,7 @@ groups:
 # - minimessage
 # - legacy
 # - smart (Attempts to format legacy -> minimessage)
-formatter: legacy
+formatter: smart
 
 # Extra features
 # These will likely not work yet since they're experimental.

@@ -1,0 +1,8 @@
+# LimboBar — silent failover when game servers restart or go offline
+
+limbo-server: limbo
+
+# Game backends that should send players to limbo instead of disconnecting.
+monitored-servers:
+  - rarsmp
+  - dev

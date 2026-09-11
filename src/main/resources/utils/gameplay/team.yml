@@ -1,0 +1,505 @@
+# RarUtils — teams GUI, commands, and storage
+
+prefix: '&#55AAFF&lTEAM &7▶'
+
+chat:
+  prefix: '&#55AAFF&lTEAM &7▶'
+  format: '{prefix} &#55AAFF{team} &7| &f{player}&7: &f{message}'
+
+sounds:
+  open: UI_BUTTON_CLICK
+  ui-click: UI_BUTTON_CLICK
+  page-turn: ITEM_BOOK_PAGE_TURN
+  countdown-tick:
+    sound: ENTITY_ENDERMAN_TELEPORT
+    volume: 1.0
+    pitch: 1.0
+  teleport-success: ENTITY_ENDERMAN_TELEPORT
+  teleport-cancel:
+    sound: ENTITY_VILLAGER_NO
+    pitch: 1.0
+  fail:
+    sound: ENTITY_VILLAGER_NO
+    pitch: 1.0
+  volume: 1.0
+  pitch: 1.2
+
+teleport:
+  countdown: 5
+
+settings:
+  max-members: 10
+
+defaults:
+  no-team: 'None'
+
+help:
+  lines:
+    - '&#55AAFF&lTeams &#FFFFFF- Commands'
+    - '&#FFFFFF/team &#55AAFF- Open the team menu.'
+    - '&#FFFFFF/team create &#55AAFF- Create a team.'
+    - '&#FFFFFF/team invite <player> &#55AAFF- Invite a player to your team.'
+    - '&#FFFFFF/team invites &#55AAFF- View pending invites.'
+    - '&#FFFFFF/team join <team> &#55AAFF- Accept a team invite.'
+    - '&#FFFFFF/team chat <message> &#55AAFF- Send a message to your team.'
+    - '&#FFFFFF/team home &#55AAFF- Teleport to team home.'
+    - '&#FFFFFF/team sethome &#55AAFF- Set team home (owner).'
+    - '&#FFFFFF/team ec &#55AAFF- Open the team ender chest.'
+    - '&#FFFFFF/team pvp <on|off> &#55AAFF- Toggle team PvP (owner).'
+    - '&#FFFFFF/team leave &#55AAFF- Leave your team.'
+    - '&#FFFFFF/team disband &#55AAFF- Disband your team (owner).'
+
+messages:
+  usage:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAUsage: &#55AAFF/team &#888888<menu|create|invite|invites|join|chat|home|sethome|ec|pvp|leave|disband>'
+  player-only:
+    delivery: CHAT
+    message: '{prefix} &cOnly players can use this command.'
+  no-permission:
+    delivery: CHAT
+    message: '{prefix} &cYou do not have permission.'
+  name-empty:
+    delivery: BOTH
+    message: '{prefix} &cTeam name cannot be empty.'
+  name-length:
+    delivery: BOTH
+    message: '{prefix} &cTeam name must be 3-16 characters.'
+  name-chars:
+    delivery: BOTH
+    message: '{prefix} &cTeam name may only use letters, numbers, and underscores.'
+  name-colors:
+    delivery: BOTH
+    message: '{prefix} &cTeam names cannot contain color codes.'
+  name-taken:
+    delivery: BOTH
+    message: '{prefix} &cThat team name is already taken.'
+  name-blocked:
+    delivery: BOTH
+    message: '{prefix} &cThat team name is not allowed.'
+  already-in-team:
+    delivery: BOTH
+    message: '{prefix} &cYou are already in a team.'
+  not-in-team:
+    delivery: BOTH
+    message: '{prefix} &cYou are not in a team.'
+  not-owner:
+    delivery: BOTH
+    message: '{prefix} &cOnly the team owner can do that.'
+  team-created:
+    delivery: BOTH
+    message: '{prefix} &7Created team &#55AAFF{team}&7.'
+  team-created-broadcast:
+    delivery: CHAT
+    message: '{prefix} &#55AAFF{player} &7created team &#55AAFF{team}&7.'
+  invite-self:
+    delivery: BOTH
+    message: '{prefix} &cYou cannot invite yourself.'
+  invite-already-member:
+    delivery: BOTH
+    message: '{prefix} &cThat player is already in a team.'
+  invite-already-sent:
+    delivery: BOTH
+    message: '{prefix} &cThat player already has a pending invite.'
+  invite-sent:
+    delivery: BOTH
+    message: '{prefix} &7Invited &f{player} &7to &#55AAFF{team}&7.'
+  invite-received:
+    delivery: BOTH
+    message: '{prefix} &7You were invited to join &#55AAFF{team} &7by &f{player}&7.'
+  invite-not-found:
+    delivery: BOTH
+    message: '{prefix} &cNo invite found for that team.'
+  invite-declined:
+    delivery: BOTH
+    message: '{prefix} &7Invite declined.'
+  joined-team:
+    delivery: BOTH
+    message: '{prefix} &7You joined &#55AAFF{team}&7.'
+  member-joined-broadcast:
+    delivery: CHAT
+    message: '{prefix} &#55AAFF{player} &7joined your team.'
+  left-team:
+    delivery: BOTH
+    message: '{prefix} &7You left &#55AAFF{team}&7.'
+  member-left-broadcast:
+    delivery: CHAT
+    message: '{prefix} &#55AAFF{player} &7left your team.'
+  owner-cannot-leave:
+    delivery: BOTH
+    message: '{prefix} &cOwners must disband the team or transfer ownership first.'
+  team-disbanded:
+    delivery: BOTH
+    message: '{prefix} &7Disbanded team &#55AAFF{team}&7.'
+  member-kicked:
+    delivery: BOTH
+    message: '{prefix} &7Kicked &f{player}&7.'
+  kicked-from-team:
+    delivery: BOTH
+    message: '{prefix} &cYou were kicked from &#55AAFF{team}&7.'
+  member-kicked-broadcast:
+    delivery: CHAT
+    message: '{prefix} &#55AAFF{player} &7was kicked from your team.'
+  kick-invalid:
+    delivery: BOTH
+    message: '{prefix} &cYou cannot kick that player.'
+  owner-transferred:
+    delivery: BOTH
+    message: '{prefix} &7Transferred ownership to &f{player}&7.'
+  owner-transferred-broadcast:
+    delivery: CHAT
+    message: '{prefix} &#55AAFF{player} &7is now the team owner.'
+  transfer-invalid:
+    delivery: BOTH
+    message: '{prefix} &cYou cannot transfer ownership to that player.'
+  home-set:
+    delivery: BOTH
+    message: '{prefix} &7Team home set for &#55AAFF{team}&7.'
+  home-not-set:
+    delivery: BOTH
+    message: '{prefix} &cYour team does not have a home set.'
+  home-world-missing:
+    delivery: BOTH
+    message: '{prefix} &cTeam home world is not loaded.'
+  home-teleported:
+    delivery: BOTH
+    message: '{prefix} &7Teleported successfully.'
+  countdown:
+    delivery: ACTIONBAR
+    message: '&7Teleporting in &#FF8900{seconds}s'
+  cancel-moved:
+    delivery: BOTH
+    message: '{prefix} &cTeleport cancelled. You moved.'
+  falling:
+    delivery: BOTH
+    message: '{prefix} &cYou cannot teleport while falling.'
+  already-teleporting:
+    delivery: CHAT
+    message: '{prefix} &cYou are already teleporting.'
+  pvp-enabled:
+    delivery: BOTH
+    message: '{prefix} &#FFFFFF{feature} &#b5ff00has been enabled'
+  pvp-disabled:
+    delivery: BOTH
+    message: '{prefix} &#FFFFFF{feature} &#FF5555has been disabled'
+  cannot-edit-self:
+    delivery: CHAT
+    message: '{prefix} &cYou cannot edit yourself.'
+  cannot-edit-member:
+    delivery: CHAT
+    message: '{prefix} &cYou cannot edit this player.'
+  team-info:
+    delivery: BOTH
+    message: '{prefix} &#55AAFF{team} &7— &f{members} members, owner &a{owner}, PvP &f{pvp}, home &f{home}'
+  team-not-found:
+    delivery: BOTH
+    message: '{prefix} &cTeam not found.'
+  team-full:
+    delivery: BOTH
+    message: '{prefix} &cThat team is full. Max &f{max} &cmembers.'
+  player-not-found:
+    delivery: BOTH
+    message: '{prefix} &cPlayer not found.'
+  invite-usage:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAUsage: &#55AAFF/team invite &#888888<player>'
+  join-usage:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAUsage: &#55AAFF/team join &#888888<team>'
+  chat-usage:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAUsage: &#55AAFF/team chat &#888888<message>'
+  pvp-usage:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAUsage: &#55AAFF/team pvp &#888888<on|off>'
+  admin-usage:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAUsage: &#55AAFF/team admin info &#888888<player|team>'
+  admin-not-found:
+    delivery: BOTH
+    message: '{prefix} &cPlayer or team not found.'
+  admin-no-team:
+    delivery: BOTH
+    message: '{prefix} &f{player} &7is not in a team.'
+  admin-team-info:
+    delivery: BOTH
+    message: '{prefix} &f{player} &7is in team &#55AAFF{team} &7— &f{members} members, owner &a{owner}, PvP &f{pvp}, home &f{home}'
+
+gui:
+  colors:
+    accent: 55AAFF
+    online: b5ff00
+    offline: FF5555
+  no-team:
+    title: '&8Teams'
+    create-slot: 12
+    invites-slot: 14
+    create:
+      material: LIME_STAINED_GLASS_PANE
+      name: '&#55AAFF&lCreate Team'
+      lore:
+        - '&8Teams'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&fStart a new team'
+        - '&fand invite your friends'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to create'
+    invites:
+      material: BELL
+      name: '&#55AAFF&lTeam Invites'
+      lore:
+        - '&8Teams'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&fView invites you have received'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open'
+  invites:
+    title: '&8Team Invites {page}/{pages}'
+    outgoing-title: '&8Outgoing Invites {page}/{pages}'
+    content-slots: 36
+    prev-slot: 39
+    close-slot: 40
+    next-slot: 41
+    previous:
+      material: ARROW
+      name: '&#55AAFF&lPrevious Page'
+      lore:
+        - '&8Navigation'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&fGo to the previous page'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to go back'
+    close:
+      material: BARRIER
+      name: '&#55AAFF&lClose'
+      lore:
+        - '&8Navigation'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&fReturn to the team menu'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to close'
+    next:
+      material: ARROW
+      name: '&#55AAFF&lNext Page'
+      lore:
+        - '&8Navigation'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&fGo to the next page'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to continue'
+    entry-lore:
+      - '&8Invite'
+      - '&7'
+      - '&#FFFF00Information:'
+      - '&fTeam: &#55AAFF{team}'
+      - '&fFrom: &7{player}'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to accept'
+    outgoing-entry-lore:
+      - '&8Invite'
+      - '&7'
+      - '&#FFFF00Information:'
+      - '&fTeam: &#55AAFF{team}'
+      - '&fInvited: &7{player}'
+      - '&7'
+      - '&#FFFF00&lPending invite'
+  invite-confirm:
+    title: '&8Join {team}?'
+  main:
+    title: '&8Team'
+    content-slots: 45
+    owner-prefix: '&#FFD700★ '
+    close-slot: 45
+    pvp-slot: 47
+    sort-slot: 48
+    info-slot: 49
+    home-slot: 50
+    search-slot: 51
+    invites-slot: 53
+    member-lore:
+      - '&8Member'
+      - '&7'
+      - '&fPlayer: &#{status_color}● &f{player}'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to edit'
+    search:
+      material: OAK_SIGN
+      name: '&#55AAFF&lSearch'
+      lore:
+        - '&8Search'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&fFilter members by name'
+        - '&fCurrent: &#55AAFF{search}'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to search'
+    sort:
+      material: HOPPER
+      name: '&#55AAFF&lSort Members'
+    info:
+      material: BOOK
+      name: '&#55AAFF&lTeam Info'
+      lore:
+        - '&8Team'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&fTeam: &#55AAFF{team}'
+        - '&fLeader: &7{owner}'
+        - '&fMembers: &7{members}'
+        - '&#FFFFFFState: {pvp_state}'
+        - '&#FFFFFFHome: {home_state}'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to refresh'
+    home:
+      material: WHITE_BANNER
+      name: '&#55AAFF&lTeam &#55AAFF&lHome'
+      lore:
+        - '&8Home'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&fTeleport to your team home'
+        - '&7'
+        - '&#FFFFFFState: {home_state}'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to teleport'
+    pvp:
+      material: MACE
+      name: '&#55AAFF&lTeam PvP'
+      lore:
+        - '&8PvP'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&fToggle friendly fire'
+        - '&7'
+        - '&#FFFFFFState: {pvp_state}'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to toggle'
+    invites:
+      material: BELL
+      name: '&#55AAFF&lTeam Invites'
+      lore:
+        - '&8Invites'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&fView pending team invites'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open'
+    refresh:
+      material: EMERALD
+      name: '&#55AAFF&lRefresh'
+      lore:
+        - '&8Refresh'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&fReload team data'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to refresh'
+    close:
+      material: BARRIER
+      name: '&#55AAFF&lClose'
+      lore:
+        - '&8Close'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&fClose this menu'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to close'
+  member-edit:
+    title: '&8Edit {player}'
+    leader-slot: 12
+    kick-slot: 14
+    back-slot: 18
+    back:
+      material: ARROW
+      name: '&#55AAFF&lBack'
+      lore:
+        - '&8Navigation'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&fReturn to the team menu'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to go back'
+    kick:
+      material: BARRIER
+      name: '&#FF0000&lKick Member'
+      lore:
+        - '&8Member'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&fRemove &7{player} &ffrom the team'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to kick'
+    leader:
+      material: GOLDEN_HELMET
+      name: '&#55AAFF&lMake Leader'
+      lore:
+        - '&8Member'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&fTransfer ownership to &7{player}'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to transfer'
+  confirm:
+    cancel-slot: 11
+    confirm-slot: 15
+    info-slot: 13
+    titles:
+      accept_invite: '&8Join {team}?'
+      kick: '&8Kick {player}?'
+      transfer_owner: '&8Transfer to {player}?'
+      leave: '&8Leave {team}?'
+      disband: '&8Disband team'
+      delete: '&8Delete team'
+    info:
+      material: BOOK
+      name: '&#55AAFF&l{team}'
+      lore:
+        - '&8Team'
+        - '&7'
+        - '&#55AAFFInformation:'
+        - '&fTeam: &#55AAFF{team}'
+        - '&fMembers: &7{members}'
+        - '&fOwner: &7{owner}'
+    cancel:
+      material: RED_STAINED_GLASS_PANE
+      name: '&#FF0000&lCancel'
+      lore:
+        - '&8Confirm'
+        - '&7'
+        - '&#FF0000Information:'
+        - '&fGo back without changes'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to cancel'
+    confirm:
+      material: LIME_STAINED_GLASS_PANE
+      name: '&#b5ff00&lConfirm'
+      lore:
+        - '&8Confirm'
+        - '&7'
+        - '&#b5ff00Information:'
+        - '&fProceed with this action'
+        - '&7'
+        - '&#b5ff00▶ &#b5ff00&l&nCLICK&r &#b5ff00to confirm'
+  enderchest:
+    title: '&8{team} Ender Chest'
+  admin:
+    title: '&8Team: {player}'
+    info-slot: 13
+    info:
+      material: BOOK
+      name: '&#55AAFF&lTeam Info'
+      lore:
+        - '&8Admin'
+        - '&7'
+        - '&#FFFF00Information:'
+        - '&fPlayer: &7{player}'
+        - '&fTeam: &#55AAFF{team}'
+        - '&fMembers: &7{members}'
+        - '&fOwner: &7{owner}'
+        - '&fPvP: &7{pvp}'
+        - '&fHome: &7{home}'

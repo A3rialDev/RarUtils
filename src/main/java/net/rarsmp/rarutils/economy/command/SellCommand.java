@@ -2,6 +2,7 @@ package net.rarsmp.rarutils.economy.command;
 
 import net.rarsmp.rarutils.RarUtils;
 import net.rarsmp.rarutils.util.MessageUtil;
+import net.rarsmp.rarutils.util.PlayerCommandAccess;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -22,7 +23,7 @@ public final class SellCommand implements CommandExecutor {
             MessageUtil.sendFeature(sender, plugin.getEconomyConfig(), "player-only");
             return true;
         }
-        if (!player.hasPermission("rarutils.sell")) {
+        if (!PlayerCommandAccess.canUse(player, plugin, "rarutils.sell", label)) {
             MessageUtil.sendFeature(player, plugin.getEconomyConfig(), "no-permission");
             return true;
         }

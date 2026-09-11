@@ -15,13 +15,11 @@ import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
-import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -32,9 +30,6 @@ import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 public final class SpawnStashService {
-
-    private static final Set<BlockFace> FRAME_FACES = EnumSet.of(
-            BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST);
 
     private static final List<Material> DEFAULT_WALL_POOL = List.of(
             Material.DEEPSLATE,
@@ -67,19 +62,27 @@ public final class SpawnStashService {
             Material.AMETHYST_CLUSTER,
             Material.GLOW_LICHEN);
 
+    private static final List<Material> DEFAULT_WALL_ORE_POOL = List.of(
+            Material.COAL_ORE,
+            Material.DEEPSLATE_COAL_ORE,
+            Material.IRON_ORE,
+            Material.DEEPSLATE_IRON_ORE,
+            Material.COPPER_ORE,
+            Material.DEEPSLATE_COPPER_ORE,
+            Material.GOLD_ORE,
+            Material.DEEPSLATE_GOLD_ORE,
+            Material.LAPIS_ORE,
+            Material.DEEPSLATE_LAPIS_ORE,
+            Material.REDSTONE_ORE,
+            Material.DEEPSLATE_REDSTONE_ORE,
+            Material.DIAMOND_ORE,
+            Material.DEEPSLATE_DIAMOND_ORE,
+            Material.EMERALD_ORE,
+            Material.DEEPSLATE_EMERALD_ORE);
+
     private static final List<Material> DEFAULT_CONTAINER_POOL = List.of(
             Material.CHEST,
             Material.BARREL);
-
-    private static final List<Material> DEFAULT_FRAME_ITEMS = List.of(
-            Material.AMETHYST_SHARD,
-            Material.DIAMOND,
-            Material.GOLD_INGOT,
-            Material.IRON_INGOT,
-            Material.BONE,
-            Material.EMERALD,
-            Material.COAL,
-            Material.LAPIS_LAZULI);
 
     private static final List<String> DEFAULT_LOOT_ITEMS = List.of(
             "DIAMOND:1-3",
@@ -195,18 +198,15 @@ public final class SpawnStashService {
 
         World world = player.getWorld();
         Random random = ThreadLocalRandom.current();
-        int interiorSize = randomInteriorSize(config, random);
-        Location feet = player.getLocation();
-        Location center = new Location(world, feet.getBlockX(), feet.getBlockY(), feet.getBlockZ());
-
-        if (!canCarve(center, interiorSize)) {
+        Location center = findScatterCenter(player.getLocation(), config, random);
+        if (center == null) {
             return Optional.empty();
         }
 
-        int spawners = randomSpawnerCount(config, random);
+        int spawners = Math.min(2, randomSpawnerCount(config, random));
         long expiresAt = System.currentTimeMillis()
                 + config.getLong("spawn-stash.expiry-minutes", 30L) * 60_000L;
-        SpawnStashData stash = buildStash(center, interiorSize, spawners, expiresAt, random);
+        SpawnStashData stash = buildStash(center, 0, spawners, expiresAt, random);
         if (stash != null) {
             repository.save();
             return Optional.of(stash);
@@ -285,117 +285,123 @@ public final class SpawnStashService {
         return true;
     }
 
-    private SpawnStashData buildStash(Location center, int interior, int spawnerCount, long expiresAt, Random random) {
+    private SpawnStashData buildStash(Location center, int ignoredInterior, int spawnerCount, long expiresAt, Random random) {
         FileConfiguration config = plugin.getSecurityConfig();
         World world = center.getWorld();
-        int padding = 1;
-        int total = interior + padding * 2;
-        int baseX = center.getBlockX() - padding;
-        int baseY = center.getBlockY() - padding;
-        int baseZ = center.getBlockZ() - padding;
-
-        List<Material> wallPool = materialPool(config.getStringList("spawn-stash.wall-materials"), DEFAULT_WALL_POOL);
-        List<Material> floorPool = materialPool(config.getStringList("spawn-stash.floor-materials"), DEFAULT_FLOOR_POOL);
-        List<Material> wallDecorPool = materialPool(config.getStringList("spawn-stash.wall-decor-materials"), DEFAULT_WALL_DECOR_POOL);
-        List<Material> containerPool = materialPool(config.getStringList("spawn-stash.container-materials"), DEFAULT_CONTAINER_POOL);
-        List<Material> frameItems = itemPool(config.getStringList("spawn-stash.frame-items"), DEFAULT_FRAME_ITEMS);
-        List<LootEntry> lootPool = lootPool(config.getStringList("spawn-stash.loot-items"), DEFAULT_LOOT_ITEMS);
+        int baseX = center.getBlockX();
+        int baseY = center.getBlockY();
+        int baseZ = center.getBlockZ();
         EntityType spawnerType = randomSpawnerType(config, random);
 
         SpawnStashData stash = repository.createPending(
-                world.getName(), center.getBlockX(), center.getBlockY(), center.getBlockZ(), spawnerCount, expiresAt);
+                world.getName(), baseX, baseY, baseZ, spawnerCount, expiresAt);
 
-        Set<String> spawnerSlots = new HashSet<>();
+        int[][] layouts = switch (random.nextInt(5)) {
+            case 0 -> new int[][]{{0, 0}, {2, 0}};
+            case 1 -> new int[][]{{0, 0}, {1, 2}};
+            case 2 -> new int[][]{{0, 0}, {-1, 1}};
+            case 3 -> new int[][]{{0, 0}};
+            default -> new int[][]{{1, 0}, {2, 1}};
+        };
 
-        for (int dx = 0; dx < total; dx++) {
-            for (int dy = 0; dy < total; dy++) {
-                for (int dz = 0; dz < total; dz++) {
-                    int x = baseX + dx;
-                    int y = baseY + dy;
-                    int z = baseZ + dz;
-                    Block block = world.getBlockAt(x, y, z);
-                    snapshot(stash, block);
+        int targetSpawners = Math.max(1, Math.min(spawnerCount, layouts.length));
+        Set<String> occupied = new HashSet<>();
 
-                    boolean interiorCell = dx >= padding && dy >= padding && dz >= padding
-                            && dx < padding + interior && dy < padding + interior && dz < padding + interior;
-                    if (interiorCell) {
-                        block.setType(Material.AIR, false);
-                    } else {
-                        Material shell = pick(wallPool, random);
-                        if (dy == padding && random.nextInt(4) == 0) {
-                            shell = pick(wallPool, random);
-                        }
-                        block.setType(shell, false);
-                        stash.trackBlock(x, y, z);
-                    }
-                }
-            }
-        }
-
-        List<int[]> floorSlots = new ArrayList<>();
-        for (int dx = 0; dx < interior; dx++) {
-            for (int dz = 0; dz < interior; dz++) {
-                floorSlots.add(new int[]{baseX + padding + dx, baseY + padding, baseZ + padding + dz});
-            }
-        }
-        shuffle(floorSlots, random);
-
-        int placedSpawners = 0;
-        for (int[] slot : floorSlots) {
-            if (placedSpawners >= spawnerCount) {
-                break;
-            }
-            placeSpawner(world, stash, slot[0], slot[1], slot[2], spawnerType);
-            spawnerSlots.add(SpawnStashData.blockKey(slot[0], slot[1], slot[2]));
-            placedSpawners++;
-        }
-
-        int containerCount = randomRange(config.getInt("spawn-stash.min-containers", 1),
-                config.getInt("spawn-stash.max-containers", 3), random);
-        int containersPlaced = 0;
-        for (int[] slot : floorSlots) {
-            if (containersPlaced >= containerCount) {
-                break;
-            }
-            String key = SpawnStashData.blockKey(slot[0], slot[1], slot[2]);
-            if (spawnerSlots.contains(key)) {
+        for (int i = 0; i < targetSpawners; i++) {
+            int[] offset = layouts[i];
+            int x = baseX + offset[0];
+            int z = baseZ + offset[1];
+            int y = findSurfaceY(world, x, baseY, z);
+            if (y < world.getMinHeight() || y > world.getMaxHeight()) {
                 continue;
             }
-            Material containerType = pick(containerPool, random);
-            placeContainer(world, stash, slot[0], slot[1], slot[2], containerType, lootPool, random);
-            spawnerSlots.add(key);
-            containersPlaced++;
+            placeSpawner(world, stash, x, y, z, spawnerType);
+            occupied.add(SpawnStashData.blockKey(x, y, z));
         }
 
-        int floorDecorCount = randomRange(config.getInt("spawn-stash.min-floor-decor", 2),
-                config.getInt("spawn-stash.max-floor-decor", 6), random);
-        int floorDecorPlaced = 0;
-        for (int[] slot : floorSlots) {
-            if (floorDecorPlaced >= floorDecorCount) {
-                break;
-            }
-            String key = SpawnStashData.blockKey(slot[0], slot[1], slot[2]);
-            if (spawnerSlots.contains(key)) {
-                continue;
-            }
-            Material floorMaterial = pick(floorPool, random);
-            if (isContainerMaterial(floorMaterial)) {
-                placeContainer(world, stash, slot[0], slot[1], slot[2], floorMaterial, lootPool, random);
-            } else {
-                placeDecorBlock(world, stash, slot[0], slot[1], slot[2], floorMaterial);
-            }
-            spawnerSlots.add(key);
-            floorDecorPlaced++;
+        if (occupied.isEmpty()) {
+            repository.remove(stash.getId());
+            return null;
         }
 
-        int wallDecorCount = randomRange(config.getInt("spawn-stash.min-wall-decor", 2),
-                config.getInt("spawn-stash.max-wall-decor", 6), random);
-        placeWallDecor(world, stash, baseX, baseY, baseZ, interior, padding, wallDecorPool, wallDecorCount, random);
-
-        int frameCount = randomRange(config.getInt("spawn-stash.min-frames", 2),
-                config.getInt("spawn-stash.max-frames", 8), random);
-        placeFrames(world, stash, baseX, baseY, baseZ, total, interior, padding, frameItems, frameCount, random);
+        placeScatterDecor(world, stash, baseX, baseY, baseZ, occupied, random);
         return stash;
+    }
+
+    private Location findScatterCenter(Location origin, FileConfiguration config, Random random) {
+        World world = origin.getWorld();
+        int attempts = config.getInt("spawn-stash.scatter-attempts", 12);
+        int minDistance = config.getInt("spawn-stash.scatter-min-distance", 6);
+        int maxDistance = config.getInt("spawn-stash.scatter-max-distance", 18);
+
+        for (int attempt = 0; attempt < attempts; attempt++) {
+            double angle = random.nextDouble() * Math.PI * 2;
+            int distance = minDistance + random.nextInt(Math.max(1, maxDistance - minDistance + 1));
+            int x = origin.getBlockX() + (int) Math.round(Math.cos(angle) * distance);
+            int z = origin.getBlockZ() + (int) Math.round(Math.sin(angle) * distance);
+            int y = findSurfaceY(world, x, origin.getBlockY(), z);
+            if (y < world.getMinHeight() || y > world.getMaxHeight()) {
+                continue;
+            }
+            Block below = world.getBlockAt(x, y - 1, z);
+            Block at = world.getBlockAt(x, y, z);
+            if (!below.getType().isSolid() || !at.isEmpty()) {
+                continue;
+            }
+            return new Location(world, x, y, z);
+        }
+        return null;
+    }
+
+    private int findSurfaceY(World world, int x, int anchorY, int z) {
+        for (int y = anchorY + 2; y >= anchorY - 4; y--) {
+            if (y <= world.getMinHeight()) {
+                continue;
+            }
+            Block below = world.getBlockAt(x, y - 1, z);
+            Block at = world.getBlockAt(x, y, z);
+            if (below.getType().isSolid() && at.isEmpty()) {
+                return y;
+            }
+        }
+        return anchorY;
+    }
+
+    private void placeScatterDecor(World world, SpawnStashData stash, int baseX, int baseY, int baseZ,
+                                   Set<String> occupied, Random random) {
+        Material[] decorOptions = {
+                Material.BARREL,
+                Material.FLOWER_POT,
+                Material.AMETHYST_CLUSTER,
+                Material.CRAFTING_TABLE,
+                Material.CHEST
+        };
+        int[][] offsets = {{-1, 0}, {0, -1}, {1, 1}, {2, -1}, {-2, 1}};
+        int decorCount = 1 + random.nextInt(2);
+
+        for (int[] offset : offsets) {
+            if (decorCount <= 0) {
+                break;
+            }
+            int x = baseX + offset[0];
+            int z = baseZ + offset[1];
+            int y = findSurfaceY(world, x, baseY, z);
+            String key = SpawnStashData.blockKey(x, y, z);
+            if (occupied.contains(key)) {
+                continue;
+            }
+            Material material = decorOptions[random.nextInt(decorOptions.length)];
+            if (material == Material.BARREL || material == Material.CHEST) {
+                placeContainer(world, stash, x, y, z, material,
+                        List.of(new LootEntry(Material.AMETHYST_SHARD, 1, 3)), random);
+            } else if (material == Material.FLOWER_POT) {
+                placeDecorBlock(world, stash, x, y, z, Material.FLOWER_POT);
+            } else {
+                placeDecorBlock(world, stash, x, y, z, material);
+            }
+            occupied.add(key);
+            decorCount--;
+        }
     }
 
     private void placeSpawner(World world, SpawnStashData stash, int x, int y, int z, EntityType type) {
@@ -448,19 +454,57 @@ public final class SpawnStashService {
         }
     }
 
-    private void placeWallDecor(World world, SpawnStashData stash, int baseX, int baseY, int baseZ, int interior,
-                                int padding, List<Material> wallDecorPool, int targetCount, Random random) {
+    private void placeWallOres(World world, SpawnStashData stash, int baseX, int baseY, int baseZ, int interior,
+                               int padding, List<Material> orePool, int targetCount, Random random) {
+        List<int[]> candidates = wallShellCandidates(baseX, baseY, baseZ, interior, padding);
+        shuffle(candidates, random);
+
+        int placed = 0;
+        for (int[] candidate : candidates) {
+            if (placed >= targetCount) {
+                break;
+            }
+            Block shell = world.getBlockAt(candidate[0], candidate[1], candidate[2]);
+            if (shell.getType().isAir() || isOreBlock(shell.getType())) {
+                continue;
+            }
+            Material ore = pick(orePool, random);
+            snapshot(stash, shell);
+            shell.setType(ore, false);
+            stash.trackBlock(shell.getX(), shell.getY(), shell.getZ());
+            placed++;
+        }
+    }
+
+    private static List<int[]> wallShellCandidates(int baseX, int baseY, int baseZ, int interior, int padding) {
         List<int[]> candidates = new ArrayList<>();
         int floorY = baseY + padding;
         int ceilingY = baseY + padding + interior - 1;
         for (int y = floorY + 1; y < ceilingY; y++) {
             for (int dx = 0; dx < interior; dx++) {
-                candidates.add(new int[]{baseX + padding + dx, y, baseZ + padding - 1, 0});
-                candidates.add(new int[]{baseX + padding + dx, y, baseZ + padding + interior, 2});
+                candidates.add(new int[]{baseX + padding + dx, y, baseZ + padding - 1});
+                candidates.add(new int[]{baseX + padding + dx, y, baseZ + padding + interior});
             }
             for (int dz = 0; dz < interior; dz++) {
-                candidates.add(new int[]{baseX + padding - 1, y, baseZ + padding + dz, 1});
-                candidates.add(new int[]{baseX + padding + interior, y, baseZ + padding + dz, 3});
+                candidates.add(new int[]{baseX + padding - 1, y, baseZ + padding + dz});
+                candidates.add(new int[]{baseX + padding + interior, y, baseZ + padding + dz});
+            }
+        }
+        return candidates;
+    }
+
+    private static boolean isOreBlock(Material material) {
+        String name = material.name();
+        return name.endsWith("_ORE") || name.contains("RAW_");
+    }
+
+    private void placeWallDecor(World world, SpawnStashData stash, int baseX, int baseY, int baseZ, int interior,
+                                int padding, List<Material> wallDecorPool, int targetCount, Random random) {
+        List<int[]> candidates = new ArrayList<>();
+        for (int[] shell : wallShellCandidates(baseX, baseY, baseZ, interior, padding)) {
+            BlockFace interiorFace = interiorFaceForShell(shell[0], shell[1], shell[2], baseX, baseY, baseZ, interior, padding);
+            if (interiorFace != null) {
+                candidates.add(new int[]{shell[0], shell[1], shell[2], faceOrdinal(interiorFace)});
             }
         }
         shuffle(candidates, random);
@@ -473,12 +517,7 @@ public final class SpawnStashService {
             int shellX = candidate[0];
             int y = candidate[1];
             int shellZ = candidate[2];
-            BlockFace interiorFace = switch (candidate[3]) {
-                case 0 -> BlockFace.SOUTH;
-                case 2 -> BlockFace.NORTH;
-                case 1 -> BlockFace.EAST;
-                default -> BlockFace.WEST;
-            };
+            BlockFace interiorFace = faceFromOrdinal(candidate[3]);
             Block shell = world.getBlockAt(shellX, y, shellZ);
             if (shell.getType().isAir()) {
                 continue;
@@ -491,14 +530,47 @@ public final class SpawnStashService {
             snapshot(stash, air);
             if (decor == Material.TORCH || decor == Material.SOUL_TORCH) {
                 placeWallTorch(air, interiorFace.getOppositeFace(), decor);
-            } else if (decor == Material.LANTERN || decor == Material.SOUL_LANTERN) {
-                air.setType(decor, false);
             } else {
                 air.setType(decor, false);
             }
             stash.trackBlock(air.getX(), air.getY(), air.getZ());
             placed++;
         }
+    }
+
+    private static BlockFace interiorFaceForShell(int shellX, int shellY, int shellZ, int baseX, int baseY, int baseZ,
+                                                  int interior, int padding) {
+        if (shellZ == baseZ + padding - 1) {
+            return BlockFace.SOUTH;
+        }
+        if (shellZ == baseZ + padding + interior) {
+            return BlockFace.NORTH;
+        }
+        if (shellX == baseX + padding - 1) {
+            return BlockFace.EAST;
+        }
+        if (shellX == baseX + padding + interior) {
+            return BlockFace.WEST;
+        }
+        return null;
+    }
+
+    private static int faceOrdinal(BlockFace face) {
+        return switch (face) {
+            case SOUTH -> 0;
+            case NORTH -> 2;
+            case EAST -> 1;
+            default -> 3;
+        };
+    }
+
+    private static BlockFace faceFromOrdinal(int ordinal) {
+        return switch (ordinal) {
+            case 0 -> BlockFace.SOUTH;
+            case 2 -> BlockFace.NORTH;
+            case 1 -> BlockFace.EAST;
+            default -> BlockFace.WEST;
+        };
     }
 
     private void placeWallTorch(Block block, BlockFace attachmentFace, Material torchMaterial) {
@@ -508,83 +580,6 @@ public final class SpawnStashService {
             directional.setFacing(attachmentFace);
             block.setBlockData(directional, false);
         }
-    }
-
-    private void placeFrames(World world, SpawnStashData stash, int baseX, int baseY, int baseZ, int total,
-                             int interior, int padding, List<Material> frameItems, int targetCount, Random random) {
-        List<Location> candidates = new ArrayList<>();
-        for (BlockFace face : FRAME_FACES) {
-            for (int i = 0; i < interior; i++) {
-                for (int height = 0; height < Math.max(1, interior - 1); height++) {
-                    Location frameLoc = frameLocation(world, baseX, baseY, baseZ, total, interior, padding, face, i, height);
-                    if (frameLoc != null) {
-                        candidates.add(frameLoc);
-                    }
-                }
-            }
-        }
-        shuffle(candidates, random);
-
-        int placed = 0;
-        for (Location frameLoc : candidates) {
-            if (placed >= targetCount) {
-                break;
-            }
-            BlockFace face = facingFromLocation(frameLoc, baseX, baseY, baseZ, total, padding);
-            if (face == null) {
-                continue;
-            }
-            Block attach = frameLoc.getBlock().getRelative(face.getOppositeFace());
-            if (attach.getType().isAir()) {
-                continue;
-            }
-            Material itemMaterial = pick(frameItems, random);
-            ItemStack item = new ItemStack(itemMaterial, 1);
-            ItemFrame frame = world.spawn(frameLoc, ItemFrame.class, spawned -> {
-                spawned.setFacingDirection(face, true);
-                spawned.setFixed(true);
-                spawned.setInvulnerable(true);
-                spawned.setVisible(false);
-                spawned.setItem(item);
-            });
-            stash.trackFrame(frame.getUniqueId());
-            stash.trackBlock(attach.getX(), attach.getY(), attach.getZ());
-            placed++;
-        }
-    }
-
-    private BlockFace facingFromLocation(Location frameLoc, int baseX, int baseY, int baseZ, int total, int padding) {
-        double x = frameLoc.getX();
-        double z = frameLoc.getZ();
-        double north = baseZ + padding - 0.5;
-        double south = baseZ + total - padding + 0.5;
-        double west = baseX + padding - 0.5;
-        double east = baseX + total - padding + 0.5;
-        if (Math.abs(z - north) < 0.1) {
-            return BlockFace.NORTH;
-        }
-        if (Math.abs(z - south) < 0.1) {
-            return BlockFace.SOUTH;
-        }
-        if (Math.abs(x - west) < 0.1) {
-            return BlockFace.WEST;
-        }
-        if (Math.abs(x - east) < 0.1) {
-            return BlockFace.EAST;
-        }
-        return null;
-    }
-
-    private Location frameLocation(World world, int baseX, int baseY, int baseZ, int total, int interior, int padding,
-                                   BlockFace face, int index, int heightOffset) {
-        int y = baseY + padding + 1 + heightOffset;
-        return switch (face) {
-            case NORTH -> new Location(world, baseX + padding + index + 0.5, y + 0.5, baseZ + padding - 0.5);
-            case SOUTH -> new Location(world, baseX + padding + index + 0.5, y + 0.5, baseZ + total - padding + 0.5);
-            case WEST -> new Location(world, baseX + padding - 0.5, y + 0.5, baseZ + padding + index + 0.5);
-            case EAST -> new Location(world, baseX + total - padding + 0.5, y + 0.5, baseZ + padding + index + 0.5);
-            default -> null;
-        };
     }
 
     private void snapshot(SpawnStashData stash, Block block) {
@@ -678,6 +673,15 @@ public final class SpawnStashService {
         }
     }
 
+    private static List<String> configuredOrFallback(FileConfiguration config, String primary, String fallback) {
+        List<String> primaryList = config.getStringList(primary);
+        if (primaryList != null && !primaryList.isEmpty()) {
+            return primaryList;
+        }
+        List<String> fallbackList = config.getStringList(fallback);
+        return fallbackList == null ? List.of() : fallbackList;
+    }
+
     private static List<Material> materialPool(List<String> configured, List<Material> defaults) {
         if (configured == null || configured.isEmpty()) {
             return defaults;
@@ -686,20 +690,6 @@ public final class SpawnStashService {
         for (String name : configured) {
             Material material = Material.matchMaterial(name);
             if (material != null && material.isBlock()) {
-                materials.add(material);
-            }
-        }
-        return materials.isEmpty() ? defaults : materials;
-    }
-
-    private static List<Material> itemPool(List<String> configured, List<Material> defaults) {
-        if (configured == null || configured.isEmpty()) {
-            return defaults;
-        }
-        List<Material> materials = new ArrayList<>();
-        for (String name : configured) {
-            Material material = Material.matchMaterial(name);
-            if (material != null && material != Material.EMERALD && !material.isBlock()) {
                 materials.add(material);
             }
         }

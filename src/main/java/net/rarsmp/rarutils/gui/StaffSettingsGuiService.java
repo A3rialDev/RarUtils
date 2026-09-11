@@ -1,9 +1,6 @@
 package net.rarsmp.rarutils.gui;
 
-import net.kyori.adventure.text.Component;
 import net.rarsmp.rarutils.RarUtils;
-import net.rarsmp.rarutils.service.StaffSettingsService;
-import net.rarsmp.rarutils.settings.StaffSettingsHolder;
 import net.rarsmp.rarutils.util.GuiUtil;
 import net.rarsmp.rarutils.util.TextUtil;
 import org.bukkit.Bukkit;
@@ -15,8 +12,8 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 public final class StaffSettingsGuiService {
 
@@ -27,55 +24,67 @@ public final class StaffSettingsGuiService {
     }
 
     public void open(Player player) {
-        open(player, 0);
+        open(player, null, null, 0);
     }
 
     public void open(Player player, int page) {
+        open(player, null, null, page);
+    }
+
+    public void open(Player editor, UUID targetUuid, String targetName, int page) {
         FileConfiguration config = plugin.getStaffSettingsConfig();
-        int size = config.getInt("gui.size", 54);
+        int size = config.getInt("gui.size", 27);
         int totalPages = SettingsGuiLayout.totalPages(config);
         int safePage = Math.max(0, Math.min(page, totalPages - 1));
         List<String> pageSettings = SettingsGuiLayout.settingsOnPage(config, safePage);
 
-        String titleRaw = config.getString("gui.title", "&8Staff Settings &7({page}/{pages})")
-                .replace("{page}", String.valueOf(safePage + 1))
-                .replace("{pages}", String.valueOf(totalPages));
+        String titleRaw = totalPages <= 1
+                ? config.getString("gui.single-page-title", "&8Staff Settings")
+                : config.getString("gui.title", "&8Staff Settings &7({page}/{pages})")
+                        .replace("{page}", String.valueOf(safePage + 1))
+                        .replace("{pages}", String.valueOf(totalPages));
+        if (targetUuid != null && targetName != null) {
+            titleRaw = config.getString("gui.other-title", "&8Staff Settings: &f{player} &7({page}/{pages})")
+                    .replace("{player}", targetName)
+                    .replace("{page}", String.valueOf(safePage + 1))
+                    .replace("{pages}", String.valueOf(totalPages));
+        }
 
-        StaffSettingsHolder holder = new StaffSettingsHolder(safePage);
-        Inventory inventory = Bukkit.createInventory(holder, size, TextUtil.parse(titleRaw));
+        net.rarsmp.rarutils.settings.StaffSettingsHolder holder =
+                new net.rarsmp.rarutils.settings.StaffSettingsHolder(safePage, targetUuid, targetName);
+        Inventory inventory = Bukkit.createInventory(holder, size, TextUtil.parseGuiTitle(titleRaw));
         holder.bind(inventory);
 
         applyFillers(inventory);
 
+        UUID settingsUuid = targetUuid != null ? targetUuid : editor.getUniqueId();
         for (int i = 0; i < pageSettings.size(); i++) {
             int mainSlot = SettingsGuiLayout.mainSlotForIndex(config, i);
             if (mainSlot >= 0) {
-                putSetting(player, inventory, config, pageSettings.get(i), mainSlot);
+                putSetting(settingsUuid, inventory, config, pageSettings.get(i), mainSlot);
             }
         }
 
         putControls(inventory, config, safePage, totalPages);
-        player.openInventory(inventory);
+        editor.openInventory(inventory);
     }
 
-    private void putSetting(Player player, Inventory inventory, FileConfiguration config, String settingKey, int mainSlot) {
+    public String settingKeyForSlot(int page, int slot) {
+        return SettingsGuiLayout.settingKeyForSlot(plugin.getStaffSettingsConfig(), page, slot);
+    }
+
+    private void putSetting(UUID targetUuid, Inventory inventory, FileConfiguration config,
+                            String settingKey, int mainSlot) {
         ConfigurationSection section = config.getConfigurationSection("settings." + settingKey);
         if (section == null) {
             return;
         }
-
-        StaffSettingsService settings = plugin.getStaffSettingsService();
-        boolean enabled = settings.isEnabled(player, settingKey);
-        int statusOffset = section.getInt("status-offset", 9);
-        int statusSlot = mainSlot + statusOffset;
-
-        ConfigurationSection itemSection = section.getConfigurationSection(enabled ? "enabled" : "disabled");
-        ConfigurationSection statusSection = section.getConfigurationSection(enabled ? "status-on" : "status-off");
-        if (itemSection != null && mainSlot >= 0 && mainSlot < inventory.getSize()) {
-            inventory.setItem(mainSlot, buildItem(itemSection));
+        if (mainSlot < 9 || mainSlot > 25 || SettingsGuiLayout.isControlSlot(config, mainSlot)) {
+            return;
         }
-        if (statusSection != null && statusSlot >= 0 && statusSlot < inventory.getSize()) {
-            inventory.setItem(statusSlot, buildItem(statusSection));
+        boolean enabled = plugin.getStaffSettingsService().isEnabled(targetUuid, settingKey);
+        if (mainSlot >= 0 && mainSlot < inventory.getSize()) {
+            inventory.setItem(mainSlot, SettingsGuiItems.buildToggleSettingItem(section, enabled));
         }
     }
 
@@ -97,10 +106,7 @@ public final class StaffSettingsGuiService {
         if (!enabled && ("previous-page".equals(key) || "next-page".equals(key))) {
             return;
         }
-        inventory.setItem(slot, buildItem(
-                section.getString("material", "PAPER"),
-                section.getString("name", "&fControl"),
-                section.getStringList("lore")));
+        inventory.setItem(slot, buildItem(section));
     }
 
     private ItemStack buildItem(ConfigurationSection section) {
@@ -120,8 +126,7 @@ public final class StaffSettingsGuiService {
         if (meta == null) {
             return stack;
         }
-        String display = name == null ? "" : name;
-        meta.displayName(TextUtil.parseGuiItemName(display));
+        meta.displayName(TextUtil.parseGuiItemName(name == null ? "" : name));
         if (loreLines != null && !loreLines.isEmpty()) {
             meta.lore(TextUtil.parseGuiLoreList(loreLines));
         }
@@ -132,9 +137,5 @@ public final class StaffSettingsGuiService {
     private void applyFillers(Inventory inventory) {
         ItemStack filler = buildItem("BLACK_STAINED_GLASS_PANE", " ", List.of());
         GuiUtil.applyOutlineFillers(inventory, filler);
-    }
-
-    public String settingKeyForSlot(int page, int slot) {
-        return SettingsGuiLayout.settingKeyForSlot(plugin.getStaffSettingsConfig(), page, slot);
     }
 }

@@ -7,8 +7,6 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
-import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.Optional;
@@ -16,43 +14,41 @@ import java.util.logging.Level;
 
 public final class YamlBlobStore {
 
-    private static final String CREATE = """
+    private static final String CREATE_SQLITE = """
             CREATE TABLE IF NOT EXISTS rarutils_yaml_data (
                 namespace TEXT PRIMARY KEY,
                 content TEXT NOT NULL,
                 updated_at INTEGER NOT NULL
             )
             """;
+    private static final String CREATE_MYSQL = """
+            CREATE TABLE IF NOT EXISTS rarutils_yaml_data (
+                namespace VARCHAR(128) PRIMARY KEY,
+                content MEDIUMTEXT NOT NULL,
+                updated_at BIGINT NOT NULL
+            )
+            """;
 
     private final RarUtils plugin;
-    private final File databaseFile;
-    private Connection connection;
+    private final JdbcConnections jdbc;
 
     public YamlBlobStore(RarUtils plugin) {
         this.plugin = plugin;
-        String fileName = plugin.getDatabaseService().getConfig().getString("sqlite.file", "rarsmp.db");
-        this.databaseFile = new File(plugin.getDataFolder(), fileName);
+        this.jdbc = new JdbcConnections(plugin);
     }
 
     public void connect() throws Exception {
-        if (!databaseFile.getParentFile().exists()) {
-            databaseFile.getParentFile().mkdirs();
-        }
-        connection = DriverManager.getConnection("jdbc:sqlite:" + databaseFile.getAbsolutePath());
-        try (PreparedStatement statement = connection.prepareStatement(CREATE)) {
-            statement.executeUpdate();
-        }
+        jdbc.connect();
+        jdbc.run(connection -> {
+            try (PreparedStatement statement = connection.prepareStatement(
+                    jdbc.isMysql() ? CREATE_MYSQL : CREATE_SQLITE)) {
+                statement.executeUpdate();
+            }
+        });
     }
 
     public void close() {
-        if (connection != null) {
-            try {
-                connection.close();
-            } catch (Exception ex) {
-                plugin.getLogger().log(Level.WARNING, "Failed to close yaml blob store", ex);
-            }
-            connection = null;
-        }
+        jdbc.close();
     }
 
     public YamlConfiguration loadYaml(String namespace, String... legacyPaths) {
@@ -94,39 +90,55 @@ public final class YamlBlobStore {
     }
 
     private Optional<String> read(String namespace) {
-        if (connection == null) {
+        if (!jdbc.isOpen()) {
             return Optional.empty();
         }
-        try (PreparedStatement statement = connection.prepareStatement(
-                "SELECT content FROM rarutils_yaml_data WHERE namespace = ?")) {
-            statement.setString(1, namespace);
-            try (ResultSet result = statement.executeQuery()) {
-                if (result.next()) {
-                    return Optional.ofNullable(result.getString("content"));
+        try {
+            return jdbc.query(connection -> {
+                try (PreparedStatement statement = connection.prepareStatement(
+                        "SELECT content FROM rarutils_yaml_data WHERE namespace = ?")) {
+                    statement.setString(1, namespace);
+                    try (ResultSet result = statement.executeQuery()) {
+                        if (result.next()) {
+                            return Optional.ofNullable(result.getString("content"));
+                        }
+                    }
                 }
-            }
+                return Optional.<String>empty();
+            });
         } catch (Exception ex) {
             plugin.getLogger().log(Level.WARNING, "Failed to read stored data for " + namespace, ex);
+            return Optional.empty();
         }
-        return Optional.empty();
     }
 
     private void write(String namespace, String content) {
-        if (connection == null) {
+        if (!jdbc.isOpen()) {
             return;
         }
-        try (PreparedStatement statement = connection.prepareStatement(
-                """
-                        INSERT INTO rarutils_yaml_data(namespace, content, updated_at)
-                        VALUES(?, ?, ?)
-                        ON CONFLICT(namespace) DO UPDATE SET
-                            content = excluded.content,
-                            updated_at = excluded.updated_at
-                        """)) {
-            statement.setString(1, namespace);
-            statement.setString(2, content);
-            statement.setLong(3, System.currentTimeMillis());
-            statement.executeUpdate();
+        try {
+            jdbc.run(connection -> {
+                try (PreparedStatement statement = connection.prepareStatement(jdbc.isMysql()
+                        ? """
+                                INSERT INTO rarutils_yaml_data(namespace, content, updated_at)
+                                VALUES(?, ?, ?)
+                                ON DUPLICATE KEY UPDATE
+                                    content = VALUES(content),
+                                    updated_at = VALUES(updated_at)
+                                """
+                        : """
+                                INSERT INTO rarutils_yaml_data(namespace, content, updated_at)
+                                VALUES(?, ?, ?)
+                                ON CONFLICT(namespace) DO UPDATE SET
+                                    content = excluded.content,
+                                    updated_at = excluded.updated_at
+                                """)) {
+                    statement.setString(1, namespace);
+                    statement.setString(2, content);
+                    statement.setLong(3, System.currentTimeMillis());
+                    statement.executeUpdate();
+                }
+            });
         } catch (Exception ex) {
             plugin.getLogger().log(Level.WARNING, "Failed to write stored data for " + namespace, ex);
         }

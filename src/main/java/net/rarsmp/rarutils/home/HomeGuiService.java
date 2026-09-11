@@ -49,10 +49,10 @@ public final class HomeGuiService {
         HomeHolder holder = adminView
                 ? new HomeHolder(HomeHolder.GuiType.MAIN, null, targetUuid, targetName)
                 : new HomeHolder(HomeHolder.GuiType.MAIN);
-        Inventory inventory = Bukkit.createInventory(holder, size, TextUtil.parse(titleRaw));
+        Inventory inventory = Bukkit.createInventory(holder, size, TextUtil.parseGuiTitle(titleRaw));
         holder.bind(inventory);
 
-        if (config.getBoolean("gui.filler.enabled", true)) {
+        if (config.getBoolean("gui.filler.enabled", false)) {
             fillInventory(inventory, config);
         }
 
@@ -146,7 +146,7 @@ public final class HomeGuiService {
         HomeHolder holder = targetUuid != null
                 ? new HomeHolder(type, homeName, targetUuid, targetName)
                 : new HomeHolder(type, homeName);
-        Inventory inventory = Bukkit.createInventory(holder, 27, TextUtil.parse(titleRaw));
+        Inventory inventory = Bukkit.createInventory(holder, 27, TextUtil.parseGuiTitle(titleRaw));
         holder.bind(inventory);
 
         Map<String, String> placeholders = targetName != null
@@ -191,8 +191,10 @@ public final class HomeGuiService {
         }
         ItemStack item = new ItemStack(material);
         ItemMeta meta = item.getItemMeta();
-        String name = apply(section.getString("name", ""), placeholders);
-        meta.displayName(TextUtil.parseGuiItemName(name));
+        String nameTemplate = section.getString("name", "{name}");
+        String homeName = placeholders != null ? placeholders.get("{name}") : null;
+        String accent = plugin.getHomesConfig().getString("accent", "&#FF8C42");
+        meta.displayName(HomeNameUtil.displayName(nameTemplate, homeName, accent));
         List<Component> lore = new ArrayList<>();
         for (String line : section.getStringList("lore")) {
             lore.add(TextUtil.parseGuiLore(apply(line, placeholders)));
@@ -212,8 +214,9 @@ public final class HomeGuiService {
         }
         ItemStack item = new ItemStack(material);
         ItemMeta meta = item.getItemMeta();
-        String name = apply(config.getString(namePath, ""), placeholders);
-        meta.displayName(TextUtil.parseGuiItemName(name));
+        String nameTemplate = config.getString(namePath, "{name}");
+        String accent = config.getString("accent", "&#FF8C42");
+        meta.displayName(HomeNameUtil.displayName(nameTemplate, placeholders != null ? placeholders.get("{name}") : null, accent));
         if (lorePath != null) {
             List<Component> lore = new ArrayList<>();
             for (String line : config.getStringList(lorePath)) {

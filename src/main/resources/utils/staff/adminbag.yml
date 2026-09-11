@@ -1,0 +1,199 @@
+# RarUtils — Admin Bag: admin tool suite (/adminbag)
+# run: executes as the player | gui: opens sub-menu (ESC returns here) | keep-open: re-opens after toggle
+
+prefix: '&#FF9500&lADMIN BAG &#888888▶ '
+
+gui:
+  title: '&#FF9500&lAdmin Bag'
+  size: 36
+  fillers: true
+
+sounds:
+  ui-click:
+    sound: UI_BUTTON_CLICK
+    volume: 0.7
+    pitch: 1.2
+  fail:
+    sound: ENTITY_VILLAGER_NO
+    pitch: 1.0
+
+items:
+  # Row 1 — power tools
+  vanish:
+    slot: 10
+    material: POTION
+    permission: rarutils.vanish
+    run: vanish
+    keep-open: true
+    name: '&#FF9500&lVanish'
+    lore:
+      - '&8Visibility'
+      - '&7'
+      - '&#FFFFFFHide from other players.'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to toggle'
+  fly:
+    slot: 11
+    material: FEATHER
+    permission: rarutils.fly.admin
+    run: fly
+    keep-open: true
+    name: '&#FF9500&lFlight'
+    lore:
+      - '&8Mobility'
+      - '&7'
+      - '&#FFFFFFToggle flight.'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to toggle'
+  creative:
+    slot: 12
+    material: GRASS_BLOCK
+    permission: rarutils.creative
+    run: creative
+    name: '&#FF9500&lCreative'
+    lore:
+      - '&8Gamemode'
+      - '&7'
+      - '&#FFFFFFSwitch to creative mode.'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to use'
+  spectator:
+    slot: 13
+    material: GLASS
+    permission: rarutils.spectator
+    run: spectator
+    name: '&#FF9500&lSpectator'
+    lore:
+      - '&8Gamemode'
+      - '&7'
+      - '&#FFFFFFSwitch to spectator mode.'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to use'
+  adminchat:
+    slot: 14
+    material: WRITABLE_BOOK
+    permission: rarutils.adminchat
+    run: adminchat
+    keep-open: true
+    name: '&#FF9500&lAdmin Chat'
+    lore:
+      - '&8Communication'
+      - '&7'
+      - '&#FFFFFFToggle admin-only chat.'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to toggle'
+  reload:
+    slot: 15
+    material: REDSTONE
+    permission: rarutils.reload
+    run: rarutils reload
+    keep-open: true
+    name: '&#FF9500&lReload Configs'
+    lore:
+      - '&8Management'
+      - '&7'
+      - '&#FFFFFFReload all RarUtils configs.'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to reload'
+  guard:
+    slot: 16
+    material: GOLDEN_AXE
+    permission: rarutils.guard.admin
+    run: guard
+    name: '&#FF9500&lRegion Guard'
+    lore:
+      - '&8Management'
+      - '&7'
+      - '&#FFFFFFManage protected regions.'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open'
+
+  # Row 2 — moderation & config
+  punish:
+    slot: 19
+    material: IRON_BARS
+    permission: rarutils.punish.use
+    run: punish
+    name: '&#FF9500&lPunishments'
+    lore:
+      - '&8Moderation'
+      - '&7'
+      - '&#FFFFFFOpen the punishment menu.'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open'
+  banlist:
+    slot: 20
+    material: REDSTONE_BLOCK
+    permission: rarutils.punish.history
+    run: banlist
+    name: '&#FF9500&lActive Bans'
+    lore:
+      - '&8Moderation'
+      - '&7'
+      - '&#FFFFFFView all active bans.'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open'
+  economy:
+    slot: 21
+    material: SUNFLOWER
+    permission: rarutils.eco
+    run: money
+    name: '&#FF9500&lEconomy'
+    lore:
+      - '&8Management'
+      - '&7'
+      - '&#FFFFFFView balances. Use &#FFFFFF/eco'
+      - '&#FFFFFFgive|set|take for changes.'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to view'
+  modification:
+    slot: 22
+    material: TRIPWIRE_HOOK
+    permission: rarutils.hackclient.admin
+    run: modification list
+    name: '&#FF9500&lClient Bypass'
+    lore:
+      - '&8Security'
+      - '&7'
+      - '&#FFFFFFCheat-client bypass list.'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to view'
+  wipe-data:
+    slot: 23
+    material: TNT
+    permission: rarutils.wipedata
+    run: wipedata
+    name: '&#FF0000&lWipe Player Data'
+    lore:
+      - '&8Danger'
+      - '&7'
+      - '&#FF0000Fully erase a player account.'
+      - '&#888888Use /wipedata <player>'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00for usage'
+  admin-settings:
+    slot: 24
+    material: COMPARATOR
+    permission: rarutils.admin.settings
+    gui: adminsettings
+    name: '&#FF9500&lAdmin Settings'
+    lore:
+      - '&8Settings'
+      - '&7'
+      - '&#FFFFFFBypass toggles for AC, guards & more.'
+      - '&#888888ESC returns to this bag.'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open'
+  dev-settings:
+    slot: 25
+    material: OBSERVER
+    permission: rarutils.devsettings
+    gui: devsettings
+    name: '&#FF9500&lDev Settings'
+    lore:
+      - '&8Settings'
+      - '&7'
+      - '&#FFFFFFDeveloper tools & toggles.'
+      - '&#888888ESC returns to this bag.'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to open'

@@ -1,0 +1,371 @@
+[
+  {
+    "role": "helper",
+    "id": "RAR-MRC8NCOC-U7SR",
+    "submitted": "2026-07-08T15:34:13.740Z",
+    "scenarioScore": "1/3",
+    "scenarios": [
+      {
+        "n": 1,
+        "q": "A new player asks in chat how to claim land, but you are in the middle of a boss fight you prepared a week for. What do you do?",
+        "a": "Retreat and answer them right away, even if it costs the fight. On duty, players come first.",
+        "correct": true
+      },
+      {
+        "n": 2,
+        "q": "Two players are arguing in chat. No rules broken yet, but it is heating up. As a Helper you have no punishment permissions. Best move?",
+        "a": "Argue back for the player you think is right.",
+        "correct": false
+      },
+      {
+        "n": 3,
+        "q": "A player asks something you genuinely do not know. What do you say?",
+        "a": "Tell them to ask someone else.",
+        "correct": false
+      },
+      {
+        "n": 4,
+        "q": "A player whispers you that another player is being creepy in DMs, but gives no proof. What exactly do you do, step by step?",
+        "a": "asdadasdasdadasdasdadasdasdadasdasdadasdasdadasdasdadasdasdadasdasdadasdasdadasdasdadasdasdadasdasdadasdasdadasd"
+      }
+    ],
+    "answers": {
+      "ign": "asasdadasd",
+      "discord": "asdasdasd",
+      "age": "16",
+      "timezone": "UTC+5:30 (India)",
+      "hours": "7 to 12 hours",
+      "experience": "asdadasdasdadasdasdadasdasdadasdasdadasdasdadasdasdadasdasdadasdasdadasdasdadasdasdadasdasdadasdasdadasdasdadasdasdadasdasdadasdasdadasdasdadasdasdadasdasdadasd",
+      "punished": "Never",
+      "whyyou": "asdadasdasdadasdasdadasdasdadasdasdadasdasdadasdasdadasdasdadasdasdadasdasdadasdasdadasdasdadasdasdadasdasdadasdasdadasdasdadasdasdadasdasdadasd"
+    }
+  },
+  {
+    "role": "helper",
+    "id": "RAR-MRC8RVBR-BRHV",
+    "submitted": "2026-07-08T15:37:44.535Z",
+    "scenarioScore": "0/3",
+    "scenarios": [
+      {
+        "n": 1,
+        "q": "A new player asks in chat how to claim land, but you are in the middle of a boss fight you prepared a week for. What do you do?",
+        "a": "Finish the fight first, they can wait a few minutes.",
+        "correct": false
+      },
+      {
+        "n": 2,
+        "q": "Two players are arguing in chat. No rules broken yet, but it is heating up. As a Helper you have no punishment permissions. Best move?",
+        "a": "Argue back for the player you think is right.",
+        "correct": false
+      },
+      {
+        "n": 3,
+        "q": "A player asks something you genuinely do not know. What do you say?",
+        "a": "Tell them to ask someone else.",
+        "correct": false
+      },
+      {
+        "n": 4,
+        "q": "A player whispers you that another player is being creepy in DMs, but gives no proof. What exactly do you do, step by step?",
+        "a": "asdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasd"
+      }
+    ],
+    "answers": {
+      "ign": "sda",
+      "discord": "adadd",
+      "age": "20",
+      "timezone": "UTC-8 (US Pacific)",
+      "hours": "3 to 6 hours",
+      "experience": "asdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasd",
+      "punished": "Warned only",
+      "whyyou": "asdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasdasd"
+    }
+  },
+  {
+    "role": "helper",
+    "id": "RAR-MRC9D7Y0-KYJM",
+    "submitted": "2026-07-08T15:54:20.664Z",
+    "scenarioScore": "1/3",
+    "scenarios": [
+      {
+        "n": 1,
+        "q": "A new player asks in chat how to claim land, but you are in the middle of a boss fight you prepared a week for. What do you do?",
+        "a": "Finish the fight first, they can wait a few minutes.",
+        "correct": false
+      },
+      {
+        "n": 2,
+        "q": "Two players are arguing in chat. No rules broken yet, but it is heating up. As a Helper you have no punishment permissions. Best move?",
+        "a": "Calm it down politely and ping an online mod now, before it explodes.",
+        "correct": true
+      },
+      {
+        "n": 3,
+        "q": "A player asks something you genuinely do not know. What do you say?",
+        "a": "Tell them to ask someone else.",
+        "correct": false
+      },
+      {
+        "n": 4,
+        "q": "A player whispers you that another player is being creepy in DMs, but gives no proof. What exactly do you do, step by step?",
+        "a": "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss"
+      }
+    ],
+    "answers": {
+      "ign": "asddasd",
+      "discord": "asdqadasdasd",
+      "age": "16",
+      "timezone": "UTC+10 (Australia East)",
+      "hours": "3 to 6 hours",
+      "experience": "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss",
+      "punished": "Warned only",
+      "whyyou": "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss"
+    }
+  },
+  {
+    "role": "helper",
+    "id": "RAR-MRC9N712-9CEL",
+    "submitted": "2026-07-08T16:02:06.038Z",
+    "scenarioScore": "0/3",
+    "scenarios": [
+      {
+        "n": 1,
+        "q": "A new player asks in chat how to claim land, but you are in the middle of a boss fight you prepared a week for. What do you do?",
+        "a": "Finish the fight first, they can wait a few minutes.",
+        "correct": false
+      },
+      {
+        "n": 2,
+        "q": "Two players are arguing in chat. No rules broken yet, but it is heating up. As a Helper you have no punishment permissions. Best move?",
+        "a": "Warn them you will ban them if they continue.",
+        "correct": false
+      },
+      {
+        "n": 3,
+        "q": "A player asks something you genuinely do not know. What do you say?",
+        "a": "Tell them to ask someone else.",
+        "correct": false
+      },
+      {
+        "n": 4,
+        "q": "A player whispers you that another player is being creepy in DMs, but gives no proof. What exactly do you do, step by step?",
+        "a": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      }
+    ],
+    "answers": {
+      "ign": "ccccccccccccccc",
+      "discord": "cccccccccccc",
+      "age": "16",
+      "timezone": "UTC+8 (China / SEA)",
+      "hours": "7 to 12 hours",
+      "experience": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "punished": "Warned only",
+      "whyyou": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+  },
+  {
+    "role": "helper",
+    "id": "RAR-MRCA7ZVH-QQSB",
+    "submitted": "2026-07-08T16:18:16.541Z",
+    "scenarioScore": "1/3",
+    "scenarios": [
+      {
+        "n": 1,
+        "q": "A new player asks in chat how to claim land, but you are in the middle of a boss fight you prepared a week for. What do you do?",
+        "a": "Retreat and answer them right away, even if it costs the fight. On duty, players come first.",
+        "correct": true
+      },
+      {
+        "n": 2,
+        "q": "Two players are arguing in chat. No rules broken yet, but it is heating up. As a Helper you have no punishment permissions. Best move?",
+        "a": "Warn them you will ban them if they continue.",
+        "correct": false
+      },
+      {
+        "n": 3,
+        "q": "A player asks something you genuinely do not know. What do you say?",
+        "a": "Tell them to ask someone else.",
+        "correct": false
+      },
+      {
+        "n": 4,
+        "q": "A player whispers you that another player is being creepy in DMs, but gives no proof. What exactly do you do, step by step?",
+        "a": "sdadasdsdadasdsdadasdsdadasdsdadasdsdadasdsdadasdsdadasdsdadasdsdadasdsdadasdsdadasdsdadasdsdadasdsdadasdsdadasdsdadasdsdadasdsdadasd"
+      }
+    ],
+    "answers": {
+      "ign": "sdadasdsdadasdsd",
+      "discord": "sdadasdsdadasdsdadasdsdadasdsdadasdsdada",
+      "age": "16",
+      "timezone": "UTC+10 (Australia East)",
+      "hours": "7 to 12 hours",
+      "experience": "sdadasdsdadasdsdadasdsdadasdsdadasdsdadasdsdadasdsdadasdsdadasdsdadasdsdadasdsdadasdsdadasdsdadasdsdadasdsdadasdsdadasdsdadasdsdadasd",
+      "punished": "Banned before (appealed or expired)",
+      "whyyou": "sdadasdsdadasdsdadasdsdadasdsdadasdsdadasdsdadasdsdadasdsdadasdsdadasdsdadasdsdadasdsdadasdsdadasdsdadasdsdadasdsdadasdsdadasdsdadasd"
+    }
+  },
+  {
+    "role": "helper",
+    "id": "RAR-MRCAJDMU-W7LF",
+    "submitted": "2026-07-08T16:27:07.590Z",
+    "scenarioScore": "2/3",
+    "scenarios": [
+      {
+        "n": 1,
+        "q": "A new player asks in chat how to claim land, but you are in the middle of a boss fight you prepared a week for. What do you do?",
+        "a": "Retreat and answer them right away, even if it costs the fight. On duty, players come first.",
+        "correct": true
+      },
+      {
+        "n": 2,
+        "q": "Two players are arguing in chat. No rules broken yet, but it is heating up. As a Helper you have no punishment permissions. Best move?",
+        "a": "Argue back for the player you think is right.",
+        "correct": false
+      },
+      {
+        "n": 3,
+        "q": "A player asks something you genuinely do not know. What do you say?",
+        "a": "Say you are not sure, then actually find out or point them to someone who knows.",
+        "correct": true
+      },
+      {
+        "n": 4,
+        "q": "A player whispers you that another player is being creepy in DMs, but gives no proof. What exactly do you do, step by step?",
+        "a": "dsasdasdasddsasdasdasddsasdasdasddsasdasdasddsasdasdasddsasdasdasddsasdasdasddsasdasdasddsasdasdasddsasdasdasddsasdasdasddsasdasdasddsasdasdasddsasdasdasd"
+      }
+    ],
+    "answers": {
+      "ign": "dsasdasdasd",
+      "discord": "dsasdasdasd",
+      "age": "16",
+      "timezone": "UTC+8 (China / SEA)",
+      "hours": "3 to 6 hours",
+      "experience": "dsasdasdasddsasdasdasddsasdasdasddsasdasdasddsasdasdasddsasdasdasddsasdasdasddsasdasdasddsasdasdasddsasdasdasddsasdasdasddsasdasdasddsasdasdasddsasdasdasd",
+      "punished": "Warned only",
+      "whyyou": "dsasdasdasddsasdasdasddsasdasdasddsasdasdasddsasdasdasddsasdasdasddsasdasdasddsasdasdasddsasdasdasddsasdasdasddsasdasdasddsasdasdasddsasdasdasddsasdasdasd"
+    }
+  },
+  {
+    "role": "helper",
+    "id": "RAR-MRCCK12F-0YZH",
+    "submitted": "2026-07-08T17:23:37.191Z",
+    "scenarioScore": "1/3",
+    "scenarios": [
+      {
+        "n": 1,
+        "q": "A new player asks in chat how to claim land, but you are in the middle of a boss fight you prepared a week for. What do you do?",
+        "a": "Finish the fight first, they can wait a few minutes.",
+        "correct": false
+      },
+      {
+        "n": 2,
+        "q": "Two players are arguing in chat. No rules broken yet, but it is heating up. As a Helper you have no punishment permissions. Best move?",
+        "a": "Argue back for the player you think is right.",
+        "correct": false
+      },
+      {
+        "n": 3,
+        "q": "A player asks something you genuinely do not know. What do you say?",
+        "a": "Say you are not sure, then actually find out or point them to someone who knows.",
+        "correct": true
+      },
+      {
+        "n": 4,
+        "q": "A player whispers you that another player is being creepy in DMs, but gives no proof. What exactly do you do, step by step?",
+        "a": "sadadawdawdawdawsadadawdawdawdawsadadawdsadadawdawdawdawsadadawdawdawdawsadadawdsadadawdawdawdawsadadawdawdawdawsadadawd"
+      }
+    ],
+    "answers": {
+      "ign": "sadadawdawdawdaw",
+      "discord": "sadadawdawdawdawsadadawdawdawdawsadadawd",
+      "age": "16",
+      "timezone": "UTC+8 (China / SEA)",
+      "hours": "7 to 12 hours",
+      "experience": "sadadawdawdawdawsadadawdawdawdawsadadawdsadadawdawdawdawsadadawdawdawdawsadadawdsadadawdawdawdawsadadawdawdawdawsadadawdsadadawdawdawdawsadadawdawdawdawsadadawd",
+      "punished": "Warned only",
+      "whyyou": "sadadawdawdawdawsadadawdawdawdawsadadawdsadadawdawdawdawsadadawdawdawdawsadadawd"
+    }
+  },
+  {
+    "role": "helper",
+    "id": "RAR-MRCLT3XC-9PSQ",
+    "submitted": "2026-07-08T21:42:37.344Z",
+    "scenarioScore": "2/3",
+    "scenarios": [
+      {
+        "n": 1,
+        "q": "A new player asks in chat how to claim land, but you are in the middle of a boss fight you prepared a week for. What do you do?",
+        "a": "Retreat and answer them right away, even if it costs the fight. On duty, players come first.",
+        "correct": true
+      },
+      {
+        "n": 2,
+        "q": "Two players are arguing in chat. No rules broken yet, but it is heating up. As a Helper you have no punishment permissions. Best move?",
+        "a": "Calm it down politely and ping an online mod now, before it explodes.",
+        "correct": true
+      },
+      {
+        "n": 3,
+        "q": "A player asks something you genuinely do not know. What do you say?",
+        "a": "Make your best guess so you look competent.",
+        "correct": false
+      },
+      {
+        "n": 4,
+        "q": "A player whispers you that another player is being creepy in DMs, but gives no proof. What exactly do you do, step by step?",
+        "a": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+      }
+    ],
+    "answers": {
+      "ign": "rrrrrrrrrrrrrrrr",
+      "discord": "rrrrrrrrrrrrrrrr",
+      "age": "16",
+      "timezone": "UTC+8 (China / SEA)",
+      "hours": "More than 20 hours",
+      "experience": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+      "punished": "Banned before (appealed or expired)",
+      "whyyou": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+    }
+  },
+  {
+    "role": "helper",
+    "id": "RAR-MRCMD7CX-L06S",
+    "submitted": "2026-07-08T21:58:14.914Z",
+    "scenarioScore": "1/3",
+    "scenarios": [
+      {
+        "n": 1,
+        "q": "A new player asks in chat how to claim land, but you are in the middle of a boss fight you prepared a week for. What do you do?",
+        "a": "Retreat and answer them right away, even if it costs the fight. On duty, players come first.",
+        "correct": true
+      },
+      {
+        "n": 2,
+        "q": "Two players are arguing in chat. No rules broken yet, but it is heating up. As a Helper you have no punishment permissions. Best move?",
+        "a": "Argue back for the player you think is right.",
+        "correct": false
+      },
+      {
+        "n": 3,
+        "q": "A player asks something you genuinely do not know. What do you say?",
+        "a": "Tell them to ask someone else.",
+        "correct": false
+      },
+      {
+        "n": 4,
+        "q": "A player whispers you that another player is being creepy in DMs, but gives no proof. What exactly do you do, step by step?",
+        "a": "Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both"
+      }
+    ],
+    "answers": {
+      "ign": "122131321313212",
+      "discord": "Confirmed both",
+      "age": "16",
+      "timezone": "UTC+10 (Australia East)",
+      "hours": "3 to 6 hours",
+      "experience": "Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both",
+      "punished": "Banned before (appealed or expired)",
+      "whyyou": "Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Confirmed both  Con"
+    }
+  }
+]

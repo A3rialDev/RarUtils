@@ -9,9 +9,12 @@ public final class PlayerStats {
     private int playerKills;
     private int mobKills;
     private int deaths;
+    private int currentKillstreak;
+    private int maxKillstreak;
     private long playtimeSeconds;
     private long blocksBroken;
     private long fishCaught;
+    private long firstJoinMillis;
 
     public PlayerStats(UUID uuid, String name) {
         this.uuid = uuid;
@@ -19,14 +22,19 @@ public final class PlayerStats {
     }
 
     static PlayerStats fromStored(UUID uuid, String name, int playerKills, int mobKills, int deaths,
-                                  long playtimeSeconds, long blocksBroken, long fishCaught) {
+                                  int currentKillstreak, int maxKillstreak,
+                                  long playtimeSeconds, long blocksBroken, long fishCaught,
+                                  long firstJoinMillis) {
         PlayerStats stats = new PlayerStats(uuid, name);
         stats.playerKills = playerKills;
         stats.mobKills = mobKills;
         stats.deaths = deaths;
+        stats.currentKillstreak = currentKillstreak;
+        stats.maxKillstreak = maxKillstreak;
         stats.playtimeSeconds = playtimeSeconds;
         stats.blocksBroken = blocksBroken;
         stats.fishCaught = fishCaught;
+        stats.firstJoinMillis = firstJoinMillis;
         return stats;
     }
 
@@ -66,6 +74,26 @@ public final class PlayerStats {
         deaths++;
     }
 
+    public int currentKillstreak() {
+        return currentKillstreak;
+    }
+
+    public int maxKillstreak() {
+        return maxKillstreak;
+    }
+
+    public int incrementKillstreak() {
+        currentKillstreak++;
+        if (currentKillstreak > maxKillstreak) {
+            maxKillstreak = currentKillstreak;
+        }
+        return currentKillstreak;
+    }
+
+    public void resetKillstreak() {
+        currentKillstreak = 0;
+    }
+
     public long playtimeSeconds() {
         return playtimeSeconds;
     }
@@ -95,5 +123,13 @@ public final class PlayerStats {
             return playerKills;
         }
         return (double) playerKills / deaths;
+    }
+
+    public long firstJoinMillis() {
+        return firstJoinMillis;
+    }
+
+    public void setFirstJoinMillis(long firstJoinMillis) {
+        this.firstJoinMillis = firstJoinMillis;
     }
 }

@@ -153,7 +153,7 @@ public final class SpawnerBlockListener implements Listener {
 
         int count = spawner != null ? spawner.getCount() : 1;
         int dropAmount = player.isSneaking() ? count : 1;
-        ItemStack drop = SpawnerItems.create(type, dropAmount);
+        ItemStack drop = SpawnerItems.create(plugin, type, dropAmount);
 
         block.getWorld().dropItemNaturally(block.getLocation().add(0.5, 0.5, 0.5), drop);
 
@@ -266,7 +266,7 @@ public final class SpawnerBlockListener implements Listener {
 
         int toAdd = Math.min(amount, Math.min(hand.getAmount(), space));
         existing.addCount(toAdd);
-        notifyStacked(player, existing.getCount());
+        notifyStacked(player);
         return toAdd;
     }
 
@@ -282,9 +282,7 @@ public final class SpawnerBlockListener implements Listener {
         return service.register(location, blockType);
     }
 
-    private void notifyStacked(Player player, int count) {
-        MessageUtil.sendFeature(player, plugin.getSpawnersConfig(), "stacked",
-                "{count}", String.valueOf(count));
+    private void notifyStacked(Player player) {
         SoundUtil.play(player, plugin.getSpawnersConfig(), "stacked");
     }
 

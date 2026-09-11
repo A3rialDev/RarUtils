@@ -97,6 +97,46 @@ public final class TeleportCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
+        // /tp <player> <x> <y> <z> [world] — teleport another player to coordinates
+        if (args.length >= 4 && !isNumeric(args[0]) && isNumeric(args[1]) && isNumeric(args[2]) && isNumeric(args[3])) {
+            if (!player.hasPermission("rarutils.teleport.others")) {
+                sendMessage(player, config, config.getString("messages.no-permission-others",
+                        "{prefix} &cYou do not have permission to teleport other players."));
+                return true;
+            }
+            Player target = resolvePlayer(player, config, args[0]);
+            if (target == null) {
+                return true;
+            }
+            double x = Double.parseDouble(args[1]);
+            double y = Double.parseDouble(args[2]);
+            double z = Double.parseDouble(args[3]);
+            World world = target.getWorld();
+            if (args.length >= 5) {
+                world = resolveWorld(config, args[4]);
+                if (world == null) {
+                    sendMessage(player, config, config.getString("messages.invalid-world", "{prefix} &cInvalid world."));
+                    return true;
+                }
+            }
+            Location location = new Location(world, x, y, z, target.getLocation().getYaw(), target.getLocation().getPitch());
+            target.teleport(location);
+            SoundUtil.play(target, config, "command");
+            String coords = formatCoord(x) + ", " + formatCoord(y) + ", " + formatCoord(z);
+            sendMessage(player, config, config.getString("messages.player-to-coords",
+                            "{prefix} &fTeleported &a{player} &fto &a{coords} &fin &a{world}")
+                    .replace("{player}", target.getName())
+                    .replace("{coords}", coords)
+                    .replace("{world}", world.getName()));
+            if (!target.equals(player)) {
+                sendMessage(target, config, config.getString("messages.player-to-coords-target",
+                                "{prefix} &fYou were teleported to &a{coords}")
+                        .replace("{coords}", coords));
+            }
+            logTeleport(player, target, "/tp", "Teleported to " + coords + " in " + world.getName());
+            return true;
+        }
+
         if (args.length >= 3) {
             try {
                 double x = Double.parseDouble(args[0]);
@@ -167,16 +207,26 @@ public final class TeleportCommand implements CommandExecutor, TabCompleter {
 
     private void sendUsage(Player player, ConfigurationSection config) {
         sendMessage(player, config, config.getString("messages.usage",
-                "{prefix} &fUsage: &7/tp &a<player> &8| &7/tp &a<player> <player> &8| &7/tp &a<x> <y> <z> [nether|end]"));
+                "{prefix} &fUsage: &7/tp &a<player> &8| &7/tp &a<player> <player> &8| &7/tp &a[player] <x> <y> <z> [overworld|nether|end]"));
     }
 
     private World resolveWorld(ConfigurationSection config, String input) {
         String normalized = input.toLowerCase(Locale.ROOT);
         return switch (normalized) {
+            case "overworld", "world" -> Bukkit.getWorld(config.getString("worlds.overworld", "world"));
             case "nether", "world_nether" -> Bukkit.getWorld(config.getString("worlds.nether", "world_nether"));
             case "end", "world_the_end" -> Bukkit.getWorld(config.getString("worlds.end", "world_the_end"));
             default -> Bukkit.getWorld(input);
         };
+    }
+
+    private static boolean isNumeric(String input) {
+        try {
+            Double.parseDouble(input);
+            return true;
+        } catch (NumberFormatException exception) {
+            return false;
+        }
     }
 
     private void sendMessage(Player player, ConfigurationSection config, String body) {
@@ -199,8 +249,11 @@ public final class TeleportCommand implements CommandExecutor, TabCompleter {
         if (args.length == 3 && args[1].equalsIgnoreCase("to")) {
             return PlayerMatchUtil.matchNames(args[2]);
         }
-        if (args.length == 4) {
-            return List.of("nether", "end");
+        if (args.length == 4 && isNumeric(args[0])) {
+            return List.of("overworld", "nether", "end");
+        }
+        if (args.length == 5 && !isNumeric(args[0])) {
+            return List.of("overworld", "nether", "end");
         }
         return Collections.emptyList();
     }

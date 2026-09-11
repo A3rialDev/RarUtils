@@ -2,8 +2,9 @@ package net.rarsmp.rarutils.punish.command;
 
 import net.rarsmp.rarutils.RarUtils;
 import net.rarsmp.rarutils.punish.*;
-import net.rarsmp.rarutils.punish.BanScreen;
+import net.rarsmp.rarutils.punish.AnticheatPunishHelper;
 import net.rarsmp.rarutils.util.ChatUtils;
+import net.rarsmp.rarutils.util.TabCompleteUtil;
 import net.rarsmp.rarutils.util.TextUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
@@ -86,7 +87,8 @@ public class PunishCommand implements CommandExecutor, TabCompleter {
             return true;
         }
         String reason        = preset.getName();
-        long   expiresAt     = preset.resolveExpiresAt(durationArg);
+        long   expiresAt     = plugin.getPunishmentEscalationService().resolveExpiresAt(
+                targetUuid, type, preset.resolveExpiresAt(null), durationArg);
 
         if (type == PunishType.KICK) {
             Player online = Bukkit.getPlayer(targetUuid);
@@ -97,7 +99,7 @@ public class PunishCommand implements CommandExecutor, TabCompleter {
             plugin.getPunishmentManager().issue(targetUuid, resolvedName, PunishType.KICK, reason,
                     getSenderUuid(sender), sender.getName(), -1);
             online.kick(TextUtil.parse(prefix() + "&cYou were kicked.\n&7Reason: &f" + reason));
-            broadcast(sender, type, resolvedName, "N/A", reason, null);
+            broadcastStaff(sender, type, resolvedName, "N/A", reason, null);
             return true;
         }
 
@@ -107,9 +109,10 @@ public class PunishCommand implements CommandExecutor, TabCompleter {
             Player online = Bukkit.getPlayer(targetUuid);
             if (online != null) {
                 online.sendMessage(ChatUtils.colorize(prefix() + "&eYou have been warned: &f" + reason));
-                online.sendActionBar(ChatUtils.colorizeActionBar("&eWarned &8| &7" + reason));
+                online.sendActionBar(ChatUtils.colorizeActionBar("&eWarned &7| &f" + reason));
             }
-            broadcast(sender, type, resolvedName, "N/A", reason, p.getId());
+            broadcastStaff(sender, type, resolvedName, "N/A", reason, p.getId());
+            applyWarnEscalation(targetUuid, resolvedName, getSenderUuid(sender), sender.getName());
             return true;
         }
 
@@ -119,7 +122,7 @@ public class PunishCommand implements CommandExecutor, TabCompleter {
             Player online = Bukkit.getPlayer(targetUuid);
             if (online != null)
                 online.kick(BanScreen.build(p, plugin));
-            broadcast(sender, type, resolvedName, "perm", reason, p.getId());
+            broadcastAll(sender, type, resolvedName, "perm", reason, p.getId());
             return true;
         }
 
@@ -130,7 +133,7 @@ public class PunishCommand implements CommandExecutor, TabCompleter {
             if (online != null)
                 online.kick(BanScreen.build(p, plugin));
             String durStr = durationArg != null ? durationArg : preset.getDefaultDuration();
-            broadcast(sender, type, resolvedName, durStr, reason, p.getId());
+            broadcastAll(sender, type, resolvedName, durStr, reason, p.getId());
             return true;
         }
 
@@ -148,10 +151,10 @@ public class PunishCommand implements CommandExecutor, TabCompleter {
                         "duration", playerDuration,
                         "id", p.getId()
                 ));
-                online.sendActionBar(ChatUtils.colorizeActionBar("&cMuted &8| &7" + reason));
+                online.sendActionBar(ChatUtils.colorizeActionBar("&cMuted &7| &f" + reason));
             }
             String durStr = durationArg != null ? durationArg : preset.getDefaultDuration();
-            broadcast(sender, type, resolvedName, durStr, reason, p.getId());
+            broadcastStaff(sender, type, resolvedName, durStr, reason, p.getId());
             return true;
         }
 
@@ -166,27 +169,53 @@ public class PunishCommand implements CommandExecutor, TabCompleter {
             sender.sendMessage(ChatUtils.colorize(prefix() + "&7No punishments found for &f" + name + "&7."));
             return;
         }
-        sender.sendMessage(ChatUtils.colorize(prefix() + "&fHistory for &6" + name + " &8(" + history.size() + " records)"));
+            sender.sendMessage(ChatUtils.colorize(prefix() + "&fHistory for &6" + name + " &7(" + history.size() + " records)"));
         for (Punishment p : history) {
-            String status = p.isActive() && !p.isExpired() ? "§aActive" : "§8Expired";
+            String status = p.isActive() && !p.isExpired() ? "§aActive" : "§7Expired";
             sender.sendMessage(ChatUtils.colorize(
-                    "§8  ▸ §b" + p.getId() + " §8| " + p.getType().label() +
-                    " §8| §7" + p.getReason() + " §8| " + status +
-                    " §8| §7by §f" + p.getStaffName() + " §8| §7" + p.getFormattedIssuedAt()));
+                    "§7  ▸ &#F29348" + p.getId() + " §7| " + p.getType().label() +
+                    " §7| &f" + p.getReason() + " §7| " + status +
+                    " §7| &fby &f" + p.getStaffName() + " §7| &f" + p.getFormattedIssuedAt()));
         }
     }
 
-    private void broadcast(CommandSender sender, PunishType type, String target,
-                           String duration, String reason, String id) {
-        String idPart  = id != null ? " &8[§b" + id + "§8]" : "";
-        String durPart = duration.equals("N/A") ? "" : "for &f" + duration + " ";
-        String msg = prefix() + type.getColor() + target + " &7has been "
-                + type.getVerb() + " " + durPart
-                + "&7by &f" + sender.getName() + "&7. Reason: &f" + reason + idPart;
-        Bukkit.getOnlinePlayers().stream()
-                .filter(p -> p.hasPermission("rarutils.punish.use"))
-                .forEach(p -> p.sendMessage(ChatUtils.colorize(msg)));
-        sender.sendMessage(ChatUtils.colorize(msg));
+    private void broadcastStaff(CommandSender sender, PunishType type, String target,
+                                String duration, String reason, String id) {
+        String key = switch (type) {
+            case MUTE -> "broadcasts.mute";
+            case KICK -> "broadcasts.kick";
+            case WARN -> "broadcasts.warn";
+            default -> null;
+        };
+        if (key == null) {
+            return;
+        }
+        plugin.getPunishMessageService().broadcastToStaff(key,
+                "player", target,
+                "duration", formatBroadcastDuration(duration),
+                "staff", sender.getName(),
+                "reason", reason,
+                "id", id != null ? id : "");
+    }
+
+    private void broadcastAll(CommandSender sender, PunishType type, String target,
+                              String duration, String reason, String id) {
+        plugin.getPunishMessageService().broadcastToAll("broadcasts.ban",
+                "player", target,
+                "duration", formatBroadcastDuration(duration),
+                "staff", sender.getName(),
+                "reason", reason,
+                "id", id != null ? id : "");
+    }
+
+    private static String formatBroadcastDuration(String duration) {
+        if (duration == null || duration.isBlank() || duration.equals("N/A")) {
+            return "";
+        }
+        if (duration.equals("perm")) {
+            return "permanently";
+        }
+        return "for " + duration;
     }
 
     private void sendHelp(CommandSender s) {
@@ -206,30 +235,39 @@ public class PunishCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command cmd, String alias, String[] args) {
-        if (!sender.hasPermission("rarutils.punish.use")) return List.of();
+        if (!sender.hasPermission("rarutils.punish.use")) {
+            return TabCompleteUtil.none();
+        }
         if (args.length == 1) {
-            List<String> opts = new ArrayList<>(List.of("list", "history"));
-            Bukkit.getOnlinePlayers().forEach(p -> opts.add(p.getName()));
-            return filter(opts, args[0]);
+            return TabCompleteUtil.merge(
+                    TabCompleteUtil.filter(TabCompleteUtil.arg(args, 0), "list", "history"),
+                    TabCompleteUtil.onlinePlayers(TabCompleteUtil.arg(args, 0), plugin));
+        }
+        if (args.length == 2 && args[0].equalsIgnoreCase("history")) {
+            return TabCompleteUtil.onlinePlayers(TabCompleteUtil.arg(args, 1), plugin);
         }
         if (args.length == 2) {
-            return filter(plugin.getPunishPresetManager().getNames(), args[1]);
+            return TabCompleteUtil.filter(TabCompleteUtil.arg(args, 1), plugin.getPunishPresetManager().getNames());
         }
         if (args.length == 3) {
-
             PunishPreset preset = plugin.getPunishPresetManager().get(args[1]);
             if (preset != null && (preset.getType() == PunishType.BAN || preset.getType() == PunishType.MUTE)
                     && preset.getType() != PunishType.BLACKLIST) {
-                return filter(List.of("1h", "6h", "1d", "7d", "30d", "perm"), args[2]);
+                return TabCompleteUtil.filter(TabCompleteUtil.arg(args, 2),
+                        "1h", "6h", "1d", "7d", "30d", "perm");
             }
         }
-        return List.of();
+        return TabCompleteUtil.none();
     }
 
-    private static List<String> filter(List<String> list, String prefix) {
-        String lower = prefix.toLowerCase();
-        List<String> out = new ArrayList<>();
-        for (String s : list) if (s.toLowerCase().startsWith(lower)) out.add(s);
-        return out;
+    private void applyWarnEscalation(UUID targetUuid, String targetName, UUID staffUuid, String staffName) {
+        if (!AnticheatPunishHelper.isStaffWarnSource(staffUuid, staffName)) {
+            return;
+        }
+        if (plugin.getWarnEscalationService() == null) {
+            return;
+        }
+        int activeWarns = plugin.getPunishmentManager().countActiveWarns(targetUuid);
+        plugin.getWarnEscalationService().applyAfterWarn(targetUuid, targetName, activeWarns, staffUuid, staffName);
     }
 }

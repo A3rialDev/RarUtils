@@ -2,6 +2,7 @@ package net.rarsmp.rarutils.command;
 
 import net.rarsmp.rarutils.RarUtils;
 import net.rarsmp.rarutils.staffhistory.StaffHistoryType;
+import net.rarsmp.rarutils.util.MessageUtil;
 import net.rarsmp.rarutils.util.PlayerMatchUtil;
 import net.rarsmp.rarutils.util.TextUtil;
 import org.bukkit.GameMode;
@@ -47,7 +48,7 @@ public final class SurvivalCommand implements CommandExecutor, TabCompleter {
                 if (PlayerMatchUtil.hasMultipleMatches(args[0])) {
                     sender.sendMessage(TextUtil.parse("&cMultiple players match that name."));
                 } else {
-                    sender.sendMessage(TextUtil.parse("&cPlayer not found."));
+                    MessageUtil.sendPlayerNotFound(sender, "&cPlayer not found");
                 }
                 return null;
             }

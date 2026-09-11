@@ -1,0 +1,117 @@
+# RarUtils — built-in tablist + scoreboard (replaces the TAB plugin)
+# Supports legacy colors (&7, &#FF9500) and MiniMessage (<shadow:#00000040> on scoreboard only),
+# PlaceholderAPI placeholders, and %animation:<name>% from the animations below.
+# Built-ins: %ping% %online% %bungee_total% %network_online% %peak_online% %season% %player%
+# %tinycaps:text% — small-caps unicode (e.g. %tinycaps:rarsmp.com%)
+
+season: 1
+
+enabled: true
+
+refresh:
+  header-footer-ticks: 10
+  scoreboard-ticks: 10
+  tablist-names-seconds: 1
+
+header:
+  - ''
+  - '&#FF9500&lRARSMP'
+  - '&7%tinycaps:rarsmp.com%'
+  - ''
+  - '&#FFFFFFOnline: &#FF9500%network_online% &8┃ &#FFFFFFSeason: &#FF9500%season%'
+  - ''
+footer:
+  - ''
+  - '%animation:title%'
+  - ''
+  - '%animation:information%'
+  - '%animation:information-2%'
+  - ''
+  - '%animation:loading%'
+  - ''
+  - '%animation:links%'
+  - ''
+  - ''
+
+scoreboard:
+  enabled: true
+  title: '<shadow:#00000040>&#FF9500&lRARSMP'
+  lines:
+    - '<shadow:#00000040>&r'
+    - '<shadow:#00000040>%player_head% &#FFFFFF%tinycaps:Name%: &#FF9500%player_name%'
+    - '<shadow:#00000040>&#FF9500☀ &#FFFFFF%tinycaps:Ping%: &#FF9500Europe &7(&#FF9500%ping%ms&7)'
+    - '<shadow:#00000040>&r'
+    - '<shadow:#00000040>&#FFD700✉ &#FFFFFF%tinycaps:Rank%: %luckperms_prefix%'
+    - '<shadow:#00000040>&#55AAFF👥 &#FFFFFF%tinycaps:Team%: &#55AAFF%rarutils_team_name%'
+    - '<shadow:#00000040>&#FF0000🗡 &#FFFFFF%tinycaps:Kills%: &#FF0000%statistic_player_kills%'
+    - '<shadow:#00000040>&#FFA500☠ &#FFFFFF%tinycaps:Deaths%: &#FFA500%statistic_deaths%'
+    - '<shadow:#00000040>&#FFFF00⌚ &#FFFFFF%tinycaps:Playtime%: &#FFFF00%statistic_time_played:days%d &#FFFF00%statistic_time_played:hours%h'
+    - '<shadow:#00000040>&#C084FC⏳ &#FFFFFF%tinycaps:Keyall%: &#C084FC%rarutils_keyall_countdown%'
+    - '<shadow:#00000040>&r'
+    - '<shadow:#00000040>&7[&#69FF47$&7] &7%tinycaps:store.rarsmp.com%'
+
+tablist-names:
+  enabled: true
+  format: '%luckperms_prefix%{name}%luckperms_suffix%'
+  sorting-groups:
+    - owner
+    - manager
+    - headdeveloper
+    - developer
+    - sradmin
+    - admin
+    - srmod
+    - mod
+    - srhelper
+    - helper
+    - builder
+    - media
+    - vip
+    - goliath
+    - legend
+    - donut+
+    - default
+
+# Shows players from the other network servers in everyone's tablist (needs
+# PacketEvents + Redis). Also keeps spectators rendering normally for others.
+global-playerlist:
+  enabled: false
+  remote-format: '&7{name}'
+  prevent-spectator-effect: true
+
+animations:
+  loading:
+    group: promo
+    interval-ms: 10000
+    frames:
+      - '&7      &#005FFF■ &7□ &7□      '
+      - '&7      &7□ &#69FF47■ &7□      '
+      - '&7      &7□ &7□ &#C084FC■      '
+  title:
+    group: promo
+    interval-ms: 10000
+    frames:
+      - '&7   &#005FFF&l&n⚑ DISCORD&#005FFF&7 &#888888▪ &#69FF47&l$ STORE&#69FF47&7 &#888888▪ &#C084FC&l✎ APPLY&#C084FC&7   '
+      - '&7   &#005FFF&l⚑ DISCORD&#005FFF&7 &#888888▪ &#69FF47&l&n$ STORE&#69FF47&7 &#888888▪ &#C084FC&l✎ APPLY&#C084FC&7   '
+      - '&7   &#005FFF&l⚑ DISCORD&#005FFF&7 &#888888▪ &#69FF47&l$ STORE&#69FF47&7 &#888888▪ &#C084FC&l&n✎ APPLY&#C084FC&7   '
+  information:
+    group: promo
+    interval-ms: 10000
+    frames:
+      - '        &#FFFFFF%tinycaps:Hop in our Discord and become a part of%        '
+      - '        &#FFFFFF%tinycaps:Play with style and purchase tons of goodies%        '
+      - '        &#FFFFFF%tinycaps:Think you have what it takes to join the team?%        '
+  information-2:
+    group: promo
+    interval-ms: 10000
+    frames:
+      - '        &#FFFFFF%tinycaps:our massive community & chat with others!%        '
+      - '        &#FFFFFF%tinycaps:on our store supporting all payment methods!%        '
+      - '        &#FFFFFF%tinycaps:Submit your application and join the staff team!%        '
+  links:
+    group: promo
+    interval-ms: 10000
+    frames:
+      - '&7   &#005FFF↓ &#005FFF&ndiscord.gg/rarsmp&7 &#005FFF↓   '
+      - '&7   &#69FF47↓ &#69FF47&nstore.rarsmp.net&7 &#69FF47↓   '
+      - '&7   &#C084FC↓ &#C084FC&napply.rarsmp.net&7 &#C084FC↓   '

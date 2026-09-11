@@ -85,7 +85,7 @@ public final class ClearLagService {
         if (remainingSeconds <= countdownFrom && remainingSeconds >= 1) {
             int second = (int) remainingSeconds;
             if (announcedCountdown.add(second)) {
-                String body = config.getString("messages.countdown", "{prefix} &fClearing entities in &c{seconds}&f...")
+                String body = config.getString("messages.countdown", "{prefix} &fClearing entities in &#55f629{seconds}s")
                         .replace("{seconds}", String.valueOf(second));
                 broadcast(body);
             }

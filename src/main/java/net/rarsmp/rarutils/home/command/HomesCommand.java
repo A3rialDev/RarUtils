@@ -2,6 +2,7 @@ package net.rarsmp.rarutils.home.command;
 
 import net.rarsmp.rarutils.RarUtils;
 import net.rarsmp.rarutils.util.MessageUtil;
+import net.rarsmp.rarutils.util.PlayerCommandAccess;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -22,7 +23,7 @@ public final class HomesCommand implements CommandExecutor {
             MessageUtil.sendFeature(sender, plugin.getHomesConfig(), "player-only");
             return true;
         }
-        if (!player.hasPermission("rarutils.homes")) {
+        if (!PlayerCommandAccess.canUse(player, plugin, "rarutils.homes", "homes")) {
             MessageUtil.sendFeature(player, plugin.getHomesConfig(), "no-permission");
             return true;
         }

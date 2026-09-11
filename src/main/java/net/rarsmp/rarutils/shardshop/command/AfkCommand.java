@@ -3,6 +3,7 @@ package net.rarsmp.rarutils.shardshop.command;
 import net.rarsmp.rarutils.RarUtils;
 import net.rarsmp.rarutils.shardshop.AfkPoint;
 import net.rarsmp.rarutils.util.MessageUtil;
+import net.rarsmp.rarutils.util.PlayerCommandAccess;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -36,7 +37,7 @@ public final class AfkCommand implements CommandExecutor, TabCompleter {
             MessageUtil.sendFeature(sender, config, "player-only");
             return true;
         }
-        if (!player.hasPermission("rarutils.afk")) {
+        if (!PlayerCommandAccess.canUse(player, plugin, "rarutils.afk", label)) {
             MessageUtil.sendFeature(player, config, "no-permission");
             return true;
         }
@@ -48,6 +49,24 @@ public final class AfkCommand implements CommandExecutor, TabCompleter {
                 return true;
             }
             return handleGuiToggle(player, args[1], config);
+        }
+
+        if (args.length >= 1 && args[0].equalsIgnoreCase("remove")) {
+            if (!player.hasPermission("rarutils.afk.set")) {
+                MessageUtil.sendFeature(player, config, "no-permission-set");
+                return true;
+            }
+            if (args.length < 2) {
+                MessageUtil.sendFeature(player, config, "usage-afk-remove");
+                return true;
+            }
+            String removeName = args[1].toLowerCase(Locale.ROOT);
+            if (plugin.getShardshopRepository().unsetAfkPoint(removeName)) {
+                MessageUtil.sendFeature(player, config, "afk-unset-spawn", "{name}", removeName);
+            } else {
+                MessageUtil.sendFeature(player, config, "afk-not-found", "{spawn}", removeName);
+            }
+            return true;
         }
 
         if (args.length == 0) {
@@ -76,7 +95,7 @@ public final class AfkCommand implements CommandExecutor, TabCompleter {
     private boolean handleGuiToggle(Player player, String toggle, FileConfiguration config) {
         Boolean enabled = parseToggle(toggle);
         if (enabled == null) {
-            MessageUtil.sendFeature(player, config, "gui-usage");
+            MessageUtil.sendUsage(player, config, "gui-usage");
             return true;
         }
         plugin.getPlayerSettingsService().setEnabled(player, AFK_GUI_KEY, enabled);
@@ -105,29 +124,31 @@ public final class AfkCommand implements CommandExecutor, TabCompleter {
             return Collections.emptyList();
         }
         if (args.length == 1) {
-            return filterStartsWith(args[0], afkSpawnSuggestions());
+            List<String> options = new ArrayList<>();
+            options.add("gui");
+            if (sender.hasPermission("rarutils.afk.set")) {
+                options.add("remove");
+            }
+            FileConfiguration config = plugin.getShardshopConfig();
+            for (String id : plugin.getAfkTeleportService().getPointIds()) {
+                AfkPoint point = AfkPoint.fromConfig(config, id);
+                if (point != null && point.enabled()) {
+                    options.add(id);
+                }
+            }
+            IntStream.rangeClosed(1, 9)
+                    .mapToObj(String::valueOf)
+                    .filter(id -> !options.contains(id) && plugin.getAfkTeleportService().isValidPoint(id))
+                    .forEach(options::add);
+            return filterStartsWith(args[0], options);
+        }
+        if (args.length == 2 && args[0].equalsIgnoreCase("remove") && sender.hasPermission("rarutils.afk.set")) {
+            return filterStartsWith(args[1], plugin.getAfkTeleportService().getPointIds());
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("gui")) {
             return filterStartsWith(args[1], List.of("on", "off"));
         }
         return Collections.emptyList();
-    }
-
-    private List<String> afkSpawnSuggestions() {
-        List<String> options = new ArrayList<>();
-        options.add("gui");
-        FileConfiguration config = plugin.getShardshopConfig();
-        for (String id : plugin.getAfkTeleportService().getPointIds()) {
-            AfkPoint point = AfkPoint.fromConfig(config, id);
-            if (point != null && point.enabled()) {
-                options.add(id);
-            }
-        }
-        IntStream.rangeClosed(1, 9)
-                .mapToObj(String::valueOf)
-                .filter(id -> !options.contains(id) && plugin.getAfkTeleportService().isValidPoint(id))
-                .forEach(options::add);
-        return options;
     }
 
     private static List<String> filterStartsWith(String typed, List<String> options) {

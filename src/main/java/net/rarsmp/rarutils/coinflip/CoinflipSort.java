@@ -19,12 +19,13 @@ public enum CoinflipSort {
     }
 
     public CoinflipSort next() {
-        return switch (this) {
-            case CHEAPEST -> PRICIEST;
-            case PRICIEST -> NEWEST;
-            case NEWEST -> OLDEST;
-            case OLDEST -> CHEAPEST;
-        };
+        CoinflipSort[] options = guiOptions();
+        for (int i = 0; i < options.length; i++) {
+            if (options[i] == this) {
+                return options[(i + 1) % options.length];
+            }
+        }
+        return options[0];
     }
 
     public String label() {
@@ -45,6 +46,14 @@ public enum CoinflipSort {
         };
     }
 
+    public String shortLabel() {
+        return label();
+    }
+
+    public static CoinflipSort[] guiOptions() {
+        return verticalOrder();
+    }
+
     public String triangle() {
         return switch (this) {
             case NEWEST, PRICIEST -> "▼";
@@ -53,6 +62,6 @@ public enum CoinflipSort {
     }
 
     public static CoinflipSort[] verticalOrder() {
-        return new CoinflipSort[]{NEWEST, OLDEST, CHEAPEST, PRICIEST};
+        return new CoinflipSort[]{CHEAPEST, NEWEST, OLDEST, PRICIEST};
     }
 }

@@ -39,7 +39,7 @@ public class PlayServerSpawnEntityHandler {
                 Bukkit.getAsyncScheduler().runDelayed(plugin.getPlugin(), (task) -> {
                     final NameTagEntity nameTagEntity0 = plugin.getEntityManager().getNameTagEntityByUUID(packetUUID);
 
-                    if (nameTagEntity0 == null) {
+                    if (nameTagEntity0 == null || nameTagEntity0.isPassengerHidden()) {
                         return;
                     }
 
@@ -55,6 +55,13 @@ public class PlayServerSpawnEntityHandler {
     }
 
     private static void attachPassengerToEntity(final NameTagEntity nameTagEntity, final User receiver) {
+        if (nameTagEntity.isPassengerHidden()) {
+            return;
+        }
+        if (nameTagEntity.getBukkitEntity() instanceof Player player && !player.isOnline()) {
+            return;
+        }
+
         // To avoid name tag moving when being added
         nameTagEntity.updateLocation();
 

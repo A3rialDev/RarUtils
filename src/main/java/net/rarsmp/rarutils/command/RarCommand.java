@@ -30,7 +30,8 @@ public final class RarCommand implements CommandExecutor, TabCompleter {
         }
         switch (type) {
             case DISCORD -> plugin.getLinkService().sendDiscord(player);
-            case STORE -> plugin.getGuiService().openStore(player);
+            case WEBSITE -> plugin.getLinkService().sendWebsite(player);
+            case STORE, RANKS, BUY -> plugin.getGuiService().openStore(player);
             case MEDIA -> plugin.getGuiService().openMedia(player);
             case RULES -> plugin.getGuiService().openRules(player);
             case LINKS -> plugin.getGuiService().openLinks(player);
@@ -45,7 +46,10 @@ public final class RarCommand implements CommandExecutor, TabCompleter {
 
     public enum CommandType {
         DISCORD,
+        WEBSITE,
         STORE,
+        RANKS,
+        BUY,
         MEDIA,
         RULES,
         LINKS

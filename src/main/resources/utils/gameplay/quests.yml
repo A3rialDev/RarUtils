@@ -1,0 +1,528 @@
+# RarUtils — /quests daily random quests
+
+prefix: '&#FFD700&lQUESTS &#888888▶'
+
+settings:
+  refresh-hours: 24
+  pages: 2
+  assigned-slots: 56
+
+sounds:
+  volume: 1.0
+  pitch: 1.0
+  ui-click:
+    sound: UI_BUTTON_CLICK
+    volume: 0.7
+    pitch: 0.7
+  quest-start:
+    sound: ENTITY_PLAYER_LEVELUP
+    volume: 0.8
+    pitch: 1.2
+  quest-cancel:
+    sound: ENTITY_VILLAGER_NO
+    volume: 0.8
+    pitch: 1.0
+
+messages:
+  started-title: '&#b5ff00&lQUEST STARTED'
+  complete-title: '&#b5ff00&lQUEST COMPLETE'
+  player-only:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Only players can use this command.'
+  already-active:
+    delivery: ACTIONBAR
+    message: '{prefix} &#FF5555You currently have another quest active.'
+  quest-started:
+    delivery: ACTIONBAR
+    message: '{prefix} &7{quest}'
+  quest-complete:
+    delivery: BOTH
+    message: '{prefix} &#b5ff00Quest complete: &#FFFFFF{quest}'
+  quest-cancelled:
+    delivery: ACTIONBAR
+    message: '{prefix} &#FF5555Cancelled: &#FF5555{quest}'
+
+gui:
+  filler: GRAY_STAINED_GLASS_PANE
+  size: 54
+  title: 'Daily Quests ( Page {page} )'
+  active-slot: 4
+  close-slot: 49
+  prev-slot: 48
+  next-slot: 50
+  list-slots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43]
+  nav:
+    prev:
+      material: RED_STAINED_GLASS_PANE
+      name: '&#FF5555&lPrevious Page'
+    next:
+      material: LIME_STAINED_GLASS_PANE
+      name: '&#b5ff00&lNext Page'
+
+pool:
+  easy_zombies_5:
+    tier: easy
+    type: KILL
+    material: ZOMBIE_HEAD
+    name: '&#FFD700&lZombie Slayer'
+    description:
+      - '&#FFFFFFKill 5 Zombies'
+    target: 5
+    entity: ZOMBIE
+    rewards:
+      shards: 2
+
+  easy_skeletons_5:
+    tier: easy
+    type: KILL
+    material: SKELETON_SKULL
+    name: '&#FFD700&lBone Picker'
+    description:
+      - '&#FFFFFFKill 5 Skeletons'
+    target: 5
+    entity: SKELETON
+    rewards:
+      shards: 2
+
+  easy_spiders_8:
+    tier: easy
+    type: KILL
+    material: SPIDER_EYE
+    name: '&#FFD700&lWeb Walker'
+    description:
+      - '&#FFFFFFKill 8 Spiders'
+    target: 8
+    entity: SPIDER
+    rewards:
+      shards: 3
+
+  easy_chickens_10:
+    tier: easy
+    type: KILL
+    material: FEATHER
+    name: '&#FFD700&lFeather Hunt'
+    description:
+      - '&#FFFFFFKill 10 Chickens'
+    target: 10
+    entity: CHICKEN
+    rewards:
+      shards: 2
+
+  easy_pigs_10:
+    tier: easy
+    type: KILL
+    material: PORKCHOP
+    name: '&#FFD700&lPig Farmer'
+    description:
+      - '&#FFFFFFKill 10 Pigs'
+    target: 10
+    entity: PIG
+    rewards:
+      shards: 2
+
+  easy_cows_10:
+    tier: easy
+    type: KILL
+    material: BEEF
+    name: '&#FFD700&lRanch Hand'
+    description:
+      - '&#FFFFFFKill 10 Cows'
+    target: 10
+    entity: COW
+    rewards:
+      shards: 2
+
+  easy_sheep_10:
+    tier: easy
+    type: KILL
+    material: WHITE_WOOL
+    name: '&#FFD700&lWool Gatherer'
+    description:
+      - '&#FFFFFFKill 10 Sheep'
+    target: 10
+    entity: SHEEP
+    rewards:
+      shards: 2
+
+  easy_stone_100:
+    tier: easy
+    type: MINING
+    material: STONE
+    name: '&#FFD700&lStone Miner'
+    description:
+      - '&#FFFFFFMine 100 Stone'
+    target: 100
+    blocks: [STONE,COBBLESTONE,DEEPSLATE,COBBLED_DEEPSLATE]
+    rewards:
+      shards: 3
+
+  easy_walk_500:
+    tier: easy
+    type: WALK
+    material: LEATHER_BOOTS
+    name: '&#FFD700&lShort Walk'
+    description:
+      - '&#FFFFFFWalk 500 blocks'
+    target: 500
+    rewards:
+      shards: 2
+
+  easy_slimes_8:
+    tier: easy
+    type: KILL
+    material: SLIME_BALL
+    name: '&#FFD700&lSlime Squasher'
+    description:
+      - '&#FFFFFFKill 8 Slimes'
+    target: 8
+    entity: SLIME
+    rewards:
+      shards: 3
+
+  mid_zombies_15:
+    tier: mid
+    type: KILL
+    material: ZOMBIE_HEAD
+    name: '&#FFD700&lZombie Hunter'
+    description:
+      - '&#FFFFFFKill 15 Zombies'
+    target: 15
+    entity: ZOMBIE
+    rewards:
+      shards: 5
+
+  mid_creepers_8:
+    tier: mid
+    type: KILL
+    material: CREEPER_HEAD
+    name: '&#FFD700&lCreeper Hunter'
+    description:
+      - '&#FFFFFFKill 8 Creepers'
+    target: 8
+    entity: CREEPER
+    rewards:
+      shards: 8
+
+  mid_drowned_10:
+    tier: mid
+    type: KILL
+    material: TRIDENT
+    name: '&#FFD700&lDrowned Hunter'
+    description:
+      - '&#FFFFFFKill 10 Drowned'
+    target: 10
+    entity: DROWNED
+    rewards:
+      shards: 6
+
+  mid_endermen_8:
+    tier: mid
+    type: KILL
+    material: ENDER_PEARL
+    name: '&#FFD700&lEnd Stalker'
+    description:
+      - '&#FFFFFFKill 8 Endermen'
+    target: 8
+    entity: ENDERMAN
+    rewards:
+      shards: 12
+      money: 250
+
+  mid_pillagers_15:
+    tier: mid
+    type: KILL
+    material: CROSSBOW
+    name: '&#FFD700&lRaid Breaker'
+    description:
+      - '&#FFFFFFKill 15 Pillagers'
+    target: 15
+    entity: PILLAGER
+    rewards:
+      shards: 10
+      money: 500
+
+  mid_coal_50:
+    tier: mid
+    type: MINING
+    material: COAL
+    name: '&#FFD700&lCoal Digger'
+    description:
+      - '&#FFFFFFMine 50 Coal Ore'
+    target: 50
+    blocks: [COAL_ORE,DEEPSLATE_COAL_ORE]
+    rewards:
+      shards: 6
+
+  mid_iron_40:
+    tier: mid
+    type: MINING
+    material: IRON_INGOT
+    name: '&#FFD700&lIron Seeker'
+    description:
+      - '&#FFFFFFMine 40 Iron Ore'
+    target: 40
+    blocks: [IRON_ORE,DEEPSLATE_IRON_ORE]
+    rewards:
+      shards: 8
+      money: 250
+
+  mid_walk_2000:
+    tier: mid
+    type: WALK
+    material: IRON_BOOTS
+    name: '&#FFD700&lLong Walk'
+    description:
+      - '&#FFFFFFWalk 2000 blocks'
+    target: 2000
+    rewards:
+      shards: 6
+
+  mid_phantoms_8:
+    tier: mid
+    type: KILL
+    material: PHANTOM_MEMBRANE
+    name: '&#FFD700&lNight Stalker'
+    description:
+      - '&#FFFFFFKill 8 Phantoms'
+    target: 8
+    entity: PHANTOM
+    rewards:
+      shards: 8
+
+  mid_witches_8:
+    tier: mid
+    type: KILL
+    material: GLASS_BOTTLE
+    name: '&#FFD700&lHex Breaker'
+    description:
+      - '&#FFFFFFKill 8 Witches'
+    target: 8
+    entity: WITCH
+    rewards:
+      shards: 10
+
+  hard_blaze_20:
+    tier: hard
+    type: KILL
+    material: BLAZE_ROD
+    name: '&#FFD700&lNether Purge'
+    description:
+      - '&#FFFFFFKill 20 Blazes'
+    target: 20
+    entity: BLAZE
+    rewards:
+      shards: 20
+      money: 1000
+
+  hard_wither_skelly_15:
+    tier: hard
+    type: KILL
+    material: WITHER_SKELETON_SKULL
+    name: '&#FFD700&lWither Guard'
+    description:
+      - '&#FFFFFFKill 15 Wither Skeletons'
+    target: 15
+    entity: WITHER_SKELETON
+    rewards:
+      shards: 35
+
+  hard_ghasts_5:
+    tier: hard
+    type: KILL
+    material: GHAST_TEAR
+    name: '&#FFD700&lGhast Buster'
+    description:
+      - '&#FFFFFFKill 5 Ghasts'
+    target: 5
+    entity: GHAST
+    rewards:
+      shards: 25
+      money: 750
+
+  hard_guardians_8:
+    tier: hard
+    type: KILL
+    material: PRISMARINE_SHARD
+    name: '&#FFD700&lOcean Purge'
+    description:
+      - '&#FFFFFFKill 8 Guardians'
+    target: 8
+    entity: GUARDIAN
+    rewards:
+      shards: 20
+      money: 1000
+
+  hard_diamond_15:
+    tier: hard
+    type: MINING
+    material: DIAMOND
+    name: '&#FFD700&lDiamond Hunter'
+    description:
+      - '&#FFFFFFMine 15 Diamond Ore'
+    target: 15
+    blocks: [DIAMOND_ORE,DEEPSLATE_DIAMOND_ORE]
+    rewards:
+      shards: 25
+      money: 1000
+
+  hard_deepslate_500:
+    tier: hard
+    type: MINING
+    material: DEEPSLATE
+    name: '&#FFD700&lDeep Delver'
+    description:
+      - '&#FFFFFFMine 500 Deepslate'
+    target: 500
+    blocks: [DEEPSLATE,COBBLED_DEEPSLATE,TUFF]
+    rewards:
+      shards: 18
+
+  hard_walk_5000:
+    tier: hard
+    type: WALK
+    material: DIAMOND_BOOTS
+    name: '&#FFD700&lMarathon'
+    description:
+      - '&#FFFFFFWalk 5000 blocks'
+    target: 5000
+    rewards:
+      shards: 15
+
+  hard_magma_20:
+    tier: hard
+    type: KILL
+    material: MAGMA_CREAM
+    name: '&#FFD700&lMagma Melter'
+    description:
+      - '&#FFFFFFKill 20 Magma Cubes'
+    target: 20
+    entity: MAGMA_CUBE
+    rewards:
+      shards: 18
+
+  hard_ravager_3:
+    tier: hard
+    type: KILL
+    material: SADDLE
+    name: '&#FFD700&lBeast Slayer'
+    description:
+      - '&#FFFFFFKill 3 Ravagers'
+    target: 3
+    entity: RAVAGER
+    rewards:
+      shards: 30
+      money: 1500
+
+  hard_piglin_brute_5:
+    tier: hard
+    type: KILL
+    material: GOLDEN_AXE
+    name: '&#FFD700&lBrute Force'
+    description:
+      - '&#FFFFFFKill 5 Piglin Brutes'
+    target: 5
+    entity: PIGLIN_BRUTE
+    rewards:
+      shards: 22
+
+  imp_warden_1:
+    tier: impossible
+    type: KILL
+    material: SCULK_CATALYST
+    name: '&#FFD700&lDeep Terror'
+    description:
+      - '&#FFFFFFKill 1 Warden'
+    target: 1
+    entity: WARDEN
+    rewards:
+      shards: 200
+      money: 10000
+
+  imp_wither_1:
+    tier: impossible
+    type: KILL
+    material: NETHER_STAR
+    name: '&#FFD700&lWither Slayer'
+    description:
+      - '&#FFFFFFKill 1 Wither'
+    target: 1
+    entity: WITHER
+    rewards:
+      shards: 150
+      money: 7500
+
+  imp_enderdragon_1:
+    tier: impossible
+    type: KILL
+    material: DRAGON_EGG
+    name: '&#FFD700&lDragon Slayer'
+    description:
+      - '&#FFFFFFKill 1 Ender Dragon'
+    target: 1
+    entity: ENDER_DRAGON
+    rewards:
+      shards: 250
+      money: 15000
+
+  imp_elder_guardian_3:
+    tier: impossible
+    type: KILL
+    material: SPONGE
+    name: '&#FFD700&lMonument Purge'
+    description:
+      - '&#FFFFFFKill 3 Elder Guardians'
+    target: 3
+    entity: ELDER_GUARDIAN
+    rewards:
+      shards: 80
+      money: 5000
+
+  imp_walk_15000:
+    tier: impossible
+    type: WALK
+    material: NETHERITE_BOOTS
+    name: '&#FFD700&lImpossible Trek'
+    description:
+      - '&#FFFFFFWalk 15000 blocks'
+    target: 15000
+    rewards:
+      shards: 40
+
+  imp_deepslate_2000:
+    tier: impossible
+    type: MINING
+    material: SCULK
+    name: '&#FFD700&lImpossible Dig'
+    description:
+      - '&#FFFFFFMine 2000 Deepslate'
+    target: 2000
+    blocks: [DEEPSLATE,COBBLED_DEEPSLATE,TUFF]
+    rewards:
+      shards: 45
+      money: 2000
+
+  imp_blaze_50:
+    tier: impossible
+    type: KILL
+    material: BLAZE_POWDER
+    name: '&#FFD700&lInferno'
+    description:
+      - '&#FFFFFFKill 50 Blazes'
+    target: 50
+    entity: BLAZE
+    rewards:
+      shards: 60
+      money: 3000
+
+  imp_shulker_10:
+    tier: impossible
+    type: KILL
+    material: SHULKER_SHELL
+    name: '&#FFD700&lCity Purge'
+    description:
+      - '&#FFFFFFKill 10 Shulkers'
+    target: 10
+    entity: SHULKER
+    rewards:
+      shards: 55
+      money: 2500

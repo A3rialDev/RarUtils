@@ -38,6 +38,14 @@ public class NameTagEntityManager {
     };
 
     public @NotNull NameTagEntity getOrCreateNameTagEntity(@NotNull Entity entity) {
+        if (entity instanceof Player player && !player.isOnline()) {
+            NameTagEntity existing = nameTagCache.getIfPresent(entity.getUniqueId());
+            if (existing != null) {
+                return existing;
+            }
+            throw new IllegalStateException("Cannot create nametag for offline player " + player.getName());
+        }
+
         NameTagEntity tagEntity = nameTagCache.get(entity.getUniqueId(), uuid -> {
             NameTagEntity newlyCreated = new NameTagEntity(entity);
 
@@ -62,15 +70,19 @@ public class NameTagEntityManager {
         final NameTagEntity removed = nameTagEntityByEntityId.remove(entity.getEntityId());
         if (removed != null) {
             nameTagEntityByPassengerEntityId.remove(removed.getPassenger().getEntityId());
-        } else {
-            throw new IllegalArgumentException("No cached NameTag by the passenger entity ID, this could be a memory leak.");
         }
-
         return removed;
     }
 
     public @Nullable NameTagEntity getNameTagEntity(@NotNull Entity entity) {
-        return nameTagCache.getIfPresent(entity.getUniqueId());
+        NameTagEntity cached = nameTagCache.getIfPresent(entity.getUniqueId());
+        if (cached != null) {
+            return cached;
+        }
+        // Fallback to the non-evicting id map: Caffeine's async removal listener leaves a
+        // brief window where the cache is empty for a still-online player (re-put pending).
+        // Without this, a death in that window would skip cleanup and leave a floating tag.
+        return nameTagEntityByEntityId.get(entity.getEntityId());
     }
 
     public @Nullable NameTagEntity getNameTagEntityByUUID(UUID uuid) {

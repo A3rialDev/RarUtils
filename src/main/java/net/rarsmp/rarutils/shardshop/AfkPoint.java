@@ -80,13 +80,7 @@ public final class AfkPoint {
             return 0;
         }
         if (worldArena) {
-            int count = 0;
-            for (Player player : Bukkit.getOnlinePlayers()) {
-                if (plugin.getAfkZoneService().isInAfkZone(player)) {
-                    count++;
-                }
-            }
-            return count;
+            return plugin.getAfkZoneService().totalArenaPlayers();
         }
 
         int count = 0;

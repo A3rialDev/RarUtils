@@ -1,6 +1,7 @@
 package net.rarsmp.rarutils.spawner;
 
 import net.rarsmp.rarutils.RarUtils;
+import net.rarsmp.rarutils.util.GuiUtil;
 import net.rarsmp.rarutils.util.MessageUtil;
 import net.rarsmp.rarutils.util.SoundUtil;
 import org.bukkit.Bukkit;
@@ -44,6 +45,9 @@ public final class SpawnerGuiListener implements Listener {
         }
 
         event.setCancelled(true);
+        if (!GuiUtil.hasTopInventoryItem(event)) {
+            return;
+        }
         SoundUtil.play(player, plugin.getSpawnersConfig(), "gui-click");
 
         switch (holder.getType()) {

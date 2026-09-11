@@ -1,0 +1,322 @@
+# RarUtils — /market daily item trades (premium rank required to purchase)
+
+prefix: '&#FFAA00&lMARKET &#888888▶'
+accent: '&#FFAA00'
+
+sounds:
+  ui-click: UI_BUTTON_CLICK
+  purchase: ENTITY_EXPERIENCE_ORB_PICKUP
+  fail: ENTITY_VILLAGER_NO
+  volume: 1.0
+  pitch: 1.0
+
+# LuckPerms groups that can purchase (case-insensitive). Permission rarutils.market.premium also works.
+premium-groups:
+  - billford
+  - premium
+  - media
+  - helper
+  - mod
+  - admin
+
+reset:
+  timezone: UTC
+  hour: 0
+  minute: 0
+
+messages:
+  player-only:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Only players can use this command.'
+  no-permission:
+    delivery: CHAT
+    message: '{prefix} &#FF5555You do not have permission to use this.'
+  premium-required:
+    delivery: CHAT
+    message: '{prefix} &#FF5555You must buy a &#FFFFFFpremium rank &#FF5555to purchase from the market.'
+  insufficient-items:
+    delivery: BOTH
+    message: '{prefix} &#FF5555You do not have enough &#FFFFFF{cost} &#FF5555for this trade.'
+  inventory-full:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Your inventory is full.'
+  purchase-limit:
+    delivery: CHAT
+    message: '{prefix} &#FF5555You already bought this offer today &#FFFFFF({limit}/{limit}&#FF5555).'
+  purchased:
+    delivery: CHAT
+    message: '{prefix} &#b5ff00Purchased &#FFFFFF{reward} &#b5ff00for &#FFFFFF{cost}&#b5ff00.'
+
+gui:
+  title: '&8Daily Market'
+  size: 45
+  filler: GRAY_STAINED_GLASS_PANE
+  live-update-interval-ticks: 20
+  reset-clock-slot: 19
+  trade-slots:
+    - 13
+    - 14
+    - 15
+    - 22
+    - 23
+    - 24
+    - 31
+    - 32
+    - 33
+  reset-clock:
+    material: CLOCK
+    name: '&#FFAA00&lMarket Reset'
+    lore:
+      - '&8Daily Market'
+      - '&7'
+      - '&#FFAA00Information:'
+      - '&#FFFFFFOffers refresh every day'
+      - '&#FFFFFFNext reset in &#FFAA00{countdown}'
+      - '&7'
+      - '&#FFAA00Status:'
+      - '&#FFFF00▶ &#FFFFFFResets at &#FFAA00{reset-time}'
+
+trades:
+  '13':
+    display:
+      material: DIAMOND
+      name: '&#55FFFF&lDiamond Trade'
+    cost:
+      material: OAK_LOG
+      amount: 64
+    reward:
+      material: DIAMOND
+      amount: 2
+    max-per-day: 3
+    lore:
+      - '&8Daily Market'
+      - '&7'
+      - '&#FFAA00Information:'
+      - '&#FFFFFFTrade logs for diamonds'
+      - '&7'
+      - '&#FFAA00Cost:'
+      - '&#FFFF00▶ &#FFFFFF{cost}'
+      - '&7'
+      - '&#FFAA00Reward:'
+      - '&#FFFF00▶ &#FFFFFF{reward}'
+      - '&7'
+      - '&#FFAA00Purchases today:'
+      - '&#FFFF00▶ &#FFFFFF{bought}/{limit}'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to trade'
+  '14':
+    display:
+      material: EMERALD
+      name: '&#b5ff00&lEmerald Trade'
+    cost:
+      material: COBBLESTONE
+      amount: 128
+    reward:
+      material: EMERALD
+      amount: 4
+    max-per-day: 2
+    lore:
+      - '&8Daily Market'
+      - '&7'
+      - '&#FFAA00Information:'
+      - '&#FFFFFFTrade cobble for emeralds'
+      - '&7'
+      - '&#FFAA00Cost:'
+      - '&#FFFF00▶ &#FFFFFF{cost}'
+      - '&7'
+      - '&#FFAA00Reward:'
+      - '&#FFFF00▶ &#FFFFFF{reward}'
+      - '&7'
+      - '&#FFAA00Purchases today:'
+      - '&#FFFF00▶ &#FFFFFF{bought}/{limit}'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to trade'
+  '15':
+    display:
+      material: GOLD_INGOT
+      name: '&#FFD700&lGold Trade'
+    cost:
+      material: IRON_INGOT
+      amount: 32
+    reward:
+      material: GOLD_INGOT
+      amount: 8
+    max-per-day: 2
+    lore:
+      - '&8Daily Market'
+      - '&7'
+      - '&#FFAA00Information:'
+      - '&#FFFFFFTrade iron for gold'
+      - '&7'
+      - '&#FFAA00Cost:'
+      - '&#FFFF00▶ &#FFFFFF{cost}'
+      - '&7'
+      - '&#FFAA00Reward:'
+      - '&#FFFF00▶ &#FFFFFF{reward}'
+      - '&7'
+      - '&#FFAA00Purchases today:'
+      - '&#FFFF00▶ &#FFFFFF{bought}/{limit}'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to trade'
+  '22':
+    display:
+      material: NETHERITE_SCRAP
+      name: '&#AA55FF&lNetherite Scrap'
+    cost:
+      material: ANCIENT_DEBRIS
+      amount: 4
+    reward:
+      material: NETHERITE_SCRAP
+      amount: 2
+    max-per-day: 1
+    lore:
+      - '&8Daily Market'
+      - '&7'
+      - '&#FFAA00Information:'
+      - '&#FFFFFFRefine ancient debris'
+      - '&7'
+      - '&#FFAA00Cost:'
+      - '&#FFFF00▶ &#FFFFFF{cost}'
+      - '&7'
+      - '&#FFAA00Reward:'
+      - '&#FFFF00▶ &#FFFFFF{reward}'
+      - '&7'
+      - '&#FFAA00Purchases today:'
+      - '&#FFFF00▶ &#FFFFFF{bought}/{limit}'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to trade'
+  '23':
+    display:
+      material: ENCHANTED_GOLDEN_APPLE
+      name: '&#FF5555&lGod Apple'
+    cost:
+      material: GOLD_BLOCK
+      amount: 16
+    reward:
+      material: ENCHANTED_GOLDEN_APPLE
+      amount: 1
+    max-per-day: 1
+    lore:
+      - '&8Daily Market'
+      - '&7'
+      - '&#FFAA00Information:'
+      - '&#FFFFFFPremium daily reward'
+      - '&7'
+      - '&#FFAA00Cost:'
+      - '&#FFFF00▶ &#FFFFFF{cost}'
+      - '&7'
+      - '&#FFAA00Reward:'
+      - '&#FFFF00▶ &#FFFFFF{reward}'
+      - '&7'
+      - '&#FFAA00Purchases today:'
+      - '&#FFFF00▶ &#FFFFFF{bought}/{limit}'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to trade'
+  '24':
+    display:
+      material: EXPERIENCE_BOTTLE
+      name: '&#b5ff00&lXP Bottles'
+    cost:
+      material: LAPIS_LAZULI
+      amount: 64
+    reward:
+      material: EXPERIENCE_BOTTLE
+      amount: 16
+    max-per-day: 3
+    lore:
+      - '&8Daily Market'
+      - '&7'
+      - '&#FFAA00Information:'
+      - '&#FFFFFFBottle your lapis into XP'
+      - '&7'
+      - '&#FFAA00Cost:'
+      - '&#FFFF00▶ &#FFFFFF{cost}'
+      - '&7'
+      - '&#FFAA00Reward:'
+      - '&#FFFF00▶ &#FFFFFF{reward}'
+      - '&7'
+      - '&#FFAA00Purchases today:'
+      - '&#FFFF00▶ &#FFFFFF{bought}/{limit}'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to trade'
+  '31':
+    display:
+      material: OBSIDIAN
+      name: '&#AA00AA&lObsidian Stack'
+    cost:
+      material: WATER_BUCKET
+      amount: 1
+    reward:
+      material: OBSIDIAN
+      amount: 16
+    max-per-day: 2
+    lore:
+      - '&8Daily Market'
+      - '&7'
+      - '&#FFAA00Information:'
+      - '&#FFFFFFCatalyst obsidian trade'
+      - '&7'
+      - '&#FFAA00Cost:'
+      - '&#FFFF00▶ &#FFFFFF{cost}'
+      - '&7'
+      - '&#FFAA00Reward:'
+      - '&#FFFF00▶ &#FFFFFF{reward}'
+      - '&7'
+      - '&#FFAA00Purchases today:'
+      - '&#FFFF00▶ &#FFFFFF{bought}/{limit}'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to trade'
+  '32':
+    display:
+      material: TNT
+      name: '&#FF5555&lTNT Bundle'
+    cost:
+      material: GUNPOWDER
+      amount: 32
+    reward:
+      material: TNT
+      amount: 8
+    max-per-day: 2
+    lore:
+      - '&8Daily Market'
+      - '&7'
+      - '&#FFAA00Information:'
+      - '&#FFFFFFCrafted explosive deal'
+      - '&7'
+      - '&#FFAA00Cost:'
+      - '&#FFFF00▶ &#FFFFFF{cost}'
+      - '&7'
+      - '&#FFAA00Reward:'
+      - '&#FFFF00▶ &#FFFFFF{reward}'
+      - '&7'
+      - '&#FFAA00Purchases today:'
+      - '&#FFFF00▶ &#FFFFFF{bought}/{limit}'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to trade'
+  '33':
+    display:
+      material: ELYTRA
+      name: '&#55FFFF&lElytra Deal'
+    cost:
+      material: PHANTOM_MEMBRANE
+      amount: 24
+    reward:
+      material: ELYTRA
+      amount: 1
+    max-per-day: 1
+    lore:
+      - '&8Daily Market'
+      - '&7'
+      - '&#FFAA00Information:'
+      - '&#FFFFFFRare daily elytra offer'
+      - '&7'
+      - '&#FFAA00Cost:'
+      - '&#FFFF00▶ &#FFFFFF{cost}'
+      - '&7'
+      - '&#FFAA00Reward:'
+      - '&#FFFF00▶ &#FFFFFF{reward}'
+      - '&7'
+      - '&#FFAA00Purchases today:'
+      - '&#FFFF00▶ &#FFFFFF{bought}/{limit}'
+      - '&7'
+      - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to trade'

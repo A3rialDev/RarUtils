@@ -26,7 +26,6 @@ public class BanListCommand implements CommandExecutor {
             player.sendMessage(plugin.getPunishMessageService().getComponent("no-permission"));
             return true;
         }
-        plugin.getPunishMessageService().playSound(player, "gui-open");
         BanListGUI.open(player, plugin, new BanListHolder());
         return true;
     }

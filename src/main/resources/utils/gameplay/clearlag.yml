@@ -9,7 +9,7 @@ schedule:
 
 messages:
   warn-60: '{prefix} &fAll entities will be cleared in &a60 &fseconds.'
-  countdown: '{prefix} &fClearing entities in &c{seconds}&f...'
+  countdown: '{prefix} &fClearing entities in &#55f629{seconds}s'
   complete: '{prefix} &fCleared &a{count} &fentities.'
 
 worlds:

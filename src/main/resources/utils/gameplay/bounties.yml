@@ -1,0 +1,87 @@
+# RarUtils — /bounties and /bounty add
+
+prefix: '&#FF5555&lBOUNTIES &#888888▶'
+accent: '&#FF5555'
+broadcast-claims: true
+
+sounds:
+  ui-click:
+    sound: UI_BUTTON_CLICK
+    volume: 0.8
+    pitch: 0.9
+  page-turn:
+    sound: ITEM_BOOK_PAGE_TURN
+    volume: 0.8
+    pitch: 1.0
+
+messages:
+  player-only:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Only players can use this command.'
+  usage:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAUsage: &#FF5555/bounties &#888888| &#FF5555/bounty add &#FFFFFF<player> <amount>'
+  add-usage:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAUsage: &#FF5555/bounty add &#FFFFFF<player> <amount> &#888888(1k, 1m, 1b, 1t)'
+  invalid-amount:
+    delivery: BOTH
+    message: '{prefix} &#FF5555Enter a valid amount greater than 0.'
+  insufficient:
+    delivery: BOTH
+    message: '{prefix} &#FF5555You do not have enough money.'
+  self-bounty:
+    delivery: BOTH
+    message: '{prefix} &#FF5555You cannot place a bounty on yourself.'
+  player-not-found:
+    delivery: BOTH
+    message: '{prefix} &#FF5555That player was not found.'
+  placed:
+    delivery: BOTH
+    message: '{prefix} &#AAAAAAAdded &#b5ff00{amount} &#AAAAAAto &#FFFFFF{player}&#AAAAAA''s bounty. Total: &#b5ff00{total}'
+  target-notify:
+    delivery: BOTH
+    message: '{prefix} &#FF5555A bounty was placed on you! Total: &#b5ff00{amount}'
+  claimed:
+    delivery: BOTH
+    message: '{prefix} &#b5ff00You claimed &#FFFFFF{player}&#b5ff00''s bounty: &#b5ff00{amount}'
+  claimed-broadcast:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{killer} &#AAAAAAclaimed &#FFFFFF{player}&#AAAAAA''s bounty of &#b5ff00{amount}'
+
+gui:
+  filler: GRAY_STAINED_GLASS_PANE
+  title: '&8Bounties &7({page}/{pages})'
+  refresh-slot: 4
+  prev-slot: 48
+  search-slot: 49
+  next-slot: 50
+  content-slots:
+    - 10
+    - 11
+    - 12
+    - 13
+    - 14
+    - 15
+    - 16
+    - 19
+    - 20
+    - 21
+    - 22
+    - 23
+    - 24
+    - 25
+    - 28
+    - 29
+    - 30
+    - 31
+    - 32
+    - 33
+    - 34
+    - 37
+    - 38
+    - 39
+    - 40
+    - 41
+    - 42
+    - 43

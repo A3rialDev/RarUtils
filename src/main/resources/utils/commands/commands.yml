@@ -16,25 +16,60 @@ gamemode:
       - rarutils.spectator
     survival:
       - rarutils.gamemode
+  speed:
+    default-fly: 0.1
+    default-walk: 0.2
+    max-multiplier: 10.0
+    suggestions:
+      - 2x
+      - 3x
+      - 5x
   messages:
-    creative: '{prefix} &fYou are now in &aCreative'
-    survival: '{prefix} &fYou are now in &aSurvival'
-    spectator: '{prefix} &fYou are now in &aSpectator'
+    creative: '{prefix} &fYou are now in %mode%'
+    creative-speed: '{prefix} &fYou are now in %mode% &7(&f{speed}&7)'
+    survival: '{prefix} &fYou are now in %mode%'
+    survival-speed: '{prefix} &fYou are now in %mode% &7(&f{speed}&7)'
+    spectator: '{prefix} &fYou are now in %mode%'
+    spectator-speed: '{prefix} &fYou are now in %mode% &7(&f{speed}&7)'
+    creative-denied: '{prefix} &#FF5555You cannot go to creative.'
+    spectator-denied: '{prefix} &#FF5555You cannot go to spectator.'
+    access-added: '{prefix} &#b5ff00Added &#FFFFFF{player} &#b5ff00to {mode} access.'
+    access-removed: '{prefix} &#FF5555Removed &#FFFFFF{player} &#FF5555from {mode} access.'
+    access-kicked: '{prefix} &#FF5555Your {mode} access was removed.'
   creative-grant:
     prefix: '&#f69a29&lCREATIVE &#888888▶'
-    granted-self: '{prefix} &fYou are now in &aCreative'
+    granted-self: '{prefix} &fYou are now in %mode%'
     granted-other: '{prefix} &fSet &a{player} &fto Creative'
     received: '{prefix} &fYou were set to &aCreative &fby &a{sender}'
   spectator-grant:
     prefix: '&#9146ff&lSPECTATOR &#888888▶'
-    granted-self: '{prefix} &fYou are now in &aSpectator'
+    granted-self: '{prefix} &fYou are now in %mode%'
     granted-other: '{prefix} &fSet &a{player} &fto Spectator'
     received: '{prefix} &fYou were set to &aSpectator &fby &a{sender}'
   survival-grant:
     prefix: '&#55f629&lSURVIVAL &#888888▶'
-    granted-self: '{prefix} &fYou are now in &aSurvival'
+    granted-self: '{prefix} &fYou are now in %mode%'
     granted-other: '{prefix} &fSet &a{player} &fto Survival'
     received: '{prefix} &fYou were set to &aSurvival &fby &a{sender}'
+
+fly:
+  prefix: '&#55AAFF&lFLY &#888888▶'
+  messages:
+    enabled: '{prefix} &#b5ff00Fly &#FFFFFFenabled. &#AAAAAADouble-tap jump to fly.'
+    disabled: '{prefix} &#FF5555Fly &#FFFFFFdisabled.'
+    no-grant: '{prefix} &#FF5555You do not have fly access.'
+    wrong-gamemode: '{prefix} &#FF5555Fly only works in survival or adventure.'
+    access-added: '{prefix} &#b5ff00Added &#FFFFFF{player} &#b5ff00to fly access.'
+    access-removed: '{prefix} &#FF5555Removed &#FFFFFF{player} &#FF5555from fly access.'
+    access-received: '{prefix} &#b5ff00You can now use &#FFFFFF/fly&#b5ff00.'
+    access-revoked: '{prefix} &#FF5555Your fly access was removed.'
+
+nightvision:
+  prefix: '&#FFFF55&lNIGHT VISION &#888888▶'
+  messages:
+    enabled: '{prefix} &#b5ff00Night vision &#FFFFFFenabled.'
+    disabled: '{prefix} &#FF5555Night vision &#FFFFFFdisabled.'
+    player-only: '{prefix} &#FF5555Only players can use this command.'
 
 teleport:
   prefix: '&#2ba9fb&lTELEPORT &#888888▶'
@@ -68,7 +103,7 @@ ping:
     good: 80
     medium: 150
   colors:
-    good: '&#55ff55'
+    good: '&#b5ff00'
     medium: '&#ffff55'
     bad: '&#ff5555'
   messages:

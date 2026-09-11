@@ -1,0 +1,78 @@
+# Vanilla dialog shown from the ESC pause menu (replaces Report Bug with "Rarsmp").
+# Requires a server restart after editing — the pause-menu dialog is registered at boot.
+
+enabled: true
+title: '&#FF8C42&lRarSMP'
+pause-button: '&#FF8C42RarSMP'
+columns: 2
+
+body:
+  - '&fWelcome to the server!'
+  - '&fHere are some useful commands to get started:'
+  - ''
+  - '&f/spawn &7- Return to spawn'
+  - '&f/rtp &7- Random teleport'
+  - '&f/afk &7- Toggle AFK mode'
+  - '&f/settings &7- Toggle your player settings'
+  - '&f/rules &7- View the server rules'
+  - '&f/freegems &7- Claim 500 free gems (one time)'
+  - ''
+  - '&7Click a button below to use a command.'
+
+buttons:
+  spawn:
+    enabled: true
+    label: Spawn
+    color: '&f'
+    command: spawn
+    tooltip: Return to spawn
+  teleport:
+    enabled: true
+    label: Teleport
+    color: '&f'
+    command: rtp
+    tooltip: Random teleport
+  afk:
+    enabled: true
+    label: AFK
+    color: '&f'
+    command: afk
+    tooltip: Go to the AFK area
+  settings:
+    enabled: true
+    label: Settings
+    color: '&f'
+    command: settings
+    tooltip: Toggle your player settings
+  homes:
+    enabled: true
+    label: Homes
+    color: '&f'
+    command: homes
+    tooltip: Manage your homes
+  leaderboards:
+    enabled: true
+    label: Leaderboards
+    color: '&f'
+    command: lb
+    tooltip: View leaderboards
+  profile:
+    enabled: true
+    label: Profile
+    color: '&f'
+    command: profile
+    tooltip: View your profile
+  rules:
+    enabled: true
+    label: Rules
+    color: '&f'
+    command: rules
+    tooltip: View the server rules
+  freegems:
+    enabled: true
+    label: Free Gems
+    color: '&f'
+    command: freegems
+    tooltip: Claim 500 free gems once
+  freeshards:
+    enabled: false

@@ -29,10 +29,6 @@ public final class WarpCommand implements CommandExecutor, TabCompleter {
             MessageUtil.sendFeature(sender, plugin.getWarpsConfig(), "player-only");
             return true;
         }
-        if (!player.hasPermission("rarutils.warp")) {
-            MessageUtil.sendFeature(player, plugin.getWarpsConfig(), "no-permission");
-            return true;
-        }
         if (args.length == 0) {
             listWarps(player, plugin);
             return true;
@@ -60,9 +56,6 @@ public final class WarpCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String alias, @NotNull String[] args) {
-        if (!sender.hasPermission("rarutils.warp")) {
-            return Collections.emptyList();
-        }
         if (args.length == 1) {
             String prefix = args[0].toLowerCase(Locale.ROOT);
             List<String> completions = new ArrayList<>(plugin.getWarpService().getWarpNamesSorted().stream()

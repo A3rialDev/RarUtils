@@ -26,19 +26,18 @@ gui:
       lore:
         - '&8Navigation'
         - '&7'
-        - '&#5b8defInformation'
+        - '&#FFFF00Information:'
         - '&fGo to the previous page'
         - '&fView older staff actions'
         - '&7'
-        - '&7&#5b8def&o# &r&#5b8def&lPrevious &r&#5b8defpage'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to go back'
       disabled-lore:
         - '&8Navigation'
         - '&7'
-        - '&#5b8defInformation'
-        - '&fGo to the previous page'
-        - '&fView older staff actions'
+        - '&#888888Information:'
+        - '&fYou are on the first page'
         - '&7'
-        - '&7You are on the first page'
+        - '&#888888▶ &fNo older pages'
     search:
       slot: 48
       material: OAK_SIGN
@@ -46,11 +45,11 @@ gui:
       lore:
         - '&8Search'
         - '&7'
-        - '&#5b8defInformation'
+        - '&#FFFF00Information:'
         - '&fSearch by command name'
-        - '&fCurrent: &7{search}'
+        - '&fCurrent: &#5b8def{search}'
         - '&7'
-        - '&7&#5b8def&o# &r&#5b8def&lClick &r&#5b8defto search'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to search'
     refresh:
       slot: 49
       material: EMERALD
@@ -58,11 +57,11 @@ gui:
       lore:
         - '&8Refresh'
         - '&7'
-        - '&#5b8defInformation'
+        - '&#FFFF00Information:'
         - '&fReload the latest history'
         - '&fShows the newest staff actions'
         - '&7'
-        - '&7&#5b8def&o# &r&#5b8def&lRefresh &r&#5b8defhistory'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to refresh'
     sort:
       slot: 50
       material: HOPPER
@@ -70,23 +69,11 @@ gui:
       lore:
         - '&8Sort'
         - '&7'
-        - '&#5b8defInformation'
-        - '&fChange how entries are sorted'
-        - '&fCurrent: &7{sort}'
+        - '&#FFFF00Information:'
+        - '&fChange sort and filter'
+        - '&fCurrent: &#5b8def{sort}'
         - '&7'
-        - '&7&#5b8def&o# &r&#5b8def&lClick &r&#5b8defto cycle'
-    filter:
-      slot: 47
-      material: COMPASS
-      name: '&#5b8def&lFilter'
-      lore:
-        - '&8Filter'
-        - '&7'
-        - '&#5b8defInformation'
-        - '&fShow only a specific category'
-        - '&fCurrent: &7{filter}'
-        - '&7'
-        - '&7&#5b8def&o# &r&#5b8def&lClick &r&#5b8defto cycle'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to cycle'
     next-page:
       slot: 53
       material: ARROW
@@ -94,29 +81,29 @@ gui:
       lore:
         - '&8Navigation'
         - '&7'
-        - '&#5b8defInformation'
+        - '&#FFFF00Information:'
         - '&fGo to the next page'
         - '&fView newer staff actions'
         - '&7'
-        - '&7&#5b8def&o# &r&#5b8def&lNext &r&#5b8defpage'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to continue'
       disabled-lore:
         - '&8Navigation'
         - '&7'
-        - '&#5b8defInformation'
-        - '&fGo to the next page'
-        - '&fView newer staff actions'
+        - '&#888888Information:'
+        - '&fYou are on the last page'
         - '&7'
-        - '&7You are on the last page'
+        - '&#888888▶ &fNo newer pages'
   entry-lore:
     - '&8{category}'
     - '&7'
-    - '&#{color}Information'
+    - '&#{color}Information:'
     - '&f{detail}'
     - '&f{actor}'
-    - '&fDate: &7{date}'
-    - '&fWhen: &7{time}'
     - '&7'
-    - '&#{color}{command}'
+    - '&#{color}▶ &fDate: &7{date}'
+    - '&#{color}▶ &fWhen: &7{time}'
+    - '&7'
+    - '&#{color}&l{command}'
 
 messages:
   no-permission: '{prefix} &cYou do not have permission.'

@@ -1,0 +1,105 @@
+# RarUtils — Goliath API, Discord logs, and website integration
+
+enabled: true
+
+# Goliath-RarSMP-Websites server (Node on your VPS)
+webhook:
+  base-url: 'http://127.0.0.1:8001'
+  shared-secret: 'rarsmp_internal_secret_2026'
+
+# Internal HTTP API (Goliath proxies /api/v1/* here)
+http:
+  enabled: true
+  host: '0.0.0.0'
+  port: 8877
+
+discord-logs:
+  bans: true
+  replays: true
+  tokens: false
+
+# Direct Discord webhook embeds and/or Goliath bot relay
+discord-logging:
+  enabled: true
+  mode: both
+  webhook-url: ''
+  username: 'RarSMP Security'
+  avatar-url: ''
+  player-thumbnail: true
+  thumbnail-url: 'https://cravatar.eu/helm/{uuid}/100.png'
+  punishments:
+    enabled: true
+    types:
+      - BAN
+      - MUTE
+      - WARN
+      - KICK
+      - BLACKLIST
+    colors:
+      ban: E22F2F
+      mute: F39C12
+      warn: F1C40F
+      kick: 95A5A6
+      blacklist: 992D22
+  chat-violations:
+    enabled: true
+    color: FF0000
+  embeds:
+    footer-text: 'RarSMP Security'
+    footer-icon-url: ''
+    emojis:
+      player: '👤'
+      staff: '🛡️'
+      id: '🆔'
+      reason: '📋'
+      duration: '⏱️'
+      type: '📂'
+      word: '🚫'
+      message: '💬'
+
+prefix: '&#55AAFF&lAPI &#888888▶'
+accent: '&#55AAFF'
+
+messages:
+  player-only:
+    delivery: CHAT
+    message: '{prefix} &#FF5555Only players can use this command.'
+  generated:
+    delivery: CHAT
+    message: '{prefix} &#b5ff00Your API token (click to copy):'
+  already-have:
+    delivery: CHAT
+    message: '{prefix} &#FF5555You already have an API key. Use &#FFFFFF/api regenerate &#FF5555or &#FFFFFF/api revoke&#FF5555.'
+  revoked:
+    delivery: CHAT
+    message: '{prefix} &#b5ff00API key revoked.'
+  revoked-actionbar:
+    delivery: ACTIONBAR
+    message: '{prefix} &#b5ff00API key revoked.'
+  no-token:
+    delivery: CHAT
+    message: '{prefix} &#FF5555You do not have an API key to revoke.'
+  token-line:
+    delivery: CHAT
+    message: '{token}'
+  replay-not-found:
+    delivery: BOTH
+    message: '{prefix} &#FF5555Replay &#FFFFFF{id} &#FF5555was not found.'
+  replay-header:
+    delivery: CHAT
+    message: '&#FF5555&lReplay &#FFFFFF{id}'
+  replay-line:
+    delivery: CHAT
+    message: '&#AAAAAA{label}: &#FFFFFF{value}'
+  usage:
+    delivery: CHAT
+    command: 'api [regenerate|revoke]'
+
+token-colors:
+  - 'b5ff00'
+  - '55AAFF'
+  - 'FF5555'
+  - 'FF8900'
+  - 'FFD700'
+  - 'B347FF'
+  - 'FF55FF'

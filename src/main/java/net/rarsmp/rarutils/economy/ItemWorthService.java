@@ -5,6 +5,7 @@ import net.rarsmp.rarutils.RarUtils;
 import net.rarsmp.rarutils.util.TextUtil;
 import org.bukkit.Material;
 import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
@@ -25,6 +26,9 @@ public final class ItemWorthService {
     }
 
     public void applyWorth(ItemStack item) {
+        if (!isEnabled()) {
+            return;
+        }
         if (item == null || item.getType().isAir() || item.getType() == Material.SPAWNER) {
             return;
         }
@@ -42,6 +46,37 @@ public final class ItemWorthService {
         item.setItemMeta(meta);
     }
 
+    public void stripWorth(ItemStack item) {
+        if (item == null || item.getType().isAir()) {
+            return;
+        }
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null || meta.lore() == null || meta.lore().isEmpty()) {
+            return;
+        }
+        List<Component> lore = new ArrayList<>(meta.lore());
+        lore.removeIf(line -> {
+            String plain = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
+                    .serialize(line).toLowerCase(Locale.ROOT);
+            return plain.contains(WORTH_MARKER);
+        });
+        if (lore.isEmpty()) {
+            meta.lore(null);
+        } else {
+            meta.lore(lore);
+        }
+        item.setItemMeta(meta);
+    }
+
+    public ItemStack cloneWithoutWorth(ItemStack item) {
+        if (item == null) {
+            return null;
+        }
+        ItemStack clone = item.clone();
+        stripWorth(clone);
+        return clone;
+    }
+
     public void applyWorth(ItemStack[] items) {
         if (items == null) {
             return;
@@ -49,6 +84,15 @@ public final class ItemWorthService {
         for (ItemStack item : items) {
             applyWorth(item);
         }
+    }
+
+    public void applyWorthToPlayer(Player player) {
+        if (!isEnabled()) {
+            return;
+        }
+        applyWorth(player.getInventory().getStorageContents());
+        applyWorth(player.getInventory().getArmorContents());
+        applyWorth(player.getInventory().getItemInOffHand());
     }
 
     public String formatWorthLine(double unitPrice) {
@@ -59,11 +103,16 @@ public final class ItemWorthService {
 
     public String formatWorthMessage(Material material, double unitPrice) {
         FileConfiguration config = plugin.getEconomyConfig();
+        String prefix = TextUtil.normalizePrefix(config.getString("prefix", "&#2bfb33&lMONEY &#888888▶"));
+        String accent = config.getString("worth.accent", config.getString("accent", "&#2bfb33"));
+        if (!accent.startsWith("&")) {
+            accent = "&#" + accent.replace("#", "");
+        }
         String template = config.getString("worth.hold-message",
-                "{prefix} &#AAAAAA{material} &#888888is worth &#2bfb33{price} &#888888each.");
+                "{prefix} &#FFFFFF{material} &#FFFFFFis worth {accent}{price} &#FFFFFFeach.");
         return template
-                .replace("{prefix}", net.rarsmp.rarutils.util.TextUtil.normalizePrefix(
-                        config.getString("prefix", "&#2bfb33&lMONEY &#888888▶")))
+                .replace("{prefix}", prefix)
+                .replace("{accent}", accent)
                 .replace("{material}", SellPriceService.formatMaterial(material))
                 .replace("{price}", plugin.getEconomyService().format(unitPrice));
     }
@@ -81,5 +130,9 @@ public final class ItemWorthService {
             }
         }
         return false;
+    }
+
+    public boolean isEnabled() {
+        return plugin.getEconomyConfig().getBoolean("worth.enabled", true);
     }
 }

@@ -57,10 +57,6 @@ public final class SpawnPlayerCommand implements CommandExecutor, TabCompleter {
             MessageUtil.sendFeature(player, plugin.getSecurityConfig(), "decoy-failed");
             return true;
         }
-        SpawnPlayerDecoyData decoy = spawned.get();
-        MessageUtil.sendFeature(player, plugin.getSecurityConfig(), "decoy-spawned",
-                "{name}", decoy.displayName(),
-                "{seconds}", String.valueOf(decoy.remainingSeconds()));
         return true;
     }
 

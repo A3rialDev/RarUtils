@@ -4,10 +4,13 @@
 enabled: true
 nearby-radius: 48.0
 
-prefix: '&#E11B34&lDEATH &#888888▶'
+prefix: '&#E11B34&lDEATH &#888888▶ &#E11B34☠'
 
 # Chat + death screen layout
 death-message: '{prefix} &#E11B34{player} &#A0A0A0was defeated by &#69FF47{cause}'
+# Used for natural deaths (drowning, fall, fire...) — {cause} is the vanilla wording,
+# e.g. "hit the ground too hard", so the message reads "Player hit the ground too hard"
+death-message-natural: '{prefix} &#E11B34{player} &#E11B34{cause}'
 
 # Shown before the killer's item (vanilla-style named / enchanted gear)
 item-prefix: ' &#A0A0A0using '
@@ -32,6 +35,7 @@ sounds:
 
 starter-kit:
   enabled: true
+  curse-of-vanishing: true
   helmet: CHAINMAIL_HELMET
   chestplate: CHAINMAIL_CHESTPLATE
   leggings: CHAINMAIL_LEGGINGS

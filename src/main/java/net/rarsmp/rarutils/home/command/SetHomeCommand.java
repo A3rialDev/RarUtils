@@ -1,7 +1,9 @@
 package net.rarsmp.rarutils.home.command;
 
+import net.rarsmp.rarutils.home.HomeNameUtil;
 import net.rarsmp.rarutils.RarUtils;
 import net.rarsmp.rarutils.util.MessageUtil;
+import net.rarsmp.rarutils.util.PlayerCommandAccess;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -28,7 +30,7 @@ public final class SetHomeCommand implements CommandExecutor, TabCompleter {
             MessageUtil.sendFeature(sender, plugin.getHomesConfig(), "player-only");
             return true;
         }
-        if (!player.hasPermission("rarutils.home.set")) {
+        if (!PlayerCommandAccess.canUse(player, plugin, "rarutils.home.set", "sethome")) {
             MessageUtil.sendFeature(player, plugin.getHomesConfig(), "no-permission");
             return true;
         }
@@ -36,7 +38,9 @@ public final class SetHomeCommand implements CommandExecutor, TabCompleter {
             MessageUtil.sendFeature(player, plugin.getHomesConfig(), "blocked-world");
             return true;
         }
-        String name = args.length >= 1 ? args[0] : "Home " + (plugin.getHomeService().getHomeCount(player.getUniqueId()) + 1);
+        String accent = plugin.getHomesConfig().getString("accent", "&#FF8C42");
+        String name = args.length >= 1 ? HomeNameUtil.withHomePrefix(String.join(" ", args), accent)
+                : HomeNameUtil.defaultName(plugin.getHomeService().getHomeCount(player.getUniqueId()) + 1, accent);
         if (!plugin.getHomeService().hasHome(player.getUniqueId(), name)
                 && plugin.getHomeService().getHomeCount(player.getUniqueId()) >= plugin.getHomeService().getPlayerLimit(player)) {
             MessageUtil.sendFeature(player, plugin.getHomesConfig(), "max-homes");
@@ -44,7 +48,8 @@ public final class SetHomeCommand implements CommandExecutor, TabCompleter {
         }
         plugin.getHomeService().setHome(player, name).thenRun(() ->
                 plugin.getServer().getScheduler().runTask(plugin, () ->
-                        MessageUtil.sendFeature(player, plugin.getHomesConfig(), "home-set", "{name}", name)));
+                        MessageUtil.sendFeature(player, plugin.getHomesConfig(), "home-set", "{name}",
+                                HomeNameUtil.forMessage(name, accent))));
         return true;
     }
 

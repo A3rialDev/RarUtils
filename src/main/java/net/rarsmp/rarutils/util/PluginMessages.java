@@ -12,6 +12,10 @@ public final class PluginMessages {
 
     public static void send(RarUtils plugin, CommandSender recipient, String key) {
         FileConfiguration config = plugin.getMessagesConfig();
+        if (MessageUtil.isUsageKey(key)) {
+            MessageUtil.sendUsage(recipient, config, key);
+            return;
+        }
         ConfigurationSection section = config.getConfigurationSection("messages." + key);
         if (section == null) {
             return;

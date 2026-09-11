@@ -23,6 +23,12 @@ public class PunishDetailHolder implements InventoryHolder {
         this.historyState = historyState;
     }
 
+    public PunishDetailHolder(Punishment punishment) {
+        this.punishment = punishment;
+        this.listState = null;
+        this.historyState = null;
+    }
+
     @Override public Inventory getInventory() { return inventory; }
     public void setInventory(Inventory inv)   { this.inventory = inv; }
 }

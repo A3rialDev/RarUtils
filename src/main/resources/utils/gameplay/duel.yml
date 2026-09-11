@@ -1,0 +1,365 @@
+# RarUtils — duel system
+
+prefix: '&#FF0000&lDUEL &#888888▶'
+accent: '&#FF0000'
+
+settings:
+  request-expire-seconds: 60
+  countdown-seconds: 5
+  fight-limit-minutes: 10
+  loot-phase-minutes: 5
+  loot-actionbar-interval-ticks: 20
+  queue-actionbar-interval-ticks: 20
+  queue-music-loop-seconds: 185
+  queue-join-cooldown-seconds: 3
+  odds-actionbar-interval-ticks: 40
+  # percent gained per win / lost per loss for the odds actionbar (0-100 clamp)
+  odds-step-percent: 5
+  # Discord webhook that receives replay IDs after each duel (admin-facing).
+  # Leave empty to disable replay announcements entirely.
+  replay-webhook-url: ''
+
+sounds:
+  ui-click:
+    sound: UI_BUTTON_CLICK
+    volume: 0.8
+    pitch: 1.0
+  challenge:
+    sound: ENTITY_ENDER_DRAGON_GROWL
+    volume: 0.4
+    pitch: 1.2
+  start:
+    sound: ENTITY_WITHER_SPAWN
+    volume: 0.5
+    pitch: 1.4
+  win:
+    sound: ENTITY_PLAYER_LEVELUP
+    volume: 1.0
+    pitch: 1.1
+  countdown-tick:
+    sound: BLOCK_NOTE_BLOCK_PLING
+    volume: 0.8
+    pitch: 1.6
+  queue-music:
+    sound: MUSIC_DISC_CAT
+    volume: 0.7
+    pitch: 1.0
+  # victory song — only the winner hears it, follows them like queue-music
+  win-music:
+    sound: MUSIC_DISC_PIGSTEP
+    volume: 0.8
+    pitch: 1.0
+  queue-fail:
+    sound: ENTITY_VILLAGER_NO
+    volume: 1.0
+    pitch: 1.0
+
+help:
+  lines:
+    - '&#FF5555&lRarDuels &#FFFFFF- Help'
+    - '&#FFFFFF- /duel &#FFFF55- Shows available commands.'
+    - '&#FFFFFF- /duel <player> &#FFFF55- Challenges a player.'
+    - '&#FFFFFF- /duel accept &#FFFF55- Accepts a duel request.'
+    - '&#FFFFFF- /duel deny &#FFFF55- Denies a duel request.'
+    - '&#FFFFFF- /duel stats &#FFFF55- Shows your stats.'
+    - '&#FFFFFF- /duel queue &#FFFF55- Opens the queue menu.'
+    - '&#FFFFFF- /duel join &#FFFF55- Joins the duel queue.'
+    - '&#FFFFFF- /duel leave &#FFFF55- Leaves the duel queue.'
+    - '&#FFFFFF- /queue &#FFFF55- Opens the queue menu.'
+
+messages:
+  player-only:
+    delivery: CHAT
+    message: '{prefix} &cOnly players can use this command.'
+  no-permission:
+    delivery: CHAT
+    message: '{prefix} &cYou do not have permission.'
+  offline:
+    delivery: BOTH
+    message: '{prefix} &cThat player is not online.'
+  sent:
+    delivery: BOTH
+    message: '{prefix} &#AAAAAASent a duel request to &#FFFFFF{player}'
+  received:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{player} &#AAAAAAhas challenged you to a duel!'
+  accepted:
+    delivery: BOTH
+    message: '{prefix} &#b5ff00Duel started against &#FFFFFF{player}'
+  denied:
+    delivery: BOTH
+    message: '{prefix} &c{player} &#AAAAAAdeclined your duel request'
+  denied-self:
+    delivery: BOTH
+    message: '{prefix} &#AAAAAAYou declined the duel from &#FFFFFF{player}'
+  cancelled:
+    delivery: BOTH
+    message: '{prefix} &#AAAAAACancelled your duel request'
+  cancelled-target:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{player} &#AAAAAAcancelled their duel request'
+  no-request:
+    delivery: BOTH
+    message: '{prefix} &cYou do not have a pending duel request.'
+  no-outgoing:
+    delivery: BOTH
+    message: '{prefix} &cYou do not have an outgoing duel request.'
+  already-pending:
+    delivery: BOTH
+    message: '{prefix} &cThat player already has a pending duel request.'
+  already-challenged:
+    delivery: BOTH
+    message: '{prefix} &cYou already sent a duel request. Use &#FFFFFF/duel cancel'
+  in-duel:
+    delivery: BOTH
+    message: '{prefix} &cYou are already in a duel.'
+  not-in-duel:
+    delivery: BOTH
+    message: '{prefix} &cYou are not in an active duel.'
+  already-queued:
+    delivery: CHAT
+    message: '{prefix} &cYou are already in the duel queue.'
+  join-cooldown:
+    delivery: CHAT
+    message: '{prefix} &cPlease wait &#FFFFFF{time}s &cbefore joining the queue again.'
+  already-in-queue:
+    delivery: CHAT
+    message: '{prefix} &cYou are already in a queue.'
+  not-queued:
+    delivery: BOTH
+    message: '{prefix} &cYou are not in the duel queue.'
+  queue-joined:
+    delivery: ACTIONBAR
+    message: '{prefix} &#FF0000{time} &fin queue &7(/queue leave)'
+  queue-left:
+    delivery: BOTH
+    message: '{prefix} &#AAAAAALeft the duel queue.'
+  queue-match:
+    delivery: BOTH
+    message: '{prefix} &#b5ff00Match found! &#AAAAAADueling &#FFFFFF{player}'
+  queue-waiting:
+    delivery: ACTIONBAR
+    message: '{prefix} &#FF0000{time} &fin queue &7(/queue leave)'
+  busy-request:
+    delivery: BOTH
+    message: '{prefix} &cYou have a pending duel request. Use &#FFFFFF/duel cancel &cor &#FFFFFF/duel deny'
+  target-in-duel:
+    delivery: BOTH
+    message: '{prefix} &cThat player is already in a duel.'
+  self:
+    delivery: BOTH
+    message: '{prefix} &cYou cannot duel yourself.'
+  won:
+    delivery: BOTH
+    message: '{prefix} &#b5ff00You won the duel!'
+  lost:
+    delivery: BOTH
+    message: '{prefix} &cYou lost the duel.'
+  forfeit-win:
+    delivery: BOTH
+    message: '{prefix} &#b5ff00{player} &#AAAAAAforfeited. You win!'
+  forfeit-lose:
+    delivery: BOTH
+    message: '{prefix} &cYou forfeited the duel.'
+  time-limit:
+    delivery: BOTH
+    message: '{prefix} &#FFFF55Fight time limit reached. &#AAAAAAMatch ended in a draw.'
+  countdown-title:
+    delivery: TITLE
+    message: '{accent}&lᴅᴜᴇʟ'
+  countdown-subtitle:
+    delivery: TITLE
+    message: '&#FFFFFFStarting in {accent}{seconds}'
+  fight-title:
+    delivery: TITLE
+    message: '{accent}&lFIGHT!'
+  draw-sent:
+    delivery: ACTIONBAR
+    message: '&#AAAAAAYou requested a draw. Waiting for opponent...'
+  draw-received:
+    delivery: ACTIONBAR
+    message: '&#FFFF55{player} &#AAAAAAwants to draw. Type &#FFFFFF/draw &#AAAAAAto accept.'
+  draw-already:
+    delivery: ACTIONBAR
+    message: '&#FF5555You already requested a draw.'
+  draw-complete:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAMatch ended in a draw.'
+  draw-title:
+    delivery: TITLE
+    message: '&7Draw'
+  draw-subtitle:
+    delivery: TITLE
+    message: '&fNo one died'
+  stats:
+    delivery: CHAT
+    message: '{prefix} &#FFFF55Stats: &#b5ff00{wins}W &#FF5555{losses}L &#FFFFFF({percent}% win rate)'
+  odds:
+    delivery: ACTIONBAR
+    message: '{prefix} &#FFFFFF{player} &7has a {accent}{percent}% &7chance to win'
+  won-title:
+    delivery: TITLE
+    message: '&#FFD700&lVICTORY'
+  won-subtitle:
+    delivery: TITLE
+    message: '&fYou beat &#FFD700{player}'
+  won-subtitle-loot:
+    delivery: TITLE
+    message: '&fPick up the loot!'
+  lost-title:
+    delivery: TITLE
+    message: '&#FF5555&lDEFEAT'
+  lost-subtitle:
+    delivery: TITLE
+    message: '&7{player} won the duel'
+  arena-world-set:
+    delivery: CHAT
+    message: '{prefix} &#b5ff00Duel arena world set to &#FFFFFF{world}'
+  arena-world-missing:
+    delivery: CHAT
+    message: '{prefix} &cRun &#FFFFFF/duel setarena &#FF5555in the duel world first.'
+  arena-create-usage:
+    delivery: CHAT
+    message: '{prefix} &cUsage: &#FFFFFF/duel create <name>'
+  arena-created:
+    delivery: CHAT
+    message: '{prefix} &#b5ff00Created arena &#FFFFFF{arena} &#b5ff00in world &#FFFFFF{world}'
+  arena-exists:
+    delivery: CHAT
+    message: '{prefix} &cArena &#FFFFFF{arena} &#FF5555already exists.'
+  arena-not-found:
+    delivery: CHAT
+    message: '{prefix} &cArena &#FFFFFF{arena} &#FF5555not found. Use &#FFFFFF/duel create {arena}'
+  arena-pos1-set:
+    delivery: CHAT
+    message: '{prefix} &#b5ff00Set pos1 for arena &#FFFFFF{arena}'
+  arena-pos2-set:
+    delivery: CHAT
+    message: '{prefix} &#b5ff00Set pos2 for arena &#FFFFFF{arena}'
+  arena-ready:
+    delivery: CHAT
+    message: '{prefix} &#b5ff00Arena &#FFFFFF{arena} &#b5ff00is ready for duels.'
+  arena-usage:
+    delivery: CHAT
+    message: '{prefix} &cUsage: &#FFFFFF/duel setarena &#FF5555| &#FFFFFF/duel setarena <name> pos1|pos2'
+  replay-saved:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAAReplay saved. Watch with &#FFFFFF/matchreplay {id}'
+  replay-not-found:
+    delivery: CHAT
+    message: '{prefix} &cReplay &#FFFFFF{id} &#FF5555was not found.'
+  replay-usage:
+    delivery: CHAT
+    message: '{prefix} &cUsage: &#FFFFFF/matchreplay <id>'
+  spectate-loser:
+    delivery: BOTH
+    message: '{prefix} &#AAAAAASpectating &#FFFFFF{player}&#AAAAAA. Use &#FFFFFF/leave &#AAAAAAor &#FFFFFF/spawn &#AAAAAAto exit.'
+  spectate-watching:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAANow spectating &#FFFFFF{player}&#AAAAAA.'
+  spectate-left:
+    delivery: CHAT
+    message: '{prefix} &#AAAAAALeft spectate and returned to spawn.'
+  spectate-not-active:
+    delivery: CHAT
+    message: '{prefix} &cYou are not in duel spectate mode.'
+  loot-phase-start:
+    delivery: BOTH
+    message: '{prefix} &#b5ff00You have &#FFFFFF{minutes} minutes &#b5ff00to loot &#FFFFFF{player}&#b5ff00.'
+  loot-phase-ended:
+    delivery: BOTH
+    message: '{prefix} &#AAAAAALoot time ended. Returning to spawn.'
+  loot-phase-timer:
+    delivery: ACTIONBAR
+    message: '{prefix} &#FFD700{time} &fto pick up the loot &7(/spawn when done)'
+  click-accept:
+    delivery: CHAT
+    message: '&#b5ff00[ACCEPT] &#AAAAAA— click or type &#b5ff00/duel accept'
+  click-deny:
+    delivery: CHAT
+    message: '&#FF5555[DENY] &#AAAAAA— click or type &#FF5555/duel deny'
+  accept-hover: '&#b5ff00Click to accept the duel'
+  deny-hover: '&#FF5555Click to decline the duel'
+
+gui:
+  queue:
+    size: 27
+    title: '&#FF0000&lDuel Queue'
+    region-hex: '&#FF0000'
+    queue-player-line: '&#FF0000● &#FFFFFF{player}'
+    queue-empty-line: '&#FF0000● &#AAAAAANo players waiting'
+    cancel-slot: 10
+    stats-slot: 12
+    queue-slot: 13
+    region-slot: 14
+    confirm-slot: 16
+    cancel:
+      name: '&#FF0000&lCancel'
+      lore:
+        - '&8Duels'
+        - '&7'
+        - '&#FF0000Information:'
+        - '&fLeave the queue or close this menu'
+        - '&7'
+        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to cancel'
+    stats:
+      name: '&#FF0000&lStatistics'
+      lore:
+        - '&8Duels'
+        - '&7'
+        - '&#FF0000Information:'
+        - '&#FFFFFFYour duel win/loss record'
+        - '&7'
+        - '&#FF0000Statistics:'
+        - '&#FF0000● &#FFFFFFWins: &#b5ff00{wins}'
+        - '&#FF0000● &#FFFFFFLosses: &#FF5555{losses}'
+        - '&#FF0000● &#FFFFFFWin rate: &#FFFF55{percent}%'
+    compass:
+      name: '&#FF0000&lQueue'
+      lore:
+        - '&8Duels'
+        - '&7'
+        - '&#FF0000Information:'
+        - '&#FFFFFFJoin matchmaking and wait for an opponent'
+        - '&7'
+        - '&#FF0000Statistics:'
+        - '&#FF0000● &#FFFFFFPlayers waiting: &#FF0000{waiting}'
+    region:
+      name: '&#FF0000&lRegion'
+      lore:
+        - '&8Duels'
+        - '&7'
+        - '&#FF0000Region:'
+        - '&#FF0000{region} &7({ping}ms)'
+    join:
+      name: '&#b5ff00&lJoin Queue'
+      lore:
+        - '&8Duels'
+        - '&7'
+        - '&#b5ff00Information:'
+        - '&fJoin matchmaking and wait for an opponent'
+        - '&7'
+        - '&#b5ff00▶ &#b5ff00&l&nCLICK&r &#b5ff00to confirm'
+    queued:
+      name: '&#FF0000&lIn Queue'
+
+  spectate:
+    title: '&8Spectate {page}/{pages}'
+    prev-slot: 45
+    search-slot: 46
+    refresh-slot: 47
+    sort-slot: 48
+    next-slot: 49
+
+arenas:
+  world: ''
+  list: {}
+
+chat:
+  challenge-lines:
+    - '&'
+    - '&#FF5555&l⚔ Duel Challenge'
+    - '&7'
+    - '&#FFFFFF{challenger} &#AAAAAAwants to duel you'
+    - '&7'
+    - '&'

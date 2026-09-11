@@ -1,17 +1,22 @@
 package net.rarsmp.rarutils.economy;
 
 import net.rarsmp.rarutils.RarUtils;
+import net.rarsmp.rarutils.util.GuiUtil;
 import net.rarsmp.rarutils.util.SoundUtil;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockDropItemEvent;
 import org.bukkit.event.entity.EntityPickupItemEvent;
 import org.bukkit.event.inventory.CraftItemEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.PlayerFishEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.inventory.ItemStack;
 
 public final class WorthListener implements Listener {
@@ -27,16 +32,31 @@ public final class WorthListener implements Listener {
         if (!(event.getEntity() instanceof Player)) {
             return;
         }
-        plugin.getItemWorthService().applyWorth(event.getItem().getItemStack());
+        ItemWorthService worth = plugin.getItemWorthService();
+        if (worth == null || !worth.isEnabled()) {
+            return;
+        }
+        ItemStack item = event.getItem().getItemStack();
+        if (item.getType() == org.bukkit.Material.SPAWNER && plugin.getSpawnerService() != null) {
+            net.rarsmp.rarutils.spawner.SpawnerItems.refresh(plugin, item);
+            return;
+        }
+        plugin.getItemWorthService().applyWorth(item);
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onBlockDrop(BlockDropItemEvent event) {
+        if (!worthEnabled()) {
+            return;
+        }
         event.getItems().forEach(entity -> plugin.getItemWorthService().applyWorth(entity.getItemStack()));
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onCraft(CraftItemEvent event) {
+        if (!worthEnabled()) {
+            return;
+        }
         ItemStack result = event.getCurrentItem();
         if (result != null) {
             plugin.getItemWorthService().applyWorth(result);
@@ -45,12 +65,80 @@ public final class WorthListener implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onFish(PlayerFishEvent event) {
+        if (!worthEnabled()) {
+            return;
+        }
         if (event.getState() != PlayerFishEvent.State.CAUGHT_FISH || event.getCaught() == null) {
             return;
         }
         if (event.getCaught() instanceof org.bukkit.entity.Item itemEntity) {
             plugin.getItemWorthService().applyWorth(itemEntity.getItemStack());
         }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onInventoryClickApplyWorth(InventoryClickEvent event) {
+        if (!(event.getWhoClicked() instanceof Player player)) {
+            return;
+        }
+        if (event.getInventory().getHolder() instanceof WorthHolder) {
+            return;
+        }
+        if (plugin.getCrateSystem() != null && plugin.getCrateSystem().isCrateInventory(event.getInventory().getHolder())) {
+            return;
+        }
+        runApplyWorth(player);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onInventoryDragApplyWorth(InventoryDragEvent event) {
+        if (!(event.getWhoClicked() instanceof Player player)) {
+            return;
+        }
+        if (event.getInventory().getHolder() instanceof WorthHolder) {
+            return;
+        }
+        if (plugin.getCrateSystem() != null && plugin.getCrateSystem().isCrateInventory(event.getInventory().getHolder())) {
+            return;
+        }
+        runApplyWorth(player);
+    }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        runApplyWorth(event.getPlayer());
+    }
+
+    private boolean worthEnabled() {
+        ItemWorthService worth = plugin.getItemWorthService();
+        return worth != null && worth.isEnabled();
+    }
+
+    private void runApplyWorth(Player player) {
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (!player.isOnline()) {
+                return;
+            }
+            ItemWorthService worth = plugin.getItemWorthService();
+            if (worth == null) {
+                return;
+            }
+            if (!worth.isEnabled()) {
+                stripWorthFromPlayer(player, worth);
+                return;
+            }
+            worth.applyWorthToPlayer(player);
+        });
+    }
+
+    private void stripWorthFromPlayer(Player player, ItemWorthService worth) {
+        for (ItemStack item : player.getInventory().getStorageContents()) {
+            worth.stripWorth(item);
+        }
+        for (ItemStack item : player.getInventory().getArmorContents()) {
+            worth.stripWorth(item);
+        }
+        worth.stripWorth(player.getInventory().getItemInOffHand());
     }
 
     @EventHandler
@@ -75,6 +163,9 @@ public final class WorthListener implements Listener {
         int nextSlot = controlSlot(config, "next-page", 53);
 
         if (slot != previousSlot && slot != searchSlot && slot != refreshSlot && slot != sortSlot && slot != nextSlot) {
+            return;
+        }
+        if (!GuiUtil.hasTopInventoryItem(event)) {
             return;
         }
 

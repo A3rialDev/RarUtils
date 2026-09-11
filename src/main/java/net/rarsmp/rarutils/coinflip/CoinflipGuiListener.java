@@ -2,6 +2,7 @@ package net.rarsmp.rarutils.coinflip;
 
 import net.rarsmp.rarutils.RarUtils;
 import net.rarsmp.rarutils.economy.EconomyService;
+import net.rarsmp.rarutils.util.GuiUtil;
 import net.rarsmp.rarutils.util.MessageUtil;
 import net.rarsmp.rarutils.util.SoundUtil;
 import org.bukkit.Bukkit;
@@ -11,6 +12,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -39,35 +41,44 @@ public final class CoinflipGuiListener implements Listener {
         if (holder.view() == CoinflipHolder.View.ANIMATION) {
             return;
         }
+        if (!GuiUtil.hasTopInventoryItem(event)) {
+            return;
+        }
 
-        SoundUtil.play(player, plugin.getCoinflipConfig(), "ui-click");
+        int slot = event.getSlot();
+        ItemStack clicked = event.getCurrentItem();
+        if (GuiUtil.isBlankFiller(clicked)) {
+            return;
+        }
+
         FileConfiguration config = plugin.getCoinflipConfig();
-
-        switch (holder.view()) {
-            case LIST -> handleList(player, holder, event.getSlot());
-            case CONFIRM -> handleConfirm(player, holder, event.getSlot());
-            default -> {
-            }
+        boolean handled = switch (holder.view()) {
+            case LIST -> handleList(player, holder, slot);
+            case CONFIRM -> handleConfirm(player, holder, slot);
+            default -> false;
+        };
+        if (handled) {
+            SoundUtil.play(player, config, "ui-click");
         }
     }
 
-    private void handleList(Player player, CoinflipHolder holder, int slot) {
+    private boolean handleList(Player player, CoinflipHolder holder, int slot) {
         FileConfiguration config = plugin.getCoinflipConfig();
         if (slot == config.getInt("settings.refresh-slot", 4)) {
             plugin.getCoinflipGuiService().markNavigating(player);
             plugin.getCoinflipGuiService().openList(player, holder.page());
-            return;
+            return true;
         }
         if (slot == config.getInt("settings.sort-slot", 49)) {
             plugin.getCoinflipGuiService().cycleSort(player);
             plugin.getCoinflipGuiService().markNavigating(player);
             plugin.getCoinflipGuiService().openList(player, holder.page());
-            return;
+            return true;
         }
         if (slot == config.getInt("settings.prev-slot", 48) && holder.page() > 0) {
             plugin.getCoinflipGuiService().markNavigating(player);
             plugin.getCoinflipGuiService().openList(player, holder.page() - 1);
-            return;
+            return true;
         }
         if (slot == config.getInt("settings.next-slot", 50)) {
             int pages = Math.max(1, (plugin.getCoinflipService().sorted(holder.sort()).size()
@@ -76,57 +87,60 @@ public final class CoinflipGuiListener implements Listener {
                 plugin.getCoinflipGuiService().markNavigating(player);
                 plugin.getCoinflipGuiService().openList(player, holder.page() + 1);
             }
-            return;
+            return true;
         }
 
         UUID creatorId = plugin.getCoinflipGuiService().creatorForListSlot(player, holder.page(), slot);
         if (creatorId == null) {
-            return;
+            return false;
         }
         if (creatorId.equals(player.getUniqueId())) {
             MessageUtil.sendFeature(player, config, "cannot-self");
             SoundUtil.play(player, config, "fail");
-            return;
+            return true;
         }
         Optional<CoinflipEntry> entry = plugin.getCoinflipService().get(creatorId);
         entry.ifPresent(value -> {
             plugin.getCoinflipGuiService().markNavigating(player);
             plugin.getCoinflipGuiService().openConfirm(player, value);
         });
+        return entry.isPresent();
     }
 
-    private void handleConfirm(Player player, CoinflipHolder holder, int slot) {
+    private boolean handleConfirm(Player player, CoinflipHolder holder, int slot) {
         FileConfiguration config = plugin.getCoinflipConfig();
         if (slot == config.getInt("gui.confirm.cancel-slot", 11)) {
             plugin.getCoinflipGuiService().markNavigating(player);
             plugin.getCoinflipGuiService().openList(player, 0);
-            return;
+            return true;
         }
         if (slot != config.getInt("gui.confirm.confirm-slot", 15) || holder.targetCreator() == null) {
-            return;
+            return false;
         }
 
         Optional<CoinflipEntry> entry = plugin.getCoinflipService().get(holder.targetCreator());
         if (entry.isEmpty()) {
             plugin.getCoinflipGuiService().markNavigating(player);
             plugin.getCoinflipGuiService().openList(player, 0);
-            return;
+            return true;
         }
 
         EconomyService economy = plugin.getEconomyService();
         if (economy == null) {
-            return;
+            return false;
         }
         CoinflipEntry flip = entry.get();
         if (!economy.hasBalance(player.getUniqueId(), flip.amount())) {
             MessageUtil.sendFeature(player, config, "not-enough-join",
                     "{amount}", economy.format(flip.amount()));
             SoundUtil.play(player, config, "fail");
-            return;
+            return true;
         }
 
+        plugin.getCoinflipGuiService().markNavigating(player);
         player.closeInventory();
         plugin.getCoinflipService().beginMatch(player, flip);
+        return true;
     }
 
     @EventHandler

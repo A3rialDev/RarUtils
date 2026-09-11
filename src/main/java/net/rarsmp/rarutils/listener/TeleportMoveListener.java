@@ -39,5 +39,11 @@ public final class TeleportMoveListener implements Listener {
         if (plugin.getAfkTeleportService() != null) {
             plugin.getAfkTeleportService().handleMove(player, event.getTo());
         }
+        if (plugin.getTeamTeleportService() != null) {
+            plugin.getTeamTeleportService().handleMove(player, event.getTo());
+        }
+        if (plugin.getPortalZoneTeleportService() != null) {
+            plugin.getPortalZoneTeleportService().handleMove(player, event.getTo());
+        }
     }
 }

@@ -1,8 +1,10 @@
 package net.rarsmp.rarutils.coinflip.command;
 
 import net.rarsmp.rarutils.RarUtils;
+import net.rarsmp.rarutils.economy.EconomyAmountParser;
 import net.rarsmp.rarutils.economy.EconomyService;
 import net.rarsmp.rarutils.util.MessageUtil;
+import net.rarsmp.rarutils.util.TabCompleteUtil;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -11,7 +13,6 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -47,6 +48,10 @@ public final class CoinflipCommand implements CommandExecutor, TabCompleter {
                 yield true;
             }
             default -> {
+                Double quickAmount = EconomyAmountParser.parse(args[0]);
+                if (quickAmount != null && quickAmount > 0) {
+                    yield handleCreate(player, new String[]{"create", args[0]});
+                }
                 MessageUtil.sendFeature(player, plugin.getCoinflipConfig(), "usage");
                 yield true;
             }
@@ -62,15 +67,14 @@ public final class CoinflipCommand implements CommandExecutor, TabCompleter {
             MessageUtil.sendFeature(player, plugin.getCoinflipConfig(), "already-active");
             return true;
         }
-        double amount;
-        try {
-            amount = Double.parseDouble(args[1]);
-        } catch (NumberFormatException ex) {
+        Double parsed = EconomyAmountParser.parse(args[1]);
+        if (parsed == null || parsed <= 0) {
             MessageUtil.sendFeature(player, plugin.getCoinflipConfig(), "invalid-amount");
             return true;
         }
+        double amount = parsed;
         EconomyService economy = plugin.getEconomyService();
-        if (economy == null || amount <= 0) {
+        if (economy == null) {
             MessageUtil.sendFeature(player, plugin.getCoinflipConfig(), "invalid-amount");
             return true;
         }
@@ -108,23 +112,16 @@ public final class CoinflipCommand implements CommandExecutor, TabCompleter {
             return Collections.emptyList();
         }
         if (args.length == 1) {
-            return filterStartsWith(args[0], "create", "delete", "toggle", "list");
+            String partial = TabCompleteUtil.arg(args, 0);
+            List<String> subs = TabCompleteUtil.filter(partial, "create", "delete", "toggle", "list");
+            if (!partial.isEmpty() && !TabCompleteUtil.isExactSubcommand(partial, "create", "delete", "toggle", "list")) {
+                subs.addAll(EconomyAmountParser.tabComplete(partial));
+            }
+            return subs;
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("create")) {
-            return filterStartsWith(args[1], "50", "100", "250", "500", "1000", "2500", "5000",
-                    "10000", "25000", "50000", "100000");
+            return EconomyAmountParser.tabComplete(args[1]);
         }
         return Collections.emptyList();
-    }
-
-    private static List<String> filterStartsWith(String input, String... options) {
-        String prefix = input == null ? "" : input.toLowerCase(Locale.ROOT);
-        List<String> matches = new ArrayList<>();
-        for (String option : options) {
-            if (option.toLowerCase(Locale.ROOT).startsWith(prefix)) {
-                matches.add(option);
-            }
-        }
-        return matches;
     }
 }

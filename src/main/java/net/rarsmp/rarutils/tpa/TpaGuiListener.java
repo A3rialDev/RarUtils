@@ -1,12 +1,14 @@
 package net.rarsmp.rarutils.tpa;
 
 import net.rarsmp.rarutils.RarUtils;
+import net.rarsmp.rarutils.util.GuiUtil;
 import net.rarsmp.rarutils.util.MessageUtil;
 import net.rarsmp.rarutils.util.SoundUtil;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 public final class TpaGuiListener implements Listener {
@@ -29,6 +31,9 @@ public final class TpaGuiListener implements Listener {
             return;
         }
         event.setCancelled(true);
+        if (!GuiUtil.hasTopInventoryItem(event)) {
+            return;
+        }
         SoundUtil.play(player, plugin.getTpaConfig(), "gui-click");
 
         if (holder.getGuiType() == TpaGuiHolder.GuiType.SEND) {
@@ -36,6 +41,14 @@ public final class TpaGuiListener implements Listener {
         } else {
             handleAcceptGui(player, event.getRawSlot(), holder);
         }
+    }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        if (plugin.getTpaRequestService() == null) {
+            return;
+        }
+        plugin.getTpaRequestService().loadPlayerState(event.getPlayer());
     }
 
     @EventHandler
@@ -130,6 +143,11 @@ public final class TpaGuiListener implements Listener {
     }
 
     private void deliverRequest(Player sender, Player target, TpaType type) {
+        if (plugin.getPlayerSettingsService() != null
+                && !plugin.getPlayerSettingsService().getBooleanOrDefault(target, "tpa-requests", true)) {
+            MessageUtil.sendFeature(sender, plugin.getTpaConfig(), "player-not-found");
+            return;
+        }
         TpaRequest request = plugin.getTpaRequestService().createRequest(
                 sender.getUniqueId(), target.getUniqueId(), sender.getName(), target.getName(), type);
         plugin.getTpaRequestService().setSendCooldown(sender.getUniqueId());

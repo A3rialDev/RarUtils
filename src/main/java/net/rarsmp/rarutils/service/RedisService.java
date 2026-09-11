@@ -1,23 +1,24 @@
 package net.rarsmp.rarutils.service;
 
-import io.lettuce.core.RedisClient;
-import io.lettuce.core.RedisURI;
-import io.lettuce.core.api.StatefulRedisConnection;
-import io.lettuce.core.api.sync.RedisCommands;
-import io.lettuce.core.pubsub.StatefulRedisPubSubConnection;
-import io.lettuce.core.pubsub.api.sync.RedisPubSubCommands;
 import net.rarsmp.rarutils.RarUtils;
+import redis.clients.jedis.Jedis;
+import redis.clients.jedis.JedisPool;
+import redis.clients.jedis.JedisPoolConfig;
+import redis.clients.jedis.JedisPubSub;
 
-import java.time.Duration;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
+
 public final class RedisService {
 
+    private static final String CHANNEL_PATTERN = "rarutils:*";
+
     private final RarUtils plugin;
-    private RedisClient client;
-    private StatefulRedisConnection<String, String> connection;
-    private StatefulRedisPubSubConnection<String, String> pubSubConnection;
+    private JedisPool pool;
+    private Jedis pubSubConnection;
+    private Thread pubSubThread;
+    private volatile JedisPubSub pubSub;
     private final Map<String, Consumer<String>> channelHandlers = new ConcurrentHashMap<>();
 
     public RedisService(RarUtils plugin) {
@@ -31,28 +32,47 @@ public final class RedisService {
         shutdown();
         try {
             DatabaseService database = plugin.getDatabaseService();
-            RedisURI.Builder builder = RedisURI.builder()
-                    .withHost(database.getRedisHost())
-                    .withPort(database.getRedisPort())
-                    .withDatabase(database.getRedisDatabase())
-                    .withTimeout(Duration.ofMillis(database.getRedisTimeout()));
+            String host = database.getRedisHost();
+            int port = database.getRedisPort();
+            int db = database.getRedisDatabase();
+            int timeout = Math.toIntExact(database.getRedisTimeout());
             String password = database.getRedisPassword();
-            if (password != null && !password.isBlank()) {
-                builder.withPassword(password.toCharArray());
+            String auth = password == null || password.isBlank() ? null : password;
+
+            JedisPoolConfig poolConfig = new JedisPoolConfig();
+            poolConfig.setMaxTotal(8);
+            pool = new JedisPool(poolConfig, host, port, timeout, auth, db);
+
+            try (Jedis jedis = pool.getResource()) {
+                jedis.ping();
             }
-            client = RedisClient.create(builder.build());
-            connection = client.connect();
-            pubSubConnection = client.connectPubSub();
-            pubSubConnection.addListener(new io.lettuce.core.pubsub.RedisPubSubAdapter<>() {
+
+            pubSubConnection = new Jedis(host, port, timeout);
+            if (auth != null) {
+                pubSubConnection.auth(auth);
+            }
+            pubSubConnection.select(db);
+
+            pubSub = new JedisPubSub() {
                 @Override
-                public void message(String channel, String message) {
+                public void onPMessage(String pattern, String channel, String message) {
                     Consumer<String> handler = channelHandlers.get(channel);
                     if (handler != null) {
                         handler.accept(message);
                     }
                 }
-            });
-            plugin.getLogger().info("Connected to Redis at " + database.getRedisHost());
+            };
+            pubSubThread = new Thread(() -> {
+                try {
+                    pubSubConnection.psubscribe(pubSub, CHANNEL_PATTERN);
+                } catch (Exception ex) {
+                    plugin.getLogger().warning("Redis pub/sub stopped: " + ex.getMessage());
+                }
+            }, "RarUtils-Redis-PubSub");
+            pubSubThread.setDaemon(true);
+            pubSubThread.start();
+
+            plugin.getLogger().info("Connected to Redis at " + host);
         } catch (Exception ex) {
             DatabaseService database = plugin.getDatabaseService();
             String host = database.getRedisHost();
@@ -65,6 +85,17 @@ public final class RedisService {
 
     public void shutdown() {
         channelHandlers.clear();
+        if (pubSub != null && pubSub.isSubscribed()) {
+            try {
+                pubSub.punsubscribe();
+            } catch (Exception ignored) {
+            }
+        }
+        pubSub = null;
+        if (pubSubThread != null) {
+            pubSubThread.interrupt();
+            pubSubThread = null;
+        }
         if (pubSubConnection != null) {
             try {
                 pubSubConnection.close();
@@ -72,24 +103,17 @@ public final class RedisService {
             }
             pubSubConnection = null;
         }
-        if (connection != null) {
+        if (pool != null) {
             try {
-                connection.close();
+                pool.close();
             } catch (Exception ignored) {
             }
-            connection = null;
-        }
-        if (client != null) {
-            try {
-                client.shutdown();
-            } catch (Exception ignored) {
-            }
-            client = null;
+            pool = null;
         }
     }
 
     public boolean isConnected() {
-        return connection != null && connection.isOpen();
+        return pool != null && !pool.isClosed();
     }
 
     public boolean shouldConnect() {
@@ -100,40 +124,42 @@ public final class RedisService {
         if (!isConnected()) {
             return;
         }
-        connection.sync().publish(channel, payload);
+        try (Jedis jedis = pool.getResource()) {
+            jedis.publish(channel, payload);
+        }
     }
 
     public void subscribe(String channel, Consumer<String> handler) {
-        if (!isConnected() || pubSubConnection == null) {
+        if (!isConnected()) {
             return;
         }
         channelHandlers.put(channel, handler);
-        RedisPubSubCommands<String, String> commands = pubSubConnection.sync();
-        commands.subscribe(channel);
     }
 
     public void setEx(String key, long ttlSeconds, String value) {
         if (!isConnected()) {
             return;
         }
-        sync().setex(key, ttlSeconds, value);
+        try (Jedis jedis = pool.getResource()) {
+            jedis.setex(key, ttlSeconds, value);
+        }
     }
 
     public String get(String key) {
         if (!isConnected()) {
             return null;
         }
-        return sync().get(key);
+        try (Jedis jedis = pool.getResource()) {
+            return jedis.get(key);
+        }
     }
 
     public void del(String key) {
         if (!isConnected()) {
             return;
         }
-        sync().del(key);
-    }
-
-    private RedisCommands<String, String> sync() {
-        return connection.sync();
+        try (Jedis jedis = pool.getResource()) {
+            jedis.del(key);
+        }
     }
 }

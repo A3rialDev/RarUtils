@@ -1,6 +1,7 @@
 package net.rarsmp.rarutils.home;
 
 import net.rarsmp.rarutils.RarUtils;
+import net.rarsmp.rarutils.util.DevSettingsUtil;
 import net.rarsmp.rarutils.util.MessageUtil;
 import net.rarsmp.rarutils.util.SoundUtil;
 import net.rarsmp.rarutils.util.TeleportMovement;
@@ -53,7 +54,7 @@ public final class HomeTeleportService {
         }
 
         Location startLoc = player.getLocation().clone();
-        if (instant) {
+        if (instant || DevSettingsUtil.bypassesTeleportCountdown(plugin, player)) {
             finishTeleport(player, destination, homeName);
             return;
         }
@@ -87,10 +88,15 @@ public final class HomeTeleportService {
     }
 
     public void shutdown() {
+        boolean restarting = plugin.getCrossServerLimboService() != null
+                && plugin.getCrossServerLimboService().isRestarting();
         for (UUID uuid : activeTeleports.keySet().toArray(UUID[]::new)) {
             Player player = Bukkit.getPlayer(uuid);
             if (player != null) {
                 cancelTeleport(player, false);
+                if (restarting) {
+                    SoundUtil.play(player, plugin.getHomesConfig(), "teleport-cancel");
+                }
             }
         }
         activeTeleports.clear();
@@ -105,7 +111,10 @@ public final class HomeTeleportService {
             if (!player.isOnline()) {
                 return;
             }
-            MessageUtil.sendFeature(player, plugin.getHomesConfig(), "home-teleported", "{name}", homeName);
+            FileConfiguration homesConfig = plugin.getHomesConfig();
+            String accent = homesConfig.getString("accent", "&#FF8C42");
+            MessageUtil.sendFeature(player, homesConfig, "home-teleported", "{name}",
+                    HomeNameUtil.forMessage(homeName, accent));
             SoundUtil.play(player, plugin.getHomesConfig(), "teleport-success");
         }));
     }

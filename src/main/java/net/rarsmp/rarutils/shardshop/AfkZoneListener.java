@@ -24,6 +24,9 @@ public final class AfkZoneListener implements Listener {
         if (TeleportMovement.isOnlyVerticalOrLook(event)) {
             return;
         }
+        if (!plugin.getAfkZoneService().shouldRecheckOnMove(event.getFrom(), event.getTo())) {
+            return;
+        }
         plugin.getAfkZoneService().refresh(event.getPlayer());
     }
 

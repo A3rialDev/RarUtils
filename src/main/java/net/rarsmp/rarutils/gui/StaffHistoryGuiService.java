@@ -7,7 +7,9 @@ import net.rarsmp.rarutils.staffhistory.StaffHistoryFilter;
 import net.rarsmp.rarutils.staffhistory.StaffHistoryHolder;
 import net.rarsmp.rarutils.staffhistory.StaffHistorySort;
 import net.rarsmp.rarutils.staffhistory.StaffHistoryType;
+import net.rarsmp.rarutils.staffhistory.StaffHistoryView;
 import net.rarsmp.rarutils.service.StaffHistoryService;
+import net.rarsmp.rarutils.util.GuiUtil;
 import net.rarsmp.rarutils.util.TextUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -61,13 +63,8 @@ public final class StaffHistoryGuiService {
                 .replace("{user}", targetName + searchLabel)
                 .replace("{page}", String.valueOf(safePage + 1))
                 .replace("{pages}", String.valueOf(totalPages));
-        Inventory inventory = Bukkit.createInventory(holder, size, TextUtil.parse(titleRaw));
+        Inventory inventory = Bukkit.createInventory(holder, size, TextUtil.parseGuiTitle(titleRaw));
         holder.bind(inventory);
-
-        ItemStack filler = pane(Material.BLACK_STAINED_GLASS_PANE);
-        for (int i = 0; i < size; i++) {
-            inventory.setItem(i, filler);
-        }
 
         for (int i = 0; i < pageEntries.size() && i < pageSize; i++) {
             inventory.setItem(i, buildEntryItem(config, pageEntries.get(i)));
@@ -79,10 +76,9 @@ public final class StaffHistoryGuiService {
 
     private void addControls(Inventory inventory, FileConfiguration config, int page, int totalPages, StaffHistorySort sort, StaffHistoryFilter filter, String searchQuery) {
         putControl(inventory, config, "previous-page", page > 0, sort, filter, searchQuery);
-        putControl(inventory, config, "sort", true, sort, filter, searchQuery);
-        putControl(inventory, config, "refresh", true, sort, filter, searchQuery);
-        putControl(inventory, config, "filter", true, sort, filter, searchQuery);
         putControl(inventory, config, "search", true, sort, filter, searchQuery);
+        putControl(inventory, config, "refresh", true, sort, filter, searchQuery);
+        putControl(inventory, config, "sort", true, sort, filter, searchQuery);
         putControl(inventory, config, "next-page", page + 1 < totalPages, sort, filter, searchQuery);
     }
 
@@ -118,10 +114,11 @@ public final class StaffHistoryGuiService {
         }
         List<Component> lore = new ArrayList<>(loreLines.size());
         String searchDisplay = searchQuery.isBlank() ? "None" : searchQuery;
+        StaffHistoryView view = new StaffHistoryView(filter, sort);
         for (String line : loreLines) {
             lore.add(TextUtil.parseGuiLore(line
-                    .replace("{sort}", sort.displayName())
-                    .replace("{filter}", filter.displayName())
+                    .replace("{sort}", view.displayName())
+                    .replace("{filter}", view.displayName())
                     .replace("{search}", searchDisplay)));
         }
         meta.lore(lore);
@@ -147,13 +144,14 @@ public final class StaffHistoryGuiService {
             template = List.of(
                     "&8{category}",
                     "&7",
-                    "&#{color}Information",
+                    "&#{color}Information:",
                     "&f{detail}",
                     "&f{actor}",
-                    "&fDate: &7{date}",
-                    "&fWhen: &7{time}",
                     "&7",
-                    "&#{color}{command}"
+                    "&#{color}▶ &fDate: &7{date}",
+                    "&#{color}▶ &fWhen: &7{time}",
+                    "&7",
+                    "&#{color}&l{command}"
             );
         }
 

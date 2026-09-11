@@ -2,8 +2,11 @@ package net.rarsmp.rarutils.social.command;
 
 import net.rarsmp.rarutils.RarUtils;
 import net.rarsmp.rarutils.util.MessageUtil;
+import net.rarsmp.rarutils.util.PlayerCommandAccess;
 import net.rarsmp.rarutils.util.PlayerMatchUtil;
+import net.rarsmp.rarutils.util.SpoofPlayerUtil;
 import net.rarsmp.rarutils.util.SoundUtil;
+import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -31,7 +34,7 @@ public final class BlockCommand implements CommandExecutor, TabCompleter {
             MessageUtil.sendFeature(sender, plugin.getSocialConfig(), "player-only");
             return true;
         }
-        if (!player.hasPermission("rarutils.msg.block")) {
+        if (!PlayerCommandAccess.canUse(player, plugin, "rarutils.msg.block", label)) {
             MessageUtil.sendFeature(player, plugin.getSocialConfig(), "no-permission");
             return true;
         }
@@ -53,6 +56,13 @@ public final class BlockCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
+        if (plugin.getPrivateMessageService().isBlocked(player.getUniqueId(), targetId)) {
+            String name = target.getName() != null ? target.getName() : args[0];
+            MessageUtil.sendFeature(player, plugin.getSocialConfig(), "block-already", "{player}", name);
+            SoundUtil.play(player, plugin.getSocialConfig(), "fail");
+            return true;
+        }
+
         plugin.getPrivateMessageService().block(player.getUniqueId(), targetId);
         String name = target.getName() != null ? target.getName() : args[0];
         MessageUtil.sendFeature(player, plugin.getSocialConfig(), "block-added", "{player}", name);
@@ -61,20 +71,25 @@ public final class BlockCommand implements CommandExecutor, TabCompleter {
     }
 
     private OfflinePlayer resolveTarget(String input) {
-        if (PlayerMatchUtil.hasMultipleMatches(input)) {
+        if (PlayerMatchUtil.hasMultipleMatches(input, plugin)) {
             return null;
         }
         Player online = PlayerMatchUtil.resolvePlayer(input);
         if (online != null) {
             return online;
         }
+        var bot = SpoofPlayerUtil.find(plugin, input);
+        if (bot != null) {
+            return Bukkit.getOfflinePlayer(bot.uuid());
+        }
         return plugin.getPrivateMessageService().resolveOffline(input);
     }
 
     @Override
     public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String alias, @NotNull String[] args) {
-        if (args.length == 1 && sender.hasPermission("rarutils.msg.block")) {
-            return plugin.getPlayerPresenceService().tabCompleteNames(args[0]);
+        if (args.length == 1 && sender instanceof Player player
+                && PlayerCommandAccess.canUse(player, plugin, "rarutils.msg.block", alias)) {
+            return SpoofPlayerUtil.matchNames(plugin, args[0]);
         }
         return Collections.emptyList();
     }

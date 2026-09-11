@@ -1,7 +1,7 @@
 package net.rarsmp.rarutils.listener;
 
-import net.kyori.adventure.text.Component;
 import net.rarsmp.rarutils.RarUtils;
+import net.rarsmp.rarutils.crossserver.ServerAccess;
 import net.rarsmp.rarutils.service.CommandBlockerService;
 import net.rarsmp.rarutils.util.Debug;
 import net.rarsmp.rarutils.util.MessageDelivery;
@@ -37,6 +37,9 @@ public final class CommandBlockerListener implements Listener {
         if (!(event.getSender() instanceof Player player)) {
             return;
         }
+        if (service.canBypass(player)) {
+            return;
+        }
 
         ConfigurationSection section = service.getConfig().getConfigurationSection("unknown-command");
         if (section == null) {
@@ -45,23 +48,8 @@ public final class CommandBlockerListener implements Listener {
 
         Debug.command(plugin, player, "Unknown command feedback for " + player.getName());
 
-        String prefix = section.getString("prefix", "&#aa0e0e&lERROR &#888888▶");
-        String body = section.getString("message", "{prefix} &cSorry, this command doesn't exist");
-        MessageDelivery delivery = MessageDelivery.fromConfig(section.getString("delivery", "BOTH"));
-        String formatted = MessageUtil.format(prefix, body);
-        Component line = TextUtil.parse(formatted);
-
-        if (delivery == MessageDelivery.ACTIONBAR) {
-            event.message(Component.empty());
-            player.sendActionBar(line);
-        } else {
-            event.message(line);
-            if (delivery == MessageDelivery.BOTH) {
-                player.sendActionBar(line);
-            }
-        }
-
-        SoundUtil.play(player, section, "sound");
+        plugin.getCommandBlockerService().sendUnknownCommandFeedback(player);
+        event.message(null);
     }
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
@@ -86,6 +74,12 @@ public final class CommandBlockerListener implements Listener {
             return;
         }
 
+        if (ServerAccess.isPrivilegedServerCommand(base)) {
+            event.setCancelled(true);
+            service.sendUnknownCommandFeedback(player);
+            return;
+        }
+
         event.setCancelled(true);
         Debug.command(plugin, player, "Blocked /" + base + " for " + player.getName());
         ConfigurationSection section = service.getConfig().getConfigurationSection("command-blocker");
@@ -93,8 +87,12 @@ public final class CommandBlockerListener implements Listener {
             return;
         }
 
-        String prefix = section.getString("prefix", "&#ff5555&lERROR &#888888▶");
-        String body = section.getString("message", "{prefix} &fYou cannot use this command");
+        sendBlockerStyleFeedback(player, section);
+    }
+
+    private void sendBlockerStyleFeedback(Player player, ConfigurationSection section) {
+        String prefix = section.getString("prefix", "&#FF0000&lERROR &#888888▶");
+        String body = section.getString("message", "{prefix} &cYou cannot use this command");
         MessageDelivery delivery = MessageDelivery.fromConfig(section.getString("delivery", "BOTH"));
         MessageUtil.sendPrefixed(player, prefix, body, delivery);
         SoundUtil.play(player, section, "sound");
@@ -119,7 +117,17 @@ public final class CommandBlockerListener implements Listener {
 
         List<String> toRemove = new ArrayList<>();
         for (String command : event.getCommands()) {
+            // Namespaced variants (rarutils:store, minecraft:msg, ...) never show — only the
+            // plain alias is suggested.
+            if (command.indexOf(':') >= 0) {
+                toRemove.add(command);
+                continue;
+            }
             String display = service.displayCommand(command);
+            if (ServerAccess.shouldHideFromTab(player, display)) {
+                toRemove.add(command);
+                continue;
+            }
             if (!allowed.commands().contains(display)) {
                 toRemove.add(command);
             }

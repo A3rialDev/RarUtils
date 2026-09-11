@@ -1,0 +1,39 @@
+# RarUtils — LPC+ style public chat (LuckPerms prefix/suffix)
+#
+# Placeholders:
+#   {prefix}         — LuckPerms prefix
+#   {name}           — player name (hover + click to message)
+#   {suffix}         — LuckPerms suffix
+#   {message_color}  — last color from prefix (applied to suffix + message when no chat color equipped)
+#   {tag}            — equipped player tag in &8[brackets] (after name, before »)
+#   {message}        — the chat message (must be last in format)
+#
+# Equipped chat colors apply to {message} only — not the player name or suffix.
+
+enabled: true
+
+# Briefly hide incoming public chat after commands or mute feedback so messages stay readable.
+pause:
+  enabled: true
+  duration-seconds: 4
+  on-command: true
+
+format: '{prefix}{name}{tag} &8» {message_color}{suffix}{message}'
+default-message-color: '&f'
+# Player name uses LuckPerms prefix color — never the equipped chat color.
+name-color: '{prefix_color}'
+
+hover:
+  lines:
+    - '&7'
+    - '&#FFFFFFUser: &#FFFFFF{player}'
+    - '&7'
+    - '&#FFFFFFGems: &#b347ff{shards}'
+    - '&#FFFFFFKills: &#FF5555{kills}'
+    - '&#FFFFFFDeaths: &#AAAAAA{deaths}'
+    - '&#FFFFFFK/D: &#FFD700{kd}'
+    - '&#FFFFFFPlaytime: &#55AAFF{playtime}'
+    - '&7'
+    - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to message'
+
+click-command: '/msg {player} '

@@ -1,11 +1,15 @@
-# RarUtils — /leaderboards top players GUI
+# RarUtils — /leaderboards and /lb
 
 prefix: '&#FFD700&lLEADERBOARDS &#888888▶'
-sort-accent: '&#55AAFF'
+
+rank-announcements:
+  enabled: false
+  track-top: 5
+  # Only rank improvements are announced (e.g. #3 -> #1). Demotions are silent.
 
 sounds:
   ui-click:
-    sound: BLOCK_WOODEN_BUTTON_CLICK_OFF
+    sound: UI_BUTTON_CLICK
     volume: 0.8
     pitch: 0.9
   page-turn:
@@ -17,10 +21,49 @@ messages:
   player-only:
     delivery: CHAT
     message: '{prefix} &#FF5555Only players can use this command.'
+  promoted:
+    delivery: CHAT
+    message: '{prefix} &#FFD700▲ &#FFFFFF{player} &#AAAAAAis now &#FFD700{new_rank} &#AAAAAAon the &#FF9500{category} &#AAAAAAleaderboard'
+  entered-top:
+    delivery: CHAT
+    message: '{prefix} &#FFD700★ &#FFFFFF{player} &#AAAAAAis now &#FFD700{new_rank} &#AAAAAAon the &#FF9500{category} &#AAAAAAleaderboard'
 
 gui:
-  title: '&8{category} &7({page}/{pages})'
-  refresh-slot: 4
-  sort-slot: 49
-  prev-slot: 48
-  next-slot: 50
+  filler: GRAY_STAINED_GLASS_PANE
+  main-title: Leaderboards
+  category-title: '{category} ( Page {page} )'
+  category:
+    player-slot: 48
+    refresh-slot: 49
+    search-slot: 50
+    prev-slot: 45
+    next-slot: 53
+    content-slots:
+      - 10
+      - 11
+      - 12
+      - 13
+      - 14
+      - 15
+      - 16
+      - 19
+      - 20
+      - 21
+      - 22
+      - 23
+      - 24
+      - 25
+      - 28
+      - 29
+      - 30
+      - 31
+      - 32
+      - 33
+      - 34
+      - 37
+      - 38
+      - 39
+      - 40
+      - 41
+      - 42
+      - 43

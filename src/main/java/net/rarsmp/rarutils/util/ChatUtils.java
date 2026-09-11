@@ -7,7 +7,7 @@ import java.util.List;
 
 public final class ChatUtils {
 
-    private static final String GENERIC_ERROR_PREFIX = "&#E22F2F&lERROR &#888888▶ &r";
+    private static final String GENERIC_ERROR_PREFIX = "&#E22F2F&lERROR &7▶ &r";
     private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.legacySection();
 
     private ChatUtils() {

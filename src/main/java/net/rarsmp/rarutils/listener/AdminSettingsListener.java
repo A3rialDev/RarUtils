@@ -3,7 +3,7 @@ package net.rarsmp.rarutils.listener;
 import net.rarsmp.rarutils.RarUtils;
 import net.rarsmp.rarutils.gui.SettingsGuiLayout;
 import net.rarsmp.rarutils.settings.AdminSettingsHolder;
-import net.rarsmp.rarutils.util.MessageDelivery;
+import net.rarsmp.rarutils.util.GuiUtil;
 import net.rarsmp.rarutils.util.MessageUtil;
 import net.rarsmp.rarutils.util.SoundUtil;
 import org.bukkit.configuration.ConfigurationSection;
@@ -36,9 +36,9 @@ public final class AdminSettingsListener implements Listener {
 
         FileConfiguration config = plugin.getAdminSettingsConfig();
         int slot = event.getSlot();
-        int previousSlot = controlSlot(config, "previous-page", 45);
-        int infoSlot = controlSlot(config, "information", 49);
-        int nextSlot = controlSlot(config, "next-page", 53);
+        int previousSlot = controlSlot(config, "previous-page", 30);
+        int infoSlot = controlSlot(config, "information", 31);
+        int nextSlot = controlSlot(config, "next-page", 32);
 
         String settingKey = plugin.getAdminSettingsGuiService().settingKeyForSlot(holder.page(), slot);
 
@@ -46,7 +46,23 @@ public final class AdminSettingsListener implements Listener {
             return;
         }
 
+        if (slot == net.rarsmp.rarutils.gui.AdminSettingsGuiService.NPC_COUNT_SLOT
+                && plugin.getSpoofPlayerService() != null) {
+            SoundUtil.play(player, config, "ui-click");
+            int step = event.isShiftClick() ? 25 : 5;
+            if (event.isRightClick()) {
+                step = -step;
+            }
+            var spoof = plugin.getSpoofPlayerService();
+            spoof.setNpcMax(spoof.getNpcMax() + step);
+            reopen(player, holder, holder.page());
+            return;
+        }
+
         if (slot != previousSlot && slot != nextSlot && settingKey == null) {
+            return;
+        }
+        if (!GuiUtil.hasTopInventoryItem(event)) {
             return;
         }
 
@@ -54,37 +70,34 @@ public final class AdminSettingsListener implements Listener {
 
         if (slot == previousSlot && holder.page() > 0) {
             SoundUtil.play(player, config, "page-turn");
-            plugin.getAdminSettingsGuiService().open(player, holder.page() - 1);
+            reopen(player, holder, holder.page() - 1);
             return;
         }
         if (slot == nextSlot && hasNextPage(holder)) {
             SoundUtil.play(player, config, "page-turn");
-            plugin.getAdminSettingsGuiService().open(player, holder.page() + 1);
+            reopen(player, holder, holder.page() + 1);
             return;
         }
-        if (settingKey != null && SettingsGuiLayout.isStatusSlot(config, holder.page(), slot)) {
-            toggleSetting(player, settingKey, holder.page());
+        if (settingKey != null) {
+            toggleSetting(player, holder, settingKey, holder.page());
         }
     }
 
-    private void toggleSetting(Player player, String settingKey, int page) {
-        FileConfiguration config = plugin.getAdminSettingsConfig();
-        boolean enabled = plugin.getAdminSettingsService().toggle(player, settingKey);
-        String messageKey = enabled ? settingKey + "-enabled" : settingKey + "-disabled";
-        sendToggleMessage(player, config, messageKey);
-        plugin.getAdminSettingsGuiService().open(player, page);
+    private void reopen(Player player, AdminSettingsHolder holder, int page) {
+        plugin.getAdminSettingsGuiService().open(
+                player,
+                holder.editingOther() ? holder.resolveTarget(player) : null,
+                holder.editingOther() ? holder.resolveTargetName(player) : null,
+                page);
     }
 
-    private void sendToggleMessage(Player player, FileConfiguration config, String messageKey) {
-        ConfigurationSection messageSection = config.getConfigurationSection("messages." + messageKey);
-        String prefix = config.getString("prefix", "&#FF0000&lADMIN &#888888▶");
-        String body = messageSection != null
-                ? messageSection.getString("message", "{prefix} &fSetting updated.")
-                : "{prefix} &fSetting updated.";
-        MessageDelivery delivery = messageSection != null
-                ? MessageDelivery.fromConfig(messageSection.getString("delivery", "ACTIONBAR"))
-                : MessageDelivery.ACTIONBAR;
-        MessageUtil.sendPrefixed(player, prefix, body, delivery);
+    private void toggleSetting(Player player, AdminSettingsHolder holder, String settingKey, int page) {
+        FileConfiguration config = plugin.getAdminSettingsConfig();
+        boolean enabled = plugin.getAdminSettingsService().toggle(holder.resolveTarget(player), settingKey);
+        String messageKey = enabled ? settingKey + "-enabled" : settingKey + "-disabled";
+        MessageUtil.sendSettingToggle(player, config.getString("prefix", "&#FF0000&lADMIN &#888888▶"),
+                enabled, config, messageKey);
+        reopen(player, holder, page);
     }
 
     private boolean hasNextPage(AdminSettingsHolder holder) {

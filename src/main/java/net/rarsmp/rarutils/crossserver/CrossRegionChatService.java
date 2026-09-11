@@ -160,6 +160,9 @@ public final class CrossRegionChatService {
             if (plugin.getPlayerSettingsService().isEnabled(viewer, "hide-chat")) {
                 continue;
             }
+            if (plugin.getChatPauseService() != null && plugin.getChatPauseService().isPaused(viewer)) {
+                continue;
+            }
             if (!canSeeMessage(viewer, messageRegion, localRegion)) {
                 continue;
             }

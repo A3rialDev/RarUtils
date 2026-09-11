@@ -1,10 +1,11 @@
 package net.rarsmp.rarutils.punish;
 
 import net.rarsmp.rarutils.RarUtils;
-import net.rarsmp.rarutils.util.ChatUtils;
+import net.rarsmp.rarutils.util.TextUtil;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -12,183 +13,174 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.SkullMeta;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 
-/**
- * 27-slot history GUI for a single player's bans or mutes.
- *
- * Layout:
- *   Row 0 (0-8)  : top border
- *   Row 1        : 7 content slots (10-16 pattern adapted to 27 layout)
- *   Row 2 (18-26): prev(18) / return(22) / next(26)
- */
 public class BanHistoryGUI {
 
-    public static final int ENTRIES_PER_PAGE = 45; // 54 slots - 9 navigation slots
-
-    // Fill slots 0-44 (all except bottom row)
-    public static final int[] CONTENT_SLOTS;
-    static {
-        CONTENT_SLOTS = new int[ENTRIES_PER_PAGE];
-        for (int i = 0; i < ENTRIES_PER_PAGE; i++) {
-            CONTENT_SLOTS[i] = i;
-        }
-    }
-
-    public static final int SLOT_PREV  = 18;
-    public static final int SLOT_CLOSE = 22;
-    public static final int SLOT_NEXT  = 26;
-
-    // ---- Open ----
+    public static final int ENTRIES_PER_PAGE = PunishGuiUtil.ENTRIES_PER_PAGE;
+    public static final int[] CONTENT_SLOTS = PunishGuiUtil.CONTENT_SLOTS;
+    public static final int SLOT_PREV = PunishGuiUtil.SLOT_PREV;
+    public static final int SLOT_SEARCH = PunishGuiUtil.SLOT_SEARCH;
+    public static final int SLOT_REFRESH = PunishGuiUtil.SLOT_REFRESH;
+    public static final int SLOT_SORT = PunishGuiUtil.SLOT_SORT;
+    public static final int SLOT_NEXT = PunishGuiUtil.SLOT_NEXT;
 
     public static void open(Player player, RarUtils plugin, BanHistoryHolder state) {
-        List<Punishment> entries = plugin.getPunishmentManager()
-                .getForPlayer(state.playerUuid)
-                .stream()
-                .filter(p -> p.getType() == state.type)
-                .collect(Collectors.toList());
+        List<Punishment> entries = sortedEntries(plugin, state);
 
         int totalPages = Math.max(1, (int) Math.ceil((double) entries.size() / ENTRIES_PER_PAGE));
-        if (state.page >= totalPages) state.page = totalPages - 1;
-
-        // Add page info to title
-        String typeName = state.type == PunishType.BAN ? "Ban History" : "Mute History";
-        String titleText = "&7" + typeName + " - Page " + (state.page + 1) + "/" + totalPages;
-        
-        String titleKey = state.type == PunishType.BAN
-                ? "gui.ban-history-title"
-                : "gui.mute-history-title";
-        Component title = plugin.getPunishMessageService()
-                .getComponent(titleKey, "player", state.playerName, "page", (state.page + 1) + "/" + totalPages);
-        if (title == null) {
-            title = net.kyori.adventure.text.Component.text(titleText);
+        if (state.page >= totalPages) {
+            state.page = totalPages - 1;
         }
 
+        String titleKey = switch (state.type) {
+            case BAN -> "gui.ban-history-title";
+            case MUTE -> "gui.mute-history-title";
+            case WARN -> "gui.warn-history-title";
+            default -> "gui.ban-history-title";
+        };
+        String configured = plugin.getPunishMessageService().get(titleKey,
+                "player", state.playerName, "page", (state.page + 1) + "/" + totalPages);
+        Component title = TextUtil.parseGuiTitle(configured.isBlank()
+                ? historyLabel(state.type) + ": " + state.playerName + " &7(" + (state.page + 1) + "/" + totalPages + ")"
+                : configured);
+
         Inventory inv = Bukkit.createInventory(state, 54, title);
+        PunishGuiUtil.applyOutline(inv);
 
         if (entries.isEmpty()) {
-            String typeLower = state.type == PunishType.BAN ? "ban" : "mute";
-            inv.setItem(49, makeItem(Material.BARRIER, "&cNo History",
-                    "&7This player has no " + typeLower + " history."));
+            inv.setItem(22, makeItem(Material.BARRIER, "&#E22F2F&lNo History",
+                    plugin.getPunishMessageService().get(emptyKey(state.type))));
         } else {
             int start = state.page * ENTRIES_PER_PAGE;
             for (int i = 0; i < ENTRIES_PER_PAGE && (start + i) < entries.size(); i++) {
-                inv.setItem(CONTENT_SLOTS[i], buildEntry(entries.get(start + i)));
+                inv.setItem(CONTENT_SLOTS[i], buildEntry(plugin, entries.get(start + i)));
             }
         }
 
-        // Navigation at bottom corners
-        String historyType = state.type == PunishType.BAN ? "BANHISTORY" : "MUTEHISTORY";
-        
-        inv.setItem(45, makeItem(Material.ARROW,
-                state.page > 0 ? "&fPrevious" : "&8Previous",
-                state.page > 0 ? "&7Go to previous page" : "&8Already on first page"));
-        
-        inv.setItem(49, makeItem(Material.EMERALD, "&#E22F2F&lRefresh",
-                "&7Refresh " + historyType.toLowerCase() + " list",
-                "",
-                "&8&l" + historyType));
-        
-        inv.setItem(53, makeItem(Material.ARROW,
-                state.page + 1 < totalPages ? "&fNext" : "&8Next",
-                state.page + 1 < totalPages ? "&7Go to next page" : "&8Already on last page"));
+        FileConfiguration messages = plugin.getPunishMessageService().config();
+        String accent = PunishGuiUtil.accentTag(messages);
+
+        inv.setItem(SLOT_PREV, PunishGuiUtil.arrow(accent, false, state.page > 0));
+        inv.setItem(SLOT_NEXT, PunishGuiUtil.arrow(accent, true, state.page + 1 < totalPages));
+        inv.setItem(SLOT_REFRESH, PunishGuiUtil.refresh(accent));
+        inv.setItem(SLOT_SORT, PunishGuiUtil.historySort(accent, state.sort));
+        inv.setItem(SLOT_SEARCH, PunishGuiUtil.search(accent, "History",
+                state.search, false));
 
         player.openInventory(inv);
     }
 
-    // ---- Entry item ----
+    private static List<Punishment> sortedEntries(RarUtils plugin, BanHistoryHolder state) {
+        String query = state.search == null ? "" : state.search.trim().toLowerCase(Locale.ROOT);
+        List<Punishment> entries = plugin.getPunishmentManager()
+                .getForPlayer(state.playerUuid)
+                .stream()
+                .filter(p -> p.getType() == state.type)
+                .filter(p -> query.isEmpty()
+                        || p.getId().toLowerCase(Locale.ROOT).contains(query)
+                        || p.getReason().toLowerCase(Locale.ROOT).contains(query)
+                        || p.getStaffName().toLowerCase(Locale.ROOT).contains(query))
+                .collect(Collectors.toList());
 
-    public static ItemStack buildEntry(Punishment p) {
-        Material mat = entryMaterial(p);
+        Comparator<Punishment> comparator = switch (state.sort) {
+            case OLDEST -> Comparator.comparingLong(Punishment::getIssuedAt);
+            case ACTIVE_FIRST -> Comparator
+                    .comparing((Punishment p) -> !(p.isActive() && !p.isExpired()))
+                    .thenComparing(Comparator.comparingLong(Punishment::getIssuedAt).reversed());
+            case NEWEST -> Comparator.comparingLong(Punishment::getIssuedAt).reversed();
+        };
+        entries.sort(comparator);
+        return entries;
+    }
 
-        String status  = (p.isActive() && !p.isExpired()) ? "&aActive" : "&8Inactive";
+    public static ItemStack buildEntry(RarUtils plugin, Punishment p) {
+        String status = (p.isActive() && !p.isExpired()) ? "&#55FF55Active" : "&7Inactive";
         String expires;
         if (p.isPermanent()) {
-            expires = "&cPermanent";
+            expires = "&#FF5555Permanent";
         } else if (p.isExpired()) {
-            expires = "&8Expired";
+            expires = "&7Expired";
         } else {
             expires = "&f" + Punishment.formatDuration(p.getRemainingMs());
         }
 
+        List<String> lore = buildEntryLore(plugin, p, expires, status);
+
         ItemStack head = new ItemStack(Material.PLAYER_HEAD);
         SkullMeta meta = (SkullMeta) head.getItemMeta();
-        meta.setOwningPlayer(Bukkit.getOfflinePlayer(p.getPlayerUuid()));
-        meta.displayName(ChatUtils.colorizeGuiItemName(
-                p.getType().getColor() + "&l" + p.getType().name() + " &8| &f" + p.getPlayerName()));
-        meta.lore(ChatUtils.colorizeList(List.of(
-                "&7Reason:  &f" + p.getReason(),
-                "&7Staff:   &f" + p.getStaffName(),
-                "&7Date:    &f" + p.getFormattedIssuedAt(),
-                "&7Expires: " + expires,
-                "&7ID:      &b" + p.getId(),
-                "",
-                "&7Status:  " + status,
-                "",
-                "&7Left-click to view details"
-        )));
-        head.setItemMeta(meta);
+        if (meta != null) {
+            meta.setOwningPlayer(Bukkit.getOfflinePlayer(p.getPlayerUuid()));
+            meta.displayName(TextUtil.parseGuiItemName(
+                    PunishGuiUtil.accentTag(plugin.getPunishMessageService().config()) + "&l"
+                            + p.getType().getDisplay() + " &8| &f" + p.getPlayerName()));
+            meta.lore(TextUtil.parseGuiLoreList(lore));
+            head.setItemMeta(meta);
+        }
         return head;
     }
 
-    private static ItemStack makeEntryFallback(Punishment p, Material mat, String status, String expires) {
-        return makeItem(mat,
-                p.getType().getColor() + "&l" + p.getType().name() + " &8| &f" + p.getPlayerName(),
-                "&7Reason:  &f" + p.getReason(),
-                "&7Staff:   &f" + p.getStaffName(),
-                "&7Date:    &f" + p.getFormattedIssuedAt(),
-                "&7Expires: " + expires,
-                "&7ID:      &b" + p.getId(),
-                "",
-                "&7Status:  " + status,
-                "",
-                "&7Left-click to view details");
+    private static List<String> buildEntryLore(RarUtils plugin, Punishment p, String expires, String status) {
+        FileConfiguration config = plugin.getPunishMessageService().config();
+        String accent = PunishGuiUtil.accentTag(config);
+        List<String> template = config.getStringList("gui.history.entry-lore");
+        if (template.isEmpty()) {
+            template = List.of(
+                    "&8{type}",
+                    "&7",
+                    accent + "Information:",
+                    "&fReason: &7{reason}",
+                    "&fStaff: &7{staff}",
+                    "&7",
+                    accent + "▶ &fDate: &7{date}",
+                    accent + "▶ &fExpires: {expires}",
+                    accent + "▶ &fStatus: {status}",
+                    "&7",
+                    accent + "▶ &fID: " + accent + "{id}",
+                    "&7"
+            );
+        }
+        List<String> lore = new ArrayList<>(template.size() + 1);
+        for (String line : template) {
+            lore.add(line
+                    .replace("{type}", historyLabel(p.getType()))
+                    .replace("{reason}", p.getReason())
+                    .replace("{staff}", p.getStaffName())
+                    .replace("{date}", p.getFormattedIssuedAt())
+                    .replace("{expires}", expires)
+                    .replace("{id}", p.getId())
+                    .replace("{status}", status));
+        }
+        lore.add(TextUtil.guiClickLine("to view details"));
+        return lore;
     }
 
-    private static Material entryMaterial(Punishment p) {
-        if (!p.isActive() || p.isExpired()) return Material.GRAY_WOOL;
-        return switch (p.getType()) {
-            case BAN       -> Material.RED_WOOL;
-            case MUTE      -> Material.ORANGE_WOOL;
-            case KICK      -> Material.YELLOW_WOOL;
-            case WARN      -> Material.LIME_WOOL;
-            case BLACKLIST -> Material.BLACK_WOOL;
+    private static String emptyKey(PunishType type) {
+        return switch (type) {
+            case BAN -> "gui.history.empty.ban";
+            case MUTE -> "gui.history.empty.mute";
+            case WARN -> "gui.history.empty.warn";
+            default -> "gui.history.empty.ban";
         };
     }
 
-    // ---- Helpers ----
+    private static String historyLabel(PunishType type) {
+        return switch (type) {
+            case BAN -> "Ban History";
+            case MUTE -> "Mute History";
+            case WARN -> "Warn History";
+            default -> type.getDisplay() + " History";
+        };
+    }
 
     public static ItemStack makeItem(Material mat, String name, String... lore) {
-        ItemStack item = new ItemStack(mat);
-        ItemMeta meta  = item.getItemMeta();
-        meta.displayName(ChatUtils.colorizeGuiItemName(name));
-        if (lore.length > 0) {
-            List<Component> comps = new ArrayList<>();
-            for (String line : lore) comps.add(ChatUtils.colorize(line));
-            meta.lore(comps);
-        }
-        item.setItemMeta(meta);
-        return item;
+        return PunishGuiUtil.navItem(mat, name, lore.length == 0 ? List.of() : java.util.Arrays.asList(lore));
     }
 
-    private static void fillBorder(Inventory inv, ItemStack glass) {
-        for (int i = 0; i < 9; i++) inv.setItem(i, glass);
-        for (int i = 18; i < 27; i++) inv.setItem(i, glass);
-        inv.setItem(9, glass);
-        inv.setItem(17, glass);
-    }
-
-    private static void placeNavigation(Inventory inv, int page, int totalPages) {
-        inv.setItem(SLOT_PREV, makeItem(Material.ARROW,
-                page > 0 ? "&f◀ Back Page" : "&8◀ Back Page",
-                page > 0 ? "&7Go to page &f" + page : "&8Already on first page"));
-
-        inv.setItem(SLOT_CLOSE, makeItem(Material.SKULL_BANNER_PATTERN, "&#FF0000&lClose",
-                "&7Back to previous menu"));
-
-        inv.setItem(SLOT_NEXT, makeItem(Material.ARROW,
-                page + 1 < totalPages ? "&fNext Page ▶" : "&8Next Page ▶",
-                page + 1 < totalPages ? "&7Go to page &f" + (page + 2) : "&8Already on last page"));
+    public static ItemStack makeItem(Material mat, String name, List<String> lore) {
+        return PunishGuiUtil.navItem(mat, name, lore);
     }
 }

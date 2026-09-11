@@ -1,0 +1,24 @@
+# RarUtils — store purchase announcements (Tebex / console)
+# Add this as a Tebex global command:
+#   storepurchase {name} {price} {packageName}
+# Or run from console: /storepurchase <player> <amount> [package]
+
+enabled: true
+minimum-amount: 20.0
+currency-symbol: '$'
+
+prefix: '&#69FF47&lSTORE &#888888▶'
+accent: '&#69FF47'
+
+sounds:
+  volume: 1.0
+  pitch: 1.0
+  announce: ENTITY_PLAYER_LEVELUP
+
+messages:
+  broadcast:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{name} {accent}just purchased &#FFFFFF{amount} {accent}from the store for &#FFFFFF{package}{accent}!'
+  broadcast-large:
+    delivery: CHAT
+    message: '{prefix} &#FFFFFF{name} {accent}just spent &#FFFFFF{amount} {accent}on &#FFFFFF{package}{accent}! &#FFFFFFThank you for supporting RARSMP!'

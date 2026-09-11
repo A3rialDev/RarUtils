@@ -11,6 +11,9 @@ public final class BanScreen {
         String expires = p.isPermanent()
                 ? plugin.getPunishMessageService().get("duration.permanent")
                 : Punishment.formatDuration(Math.max(0, p.getExpiresAt() - System.currentTimeMillis()));
+        String banStateLine = p.isPermanent()
+                ? "You are banned"
+                : "You are temporarily banned";
 
         String linesPath = p.getType() == PunishType.BLACKLIST
                 ? "blacklist-screen.lines"
@@ -22,6 +25,7 @@ public final class BanScreen {
                 "date",    p.getFormattedIssuedAt(),
                 "reason",  p.getReason(),
                 "expires", expires,
+                "ban_state_line", banStateLine,
                 "id",      p.getId(),
                 "server",  plugin.getServer().getName()
         );

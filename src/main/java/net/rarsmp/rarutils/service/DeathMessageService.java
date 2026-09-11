@@ -39,9 +39,12 @@ public final class DeathMessageService {
 
         String playerName = player.getName();
         CauseDetails details = resolveCause(event, player);
-        String template = config.getString("death-message",
-                "{prefix} &#E11B34{player} &#A0A0A0was defeated by &#69FF47{cause}");
-        String prefix = TextUtil.normalizePrefix(config.getString("prefix", "&#E11B34&lDEATH &#888888▶"));
+        String template = details.natural()
+                ? config.getString("death-message-natural",
+                        "{prefix} &#E11B34{player} &#E11B34{cause}")
+                : config.getString("death-message",
+                        "{prefix} &#E11B34{player} &#A0A0A0was defeated by &#69FF47{cause}");
+        String prefix = TextUtil.normalizePrefix(config.getString("prefix", "&#E11B34&lDEATH &#888888▶ &#E11B34☠"));
 
         String formatted = template
                 .replace("{prefix}", prefix)
@@ -60,7 +63,7 @@ public final class DeathMessageService {
         Player killer = player.getKiller();
         if (killer != null) {
             ItemStack weapon = killer.getInventory().getItemInMainHand();
-            return new CauseDetails(killer.getName(), shouldShowItem(weapon) ? weapon : null);
+            return new CauseDetails(killer.getName(), shouldShowItem(weapon) ? weapon : null, false);
         }
 
         Entity causing = event.getDamageSource().getCausingEntity();
@@ -68,24 +71,24 @@ public final class DeathMessageService {
             String name = living.customName() != null
                     ? PlainTextComponentSerializer.plainText().serialize(living.customName())
                     : formatEntityName(living);
-            return new CauseDetails(name, null);
+            return new CauseDetails(name, null, false);
         }
 
         if (causing instanceof Player other) {
             ItemStack weapon = other.getInventory().getItemInMainHand();
-            return new CauseDetails(other.getName(), shouldShowItem(weapon) ? weapon : null);
+            return new CauseDetails(other.getName(), shouldShowItem(weapon) ? weapon : null, false);
         }
 
         Entity direct = event.getDamageSource().getDirectEntity();
         if (direct instanceof Projectile projectile && projectile.getShooter() instanceof LivingEntity shooter) {
             if (shooter instanceof Player shooterPlayer) {
                 ItemStack weapon = shooterPlayer.getInventory().getItemInMainHand();
-                return new CauseDetails(shooterPlayer.getName(), shouldShowItem(weapon) ? weapon : null);
+                return new CauseDetails(shooterPlayer.getName(), shouldShowItem(weapon) ? weapon : null, false);
             }
             String name = shooter.customName() != null
                     ? PlainTextComponentSerializer.plainText().serialize(shooter.customName())
                     : formatEntityName(shooter);
-            return new CauseDetails(name, null);
+            return new CauseDetails(name, null, false);
         }
 
         Component vanilla = event.deathMessage();
@@ -99,27 +102,24 @@ public final class DeathMessageService {
                 plain = plain.substring(4).trim();
             }
             if (!plain.isBlank()) {
-                return new CauseDetails(plain, null);
+                return new CauseDetails(plain, null, true);
             }
         }
 
-        return new CauseDetails("unknown causes", null);
+        return new CauseDetails("died of unknown causes", null, true);
     }
 
     private boolean shouldShowItem(ItemStack item) {
         if (item == null || item.getType() == Material.AIR) {
             return false;
         }
-        if (item.hasItemMeta() && item.getItemMeta().hasDisplayName()) {
-            return true;
-        }
-        return item.getEnchantments().size() > 0;
+        return item.hasItemMeta() && item.getItemMeta().hasDisplayName();
     }
 
     private String formatEntityName(LivingEntity entity) {
         return entity.getType().name().toLowerCase().replace('_', ' ');
     }
 
-    private record CauseDetails(String causeText, ItemStack item) {
+    private record CauseDetails(String causeText, ItemStack item, boolean natural) {
     }
 }

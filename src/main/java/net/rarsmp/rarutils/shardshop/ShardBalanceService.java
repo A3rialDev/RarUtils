@@ -1,6 +1,7 @@
 package net.rarsmp.rarutils.shardshop;
 
 import net.rarsmp.rarutils.RarUtils;
+import net.rarsmp.rarutils.economy.EconomyService;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
@@ -49,6 +50,20 @@ public final class ShardBalanceService {
         return getBalance(player.getUniqueId());
     }
 
+    /** Compact display like economy money (e.g. 1.5k, 2.3m). */
+    public String format(long amount) {
+        return formatNumber(amount);
+    }
+
+    public String formatNumber(long amount) {
+        long value = Math.max(0L, amount);
+        EconomyService economy = plugin.getEconomyService();
+        if (economy != null) {
+            return economy.formatNumber(value);
+        }
+        return String.valueOf(value);
+    }
+
     public long addShards(UUID uuid, long amount) {
         if (amount <= 0) {
             return getBalance(uuid);
@@ -56,7 +71,20 @@ public final class ShardBalanceService {
         long updated = getBalance(uuid) + amount;
         balances.put(uuid, updated);
         saveAsync();
+        if (plugin.getLeaderboardRankAnnouncementService() != null) {
+            plugin.getLeaderboardRankAnnouncementService().scheduleRefresh();
+        }
         return updated;
+    }
+
+    public long setBalance(UUID uuid, long amount) {
+        long clamped = Math.max(0L, amount);
+        balances.put(uuid, clamped);
+        saveAsync();
+        if (plugin.getLeaderboardRankAnnouncementService() != null) {
+            plugin.getLeaderboardRankAnnouncementService().scheduleRefresh();
+        }
+        return clamped;
     }
 
     public boolean removeShards(UUID uuid, long amount) {
@@ -69,6 +97,9 @@ public final class ShardBalanceService {
         }
         balances.put(uuid, current - amount);
         saveAsync();
+        if (plugin.getLeaderboardRankAnnouncementService() != null) {
+            plugin.getLeaderboardRankAnnouncementService().scheduleRefresh();
+        }
         return true;
     }
 

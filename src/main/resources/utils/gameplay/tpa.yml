@@ -1,6 +1,6 @@
 # RarUtils — TPA requests and confirm GUIs
 
-prefix: '&#b388ff&lTPA &#888888▶'
+prefix: '&#b388ff&lTPA &7▶'
 
 sounds:
   volume: 1.0
@@ -15,13 +15,21 @@ sounds:
     pitch: 1.2
   deny:
     sound: ENTITY_VILLAGER_NO
+    pitch: 1.0
   incoming-request:
     sound: ENTITY_EXPERIENCE_ORB_PICKUP
     pitch: 1.5
-  countdown-tick: BLOCK_NOTE_BLOCK_PLING
+  countdown-tick:
+    sound: ENTITY_ENDERMAN_TELEPORT
+    volume: 1.0
+    pitch: 1.0
   teleport-success: ENTITY_ENDERMAN_TELEPORT
-  teleport-cancel: ENTITY_VILLAGER_NO
-  expire: ENTITY_VILLAGER_NO
+  teleport-cancel:
+    sound: ENTITY_VILLAGER_NO
+    pitch: 1.0
+  expire:
+    sound: ENTITY_VILLAGER_NO
+    pitch: 1.0
 
 messages:
   request-sent:
@@ -83,22 +91,25 @@ messages:
     message: '{prefix} &f{player} &cis in combat.'
   teleport-countdown:
     delivery: ACTIONBAR
-    message: '{prefix} &7Teleporting in &#b388ff{seconds}&#b388ffs'
+    message: '{prefix} &7Teleporting in &#FF8900{seconds}s'
   teleport-cancelled-movement:
     delivery: BOTH
     message: '{prefix} &cTeleport cancelled. You moved.'
   teleport-success:
     delivery: BOTH
-    message: '{prefix} &7Teleport successful.'
+    message: '{prefix} &7Teleported successfully.'
   falling:
     delivery: BOTH
     message: '{prefix} &cYou cannot teleport while falling.'
   tpauto-enabled:
     delivery: BOTH
-    message: '{prefix} &7Auto-accept TPA &aenabled&7.'
+    message: '{prefix} &aTPAUTO ON'
   tpauto-disabled:
     delivery: BOTH
-    message: '{prefix} &7Auto-accept TPA &cdisabled&7.'
+    message: '{prefix} &#888888TPAUTO OFF'
+  tpauto-actionbar:
+    delivery: ACTIONBAR
+    message: '&aTPAUTO enabled'
   player-only:
     delivery: CHAT
     message: '{prefix} &cOnly players can use this command.'
@@ -125,6 +136,7 @@ teleport:
   countdown: 5
   request-expire-seconds: 60
   send-cooldown-seconds: 10
+  tpauto-actionbar-interval-ticks: 40
 
 gui:
   confirm-send:
@@ -144,14 +156,14 @@ gui:
     confirm-button:
       slot: 16
       material: LIME_STAINED_GLASS_PANE
-      display-name: '&#55FF55&lConfirm'
+      display-name: '&#b5ff00&lConfirm'
       lore:
         - '&8TPA Request'
         - '&7'
-        - '&#55FF55Information:'
+        - '&#b5ff00Information:'
         - '&#EFEF22&#FFFFFFSend a teleport request.'
         - '&7'
-        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to confirm'
+        - '&#b5ff00▶ &#b5ff00&l&nCLICK&r &#b5ff00to confirm'
     location-item:
       slot: 12
       display-name: '&#b388ff&lLocation'
@@ -194,14 +206,14 @@ gui:
     confirm-button:
       slot: 16
       material: LIME_STAINED_GLASS_PANE
-      display-name: '&#55FF55&lAccept'
+      display-name: '&#b5ff00&lAccept'
       lore:
         - '&8TPA Request'
         - '&7'
-        - '&#55FF55Information:'
+        - '&#b5ff00Information:'
         - '&#EFEF22&#FFFFFFAccept and start teleport.'
         - '&7'
-        - '&#FFFF00▶ &#FFFF00&l&nCLICK&r &#FFFF00to accept'
+        - '&#b5ff00▶ &#b5ff00&l&nCLICK&r &#b5ff00to accept'
     location-item:
       slot: 12
       display-name: '&#b388ff&lLocation'
