@@ -40,13 +40,18 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class SpoofPlayerService implements Listener {
 
     /** rank key -> chat/tab prefix, weighted so most bots are plain members. */
-    private record RankChoice(String key, String prefix, int weight) {
+    private record RankChoice(String key, int weight) {
     }
 
+    private final RosterRanks rosterRanks = new RosterRanks();
     private static final List<RankChoice> RANKS = List.of(
-            new RankChoice("default", "&#A2A8B4&lMEMBER &7", 87),
-            new RankChoice("donut+", "&#FF9500&lRAR+ &#FF9500", 10),
-            new RankChoice("media", "&#F73F9B&lMEDIA &#F73F9B", 3));
+            new RankChoice("default", 78),
+            new RankChoice("supreme", 6),
+            new RankChoice("elite", 5),
+            new RankChoice("titan", 4),
+            new RankChoice("rar", 3),
+            new RankChoice("rarplus", 3),
+            new RankChoice("patron", 1));
 
     public record SpoofPlayer(UUID uuid, String name, String rankKey, String prefix, int ping,
                               String skinValue, String skinSignature) {
@@ -109,6 +114,8 @@ public final class SpoofPlayerService implements Listener {
         load();
         // Fetch real skins off-thread, then give every bot a real skin and re-send the tab entries.
         skinPool.load(this::backfillSkins);
+        plugin.getLogger().info("[Spoof] Manual roster only. Starting empty.");
+        Bukkit.getScheduler().runTaskTimer(plugin, () -> rosterRanks.refresh(!spoofed.isEmpty()), 20L, 40L);
     }
 
     /** Assigns a real skin to every bot that lacks one, then refreshes their tab entries. */
@@ -389,7 +396,7 @@ public final class SpoofPlayerService implements Listener {
             taken.add(name.toLowerCase(Locale.ROOT));
             RankChoice rank = pickRank();
             SpoofSkinPool.Skin skin = skinPool.random();
-            SpoofPlayer bot = new SpoofPlayer(UUID.randomUUID(), name, rank.key(), rank.prefix(),
+            SpoofPlayer bot = new SpoofPlayer(UUID.randomUUID(), name, rank.key(), RosterRanks.prefix(rank.key()),
                     ThreadLocalRandom.current().nextInt(18, 120),
                     skin != null ? skin.value() : null, skin != null ? skin.signature() : null);
             spoofed.put(bot.uuid(), bot);
@@ -444,6 +451,7 @@ public final class SpoofPlayerService implements Listener {
     }
 
     public int clear() {
+        rosterRanks.refresh(false);
         int removed = spoofed.size();
         if (removed > 0) {
             npcs.despawnAll();
@@ -456,6 +464,7 @@ public final class SpoofPlayerService implements Listener {
     }
 
     public void shutdown() {
+        rosterRanks.refresh(false);
         if (chatTask != null) {
             chatTask.cancel();
             chatTask = null;
@@ -537,13 +546,15 @@ public final class SpoofPlayerService implements Listener {
             profile.getTextureProperties().add(
                     new TextureProperty("textures", bot.skinValue(), bot.skinSignature()));
         }
-        return new WrapperPlayServerPlayerInfoUpdate.PlayerInfo(
+        var entry = new WrapperPlayServerPlayerInfoUpdate.PlayerInfo(
                 profile,
                 true,
                 bot.ping(),
                 GameMode.SURVIVAL,
                 displayName,
                 null);
+        entry.setListOrder(RosterRanks.order(bot.rankKey()));
+        return entry;
     }
 
     private WrapperPlayServerPlayerInfoUpdate addWrapper(List<WrapperPlayServerPlayerInfoUpdate.PlayerInfo> entries) {
@@ -552,7 +563,7 @@ public final class SpoofPlayerService implements Listener {
                 WrapperPlayServerPlayerInfoUpdate.Action.UPDATE_LISTED,
                 WrapperPlayServerPlayerInfoUpdate.Action.UPDATE_GAME_MODE,
                 WrapperPlayServerPlayerInfoUpdate.Action.UPDATE_LATENCY,
-                WrapperPlayServerPlayerInfoUpdate.Action.UPDATE_DISPLAY_NAME),
+                WrapperPlayServerPlayerInfoUpdate.Action.UPDATE_DISPLAY_NAME, WrapperPlayServerPlayerInfoUpdate.Action.UPDATE_LIST_ORDER),
                 entries);
     }
 
@@ -640,38 +651,7 @@ public final class SpoofPlayerService implements Listener {
             visibility = visible ? Visibility.HIGH : Visibility.MEDIUM;
         }
         dynamicPopulation = data.getBoolean("settings.dynamic-population", true);
-        for (String entry : data.getStringList("players")) {
-            String[] parts = entry.split("\\|", -1);
-            if (parts.length < 3) {
-                continue;
-            }
-            String rankKey = parts[2];
-            String prefix = RANKS.stream()
-                    .filter(rank -> rank.key().equals(rankKey))
-                    .map(RankChoice::prefix)
-                    .findFirst()
-                    .orElse(RANKS.get(0).prefix());
-            try {
-                UUID uuid = UUID.fromString(parts[0]);
-                String skinValue = parts.length > 3 && !parts[3].isBlank() ? parts[3] : null;
-                String skinSignature = parts.length > 4 && !parts[4].isBlank() ? parts[4] : null;
-                spoofed.put(uuid, new SpoofPlayer(uuid, parts[1], rankKey, prefix,
-                        ThreadLocalRandom.current().nextInt(18, 120), skinValue, skinSignature));
-            } catch (IllegalArgumentException ignored) {
-            }
-        }
-        if (!spoofed.isEmpty()) {
-            // delay first display until packetevents + players are ready
-            Bukkit.getScheduler().runTaskLater(plugin, () -> {
-                adjustPopulation(Integer.MAX_VALUE);
-                ensureChatTask();
-                ensurePopulationTask();
-                if (visible && isSupported()) {
-                    npcs.spawnAll(list(), npcMax(), 0.55);
-                    ensureChurnTask();
-                }
-            }, 60L);
-        }
+        // Load preferences, never previous players.
     }
 
     private void save() {
@@ -682,13 +662,7 @@ public final class SpoofPlayerService implements Listener {
         data.set("settings.visible", visible);
         data.set("settings.visibility-level", visibility.name());
         data.set("settings.dynamic-population", dynamicPopulation);
-        List<String> entries = new ArrayList<>(spoofed.size());
-        for (SpoofPlayer bot : spoofed.values()) {
-            entries.add(bot.uuid() + "|" + bot.name() + "|" + bot.rankKey() + "|"
-                    + (bot.skinValue() == null ? "" : bot.skinValue()) + "|"
-                    + (bot.skinSignature() == null ? "" : bot.skinSignature()));
-        }
-        data.set("players", entries);
+        data.set("players", List.of());
         File file = dataFile();
         File parent = file.getParentFile();
         if (parent != null && !parent.exists()) {
