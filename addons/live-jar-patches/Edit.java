@@ -232,7 +232,7 @@ public class Edit {
             byte[] out = CF.transformClass(CF.parse(Files.readAllBytes(dir.resolve("EventManager.class"))), (cb, ce) -> {
                 if (!(ce instanceof MethodModel mm)) { cb.with(ce); return; }
                 String name = mm.methodName().stringValue();
-                if (!List.of("currentIsland", "second", "announceStart").contains(name)) { cb.with(ce); return; }
+                if (!List.of("currentIsland", "second", "announceStart", "start").contains(name)) { cb.with(ce); return; }
                 cb.transformMethod(mm, MethodTransform.transformingCode(new CodeTransform() {
                     public void atStart(CodeBuilder c) {
                         if (!name.equals("currentIsland")) return;
@@ -244,6 +244,7 @@ public class Edit {
                     }
                     public void accept(CodeBuilder c, CodeElement el) {
                         if (el instanceof java.lang.classfile.instruction.InvokeInstruction i && i.name().equalsString("soundAll")) {
+                            if (name.equals("start")) { c.pop().pop().pop().pop(); System.out.println("start roar moved"); return; }
                             if (name.equals("second")) { n[1]++; c.pop().pop().pop().pop(); return; }
                             if (name.equals("announceStart")) {
                                 n[2]++;

@@ -19,3 +19,5 @@ Tool: `Edit.java <unpacked jar dir>` with `ModeNames.java` compiled into the sam
 - countdowns read 2s, 3m, 1h 5m, with no map name after them
 - "(gamemode) starts in" instead of "Event starts in"; the 5..1 title is one blue, not bold, and the action bar hides meanwhile
 - `»` replaced by `➠`
+
+`Proxy.java` + `Quiet.java` patch `RarEventsProxy-1.0.0.jar` on the proxy: no network action bar for players on Events, blue instead of orange/yellow.

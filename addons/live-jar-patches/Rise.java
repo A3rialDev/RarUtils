@@ -104,6 +104,7 @@ public final class Rise extends BukkitRunnable implements Listener {
             player.setInvulnerable(true);
             player.setAllowFlight(true);
             player.setFlying(true);
+            player.playSound(player, Sound.ENTITY_MINECART_RIDING, 1f, 1f); // the lift
         }
     }
 
@@ -140,6 +141,9 @@ public final class Rise extends BukkitRunnable implements Listener {
                 } else title(player, "&#FF4040Fight", "&fLast one standing wins", 1500);
             }
         }
+        if (tick == TICKS) // the roar belongs to "Fight", not to the arrival
+            for (Player player : Bukkit.getOnlinePlayers())
+                player.playSound(player.getLocation(), Sound.ENTITY_ENDER_DRAGON_GROWL, 0.6f, 1.2f);
         if (tick++ >= TICKS) finish(true);
     }
 
@@ -162,6 +166,7 @@ public final class Rise extends BukkitRunnable implements Listener {
         player.setAllowFlight(false);
         player.setFallDistance(0f);
         player.setInvulnerable(false);
+        player.stopSound(Sound.ENTITY_MINECART_RIDING);
     }
 
     /** Puts everyone on top, fills the shafts back in and stops. */
