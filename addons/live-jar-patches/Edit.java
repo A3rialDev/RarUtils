@@ -57,6 +57,18 @@ public class Edit {
         if (silenced[0] != 1) throw new IllegalStateException("start message not found " + silenced[0]);
         Files.write(dir.resolve("EventManager.class"), em);
 
+        int[] described = {0};
+        code(dir.resolve("Menus.class"), "describeMode", (mb, me) -> {
+            described[0]++;
+            mb.transformCode((CodeModel) me, new CodeTransform() {
+                public void atStart(CodeBuilder c) {
+                    c.aload(1).invokestatic(ClassDesc.ofInternalName(PKG + "ModeNames"), "oldId", MethodTypeDesc.of(string, string)).astore(1);
+                }
+                public void accept(CodeBuilder c, CodeElement el) { c.with(el); }
+            });
+        });
+        if (described[0] != 1) throw new IllegalStateException("describeMode");
+
         // 3. text constants
         Map<String, Integer> count = new TreeMap<>();
         try (var files = Files.list(dir)) {
@@ -147,7 +159,8 @@ public class Edit {
                             if (timer && recipe.contains("Starts in")) {
                                 n[4]++;
                                 c.aload(0).getfield(evm, "kitName", string)
-                                        .invokestatic(mn, "bar", MethodTypeDesc.of(string, string, string, string));
+                                        .aload(0).getfield(evm, "countdownTask", ClassDesc.of("org.bukkit.scheduler.BukkitTask"))
+                                        .invokestatic(mn, "bar", MethodTypeDesc.of(string, string, string, string, ConstantDescs.CD_Object));
                                 return;
                             }
                         }
@@ -160,7 +173,42 @@ public class Edit {
             if (n[0] != 1 || n[1] != 4 || n[2] != 2 || n[3] != 1 || n[4] != 1) throw new IllegalStateException("titles");
         }
 
+        // 7. Events is blue: no orange, arrows instead of triangles
+        int[] recoloured = {0};
+        try (var files = Files.list(dir)) {
+            for (Path f : files.filter(p -> p.toString().endsWith(".class")).toList()) Files.write(f, blue(Files.readAllBytes(f), recoloured));
+        }
+        System.out.println("recoloured " + recoloured[0]);
         System.out.println(count);
+    }
+
+    static byte[] blue(byte[] in, int[] changed) throws IOException {
+        var data = new DataInputStream(new ByteArrayInputStream(in));
+        var bytes = new ByteArrayOutputStream();
+        var out = new DataOutputStream(bytes);
+        out.writeInt(data.readInt());
+        out.writeInt(data.readInt());
+        int size = data.readUnsignedShort();
+        out.writeShort(size);
+        for (int i = 1; i < size; i++) {
+            int tag = data.readUnsignedByte();
+            out.writeByte(tag);
+            if (tag == 1) {
+                String s = data.readUTF();
+                String t = s.replace("&#888888\u25b7", "&8\u27a0").replace("\u25b7", "\u27a0").replace("\u25b6", "\u27a0")
+                        .replace("&#FF9500", "&#33A7FF").replace("&#FFB020", "&#33A7FF");
+                if (t.contains("Event ready") || t.contains("Starting in") || t.contains("starts in") || t.contains("(kit: "))
+                    t = t.replace("&#9BFF00", "&#33A7FF");
+                if (!t.equals(s)) changed[0]++;
+                out.writeUTF(t);
+            } else {
+                int n = switch (tag) { case 7, 8, 16, 19, 20 -> 2; case 15 -> 3; case 5, 6 -> 8; default -> 4; };
+                out.write(data.readNBytes(n));
+                if (tag == 5 || tag == 6) i++;
+            }
+        }
+        out.write(data.readAllBytes());
+        return bytes.toByteArray();
     }
 
     interface Body { void rewrite(ClassBuilder mb0, MethodElement me); }
@@ -198,10 +246,10 @@ public class Edit {
                 if (loot || t.toLowerCase().contains("supply drop")) t = t.replace("&#FF9500&l", "&#9BFF00").replace("&#FF9500", "&#9BFF00");
                 if (s.equals(" &8\u2503 &fSort your kit")) t = "";
                 if (menus) t = switch (t) {
-                    case "Sword Only" -> "Sword Royale";
-                    case "Mace" -> "MACEPVP";
+                    case "Sword Only" -> "SwordPVP";
+                    case "Mace" -> "MacePVP";
                     case "Axe" -> "AxePVP";
-                    case "UHC" -> "UHCPVP";
+                    case "UHC" -> "UhcPVP";
                     default -> t;
                 };
                 t = t.replace("Supply Drop", "Lootdrop").replace("Supply drop", "Lootdrop").replace("supply drop", "lootdrop");

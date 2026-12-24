@@ -5,11 +5,23 @@ final class ModeNames {
     static String of(String id) {
         if (id == null) return null;
         return switch (id.toLowerCase(java.util.Locale.ROOT)) {
-            case "onlysword" -> "Sword Royale";
-            case "mace" -> "MACEPVP";
-            case "axe" -> "AxePVP";
-            case "uhc" -> "UHCPVP";
+            case "onlysword", "swordpvp" -> "SwordPVP";
+            case "mace", "macepvp" -> "MacePVP";
+            case "axe", "axepvp" -> "AxePVP";
+            case "uhc", "uhcpvp" -> "UhcPVP";
             default -> null;
+        };
+    }
+
+    /** The menus still pick icons and descriptions by the first kit ids. */
+    static String oldId(String id) {
+        if (id == null) return null;
+        return switch (id.toLowerCase(java.util.Locale.ROOT)) {
+            case "swordpvp" -> "onlysword";
+            case "macepvp" -> "mace";
+            case "axepvp" -> "axe";
+            case "uhcpvp" -> "uhc";
+            default -> id;
         };
     }
 
@@ -48,12 +60,14 @@ final class ModeNames {
         return BLUE + label(kit) + " &fstarts in ";
     }
 
-    static String bar(String time, String rest, String kit) {
+    static String bar(String time, String rest, String kit, Object countdown) {
+        if (countdown != null) return ""; // the start countdown owns the action bar
         if (time.matches("[1-5]s")) return ""; // the big title is counting down
-        return "&#FF9500&lEVENTS &#888888\u25b7 " + BLUE + label(kit) + " &fstarts in " + BLUE + time + rest;
+        return "&#33A7FF&lEVENTS &8\u27a0 " + BLUE + label(kit) + " &fstarts in " + BLUE + time + rest;
     }
 
     static String count(String label, String color, int left) {
+        if (label.toLowerCase(java.util.Locale.ROOT).contains("lootdrop")) color = "&#9BFF00";
         return label + " &8\u27a0 &fin " + color + left + "s";
     }
 }
