@@ -1,0 +1,4 @@
+name: RarDeaths
+version: '1.0'
+main: rar.deaths.RarDeaths
+api-version: '1.21'
