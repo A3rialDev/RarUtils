@@ -200,9 +200,8 @@ public final class RarTeamTag extends JavaPlugin implements Listener {
             if (params.equals("country")) return country(player);
             Team team = player == null ? null : teams.getTeamManager().getTeamByPlayer(player.getUniqueId());
             if (params.equals("board")) {
-                String picked = team == null ? null : custom(team);
-                // scoreboard and nametag: lime unless the clan picked a colour, never bold or styled
-                return "&#55FF55" + (team == null ? "N/A" : picked != null ? picked.replaceAll("&[k-oK-OrR]", "") : team.getName());
+                // scoreboard and nametag: always lime; the clan's own colours show in chat
+                return "&#55FF55" + (team == null ? "N/A" : team.getName());
             }
             if (team == null) return "";
             String own = team == null ? null : custom(team);

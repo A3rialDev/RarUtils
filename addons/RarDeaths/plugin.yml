@@ -2,3 +2,7 @@ name: RarDeaths
 version: '1.0'
 main: rar.deaths.RarDeaths
 api-version: '1.21'
+commands:
+  die:
+    description: Kill yourself after confirming
+    usage: /die
