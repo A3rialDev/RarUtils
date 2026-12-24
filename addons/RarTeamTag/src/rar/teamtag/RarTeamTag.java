@@ -176,15 +176,18 @@ public final class RarTeamTag extends JavaPlugin implements Listener {
         tell(player, "&7Your chat tag: &8[" + display + "&8]");
     }
 
-    /** The player's country by IP address, as small raised letters. */
+    /**
+     * The player's country by IP address, as a flag. The flags are glyphs in the server resource
+     * pack (rarsmp:flags, U+E200 + first letter * 26 + second letter); white keeps them untinted.
+     */
     private String country(OfflinePlayer player) {
         Player online = player == null ? null : player.getPlayer();
         Geo table = geo;
         if (online == null || table == null || online.getAddress() == null) return "";
         String code = table.country(online.getAddress().getAddress()).toLowerCase(Locale.ROOT);
         if (!code.matches("[a-z]{2}")) return "";
-        String raised = "ᵃᵇᶜᵈᵉᶠᵍʰⁱʲᵏˡᵐⁿᵒᵖqʳˢᵗᵘᵛʷˣʸᶻ";
-        return " &7⁽" + raised.charAt(code.charAt(0) - 'a') + raised.charAt(code.charAt(1) - 'a') + "⁾";
+        char flag = (char) (0xE200 + (code.charAt(0) - 'a') * 26 + (code.charAt(1) - 'a'));
+        return "&f" + flag + (char) 0xE1FF; // 3 px gap, from the pack
     }
 
     private final class Tags extends PlaceholderExpansion {
