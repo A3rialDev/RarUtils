@@ -173,16 +173,67 @@ public class Edit {
             if (n[0] != 1 || n[1] != 4 || n[2] != 2 || n[3] != 1 || n[4] != 1) throw new IllegalStateException("titles");
         }
 
+        // 8. no teleport when an event is set up; the title and the elevator happen on the map
+        {
+            ClassDesc evm = ClassDesc.ofInternalName(PKG + "EventManager");
+            ClassDesc rise = ClassDesc.ofInternalName(PKG + "Rise");
+            ClassDesc location = ClassDesc.of("org.bukkit.Location");
+            ClassDesc plugin = ClassDesc.of("org.bukkit.plugin.Plugin");
+            int[] n = new int[6];
+            byte[] out = CF.transformClass(CF.parse(Files.readAllBytes(dir.resolve("EventManager.class"))), (cb, ce) -> {
+                if (!(ce instanceof MethodModel mm)) { cb.with(ce); return; }
+                String name = mm.methodName().stringValue();
+                if (!List.of("toIsland", "finishPrepare", "second", "start").contains(name)) { cb.with(ce); return; }
+                cb.transformMethod(mm, MethodTransform.transformingCode((c, el) -> {
+                    if (el instanceof java.lang.classfile.instruction.InvokeInstruction i) {
+                        String call = i.name().stringValue();
+                        if (name.equals("toIsland") && call.equals("teleport")) {
+                            n[0]++;
+                            c.aload(0).getfield(evm, "phase", ClassDesc.ofInternalName(PKG + "EventManager$Phase"))
+                                    .invokestatic(rise, "island", MethodTypeDesc.of(ConstantDescs.CD_boolean, player, location, ConstantDescs.CD_Enum));
+                            return;
+                        }
+                        if (name.equals("finishPrepare") && call.equals("spawnDecor")) { n[1]++; c.pop().pop(); return; }
+                        if (name.equals("second") && call.equals("titleAll")) { n[2]++; c.pop().pop().pop().pop(); return; }
+                        if (name.equals("start") && call.equals("makeFighter") && i.typeSymbol().parameterCount() == 3) {
+                            n[3]++;
+                            int given = c.allocateLocal(java.lang.classfile.TypeKind.BOOLEAN);
+                            c.istore(given).dup2().invokestatic(rise, "add", MethodTypeDesc.of(ConstantDescs.CD_void, player, location)).iload(given);
+                            c.with(el);
+                            return;
+                        }
+                        if (name.equals("start") && call.equals("titleAll")) {
+                            n[4]++;
+                            c.pop().pop().pop().pop().aload(0).getfield(evm, "pl", ClassDesc.ofInternalName(PKG + "RarEvents"))
+                                    .invokestatic(rise, "begin", MethodTypeDesc.of(ConstantDescs.CD_void, plugin));
+                            return;
+                        }
+                        if (name.equals("start") && call.equals("actionBarAll")) { n[5]++; c.pop().pop(); return; }
+                    }
+                    c.with(el);
+                }));
+            });
+            System.out.println("arrival edits " + Arrays.toString(n));
+            for (int hits : n) if (hits != 1) throw new IllegalStateException("arrival " + Arrays.toString(n));
+            var odd = CF.verify(out);
+            if (!odd.isEmpty()) System.out.println("verify note: " + odd.get(0));
+            Files.write(dir.resolve("EventManager.class"), out);
+        }
+
         // 7. Events is blue: no orange, arrows instead of triangles
         int[] recoloured = {0};
         try (var files = Files.list(dir)) {
-            for (Path f : files.filter(p -> p.toString().endsWith(".class")).toList()) Files.write(f, blue(Files.readAllBytes(f), recoloured));
+            for (Path f : files.filter(p -> p.toString().endsWith(".class")).toList()) {
+                String file = f.getFileName().toString();
+                boolean keepLime = file.startsWith("LootDrops") || file.startsWith("ModeNames") || file.startsWith("Rise");
+                Files.write(f, blue(Files.readAllBytes(f), keepLime, recoloured));
+            }
         }
         System.out.println("recoloured " + recoloured[0]);
         System.out.println(count);
     }
 
-    static byte[] blue(byte[] in, int[] changed) throws IOException {
+    static byte[] blue(byte[] in, boolean keepLime, int[] changed) throws IOException {
         var data = new DataInputStream(new ByteArrayInputStream(in));
         var bytes = new ByteArrayOutputStream();
         var out = new DataOutputStream(bytes);
@@ -199,6 +250,8 @@ public class Edit {
                         .replace("&#FF9500", "&#33A7FF").replace("&#FFB020", "&#33A7FF");
                 if (t.contains("Event ready") || t.contains("Starting in") || t.contains("starts in") || t.contains("(kit: "))
                     t = t.replace("&#9BFF00", "&#33A7FF");
+                if (!keepLime && !t.toLowerCase().contains("lootdrop"))
+                    t = t.replace("&#9BFF00", "&#33A7FF").replace("&#FFFF55", "&#33A7FF").replace("&#FFFF00", "&#33A7FF");
                 if (!t.equals(s)) changed[0]++;
                 out.writeUTF(t);
             } else {

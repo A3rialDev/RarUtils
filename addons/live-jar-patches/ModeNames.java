@@ -62,7 +62,6 @@ final class ModeNames {
 
     static String bar(String time, String rest, String kit, Object countdown) {
         if (countdown != null) return ""; // the start countdown owns the action bar
-        if (time.matches("[1-5]s")) return ""; // the big title is counting down
         return "&#33A7FF&lEVENTS &8\u27a0 " + BLUE + label(kit) + " &fstarts in " + BLUE + time + rest;
     }
 
