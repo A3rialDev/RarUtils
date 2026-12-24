@@ -10,7 +10,7 @@ The jars on the servers are newer than this repo, so these were patched in the b
 ## RarEvents (Events)
 Tool: `Edit.java <unpacked jar dir>` with `ModeNames.java` compiled into the same dir.
 - the Kits button opens the kit list instead of the maps
-- names: Sword Royale, MACEPVP, AxePVP, UHCPVP (kit ids unchanged)
+- names: SwordPVP, MacePVP, AxePVP, UhcPVP; the kit files on the server are renamed to match (`plugins/RarEvents/kits/`)
 - countdown no longer adds "Sort your kit"
 - start title is a red "Fight"; the "event has started, N players" chat line is gone
 - Supply Drop is now called Lootdrop, in lime; announcements are blue and not bold
