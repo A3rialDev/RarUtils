@@ -99,6 +99,67 @@ public class Edit {
         if (!bad.isEmpty()) throw new IllegalStateException(bad.get(0).toString());
         Files.write(dir.resolve("EventManager.class"), manager);
 
+        // 6. countdown titles: one blue, not bold, and the gamemode in "starts in"
+        {
+            ClassDesc mn = ClassDesc.ofInternalName(PKG + "ModeNames");
+            ClassDesc evm = ClassDesc.ofInternalName(PKG + "EventManager");
+            int[] n = {0, 0, 0, 0, 0};
+            for (String cls : new String[] {"EventManager.class", "EventManager$3.class"}) {
+                boolean isCount = cls.contains("$");
+                byte[] out = CF.transformClass(CF.parse(Files.readAllBytes(dir.resolve(cls))), (cb, ce) -> {
+                    if (!(ce instanceof MethodModel m)) { cb.with(ce); return; }
+                    String name = m.methodName().stringValue();
+                    if (!isCount && name.equals("startingIn")) {
+                        n[0]++;
+                        cb.withMethod(m.methodName(), m.methodType(), m.flags().flagsMask(), mb -> mb.withCode(c -> c.aload(0)
+                                .getfield(evm, "kitName", string).invokestatic(mn, "startingIn", MethodTypeDesc.of(string, string)).areturn()));
+                        return;
+                    }
+                    boolean titles = isCount ? name.equals("run") : name.equals("second");
+                    boolean timer = !isCount && name.equals("timer");
+                    if (!titles && !timer) { cb.with(ce); return; }
+                    cb.transformMethod(m, MethodTransform.transformingCode((c, el) -> {
+                        if (titles && el instanceof java.lang.classfile.instruction.ConstantInstruction k
+                                && k.constantValue() instanceof String s && (s.equals("&#FF4040") || s.equals("&#FF9500"))) {
+                            n[1]++;
+                            c.ldc("&#33A7FF");
+                            return;
+                        }
+                        if (el instanceof java.lang.classfile.instruction.InvokeDynamicInstruction d) {
+                            String recipe = d.bootstrapArgs().isEmpty() ? "" : d.bootstrapArgs().get(0).toString();
+                            MethodTypeDesc t = d.typeSymbol();
+                            if (titles && isCount && t.parameterCount() == 3) {
+                                n[2]++;
+                                c.invokestatic(mn, "count", MethodTypeDesc.of(string, string, string, ConstantDescs.CD_int));
+                                return;
+                            }
+                            if (titles && !isCount && recipe.contains("Event starts in")) {
+                                n[3]++;
+                                c.aload(0).getfield(evm, "kitName", string)
+                                        .invokestatic(mn, "startsIn", MethodTypeDesc.of(string, ConstantDescs.CD_long, string, string));
+                                return;
+                            }
+                            if (titles && !isCount && recipe.contains("&l")) {
+                                n[2]++;
+                                c.invokestatic(mn, "number", MethodTypeDesc.of(string, string, ConstantDescs.CD_long));
+                                return;
+                            }
+                            if (timer && recipe.contains("Starts in")) {
+                                n[4]++;
+                                c.aload(0).getfield(evm, "kitName", string)
+                                        .invokestatic(mn, "bar", MethodTypeDesc.of(string, string, string, string));
+                                return;
+                            }
+                        }
+                        c.with(el);
+                    }));
+                });
+                Files.write(dir.resolve(cls), out);
+            }
+            System.out.println("title edits " + Arrays.toString(n));
+            if (n[0] != 1 || n[1] != 4 || n[2] != 2 || n[3] != 1 || n[4] != 1) throw new IllegalStateException("titles");
+        }
+
         System.out.println(count);
     }
 
