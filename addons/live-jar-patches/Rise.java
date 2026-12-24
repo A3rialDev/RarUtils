@@ -11,6 +11,7 @@ import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.TileState;
@@ -30,10 +31,10 @@ import org.joml.Vector3f;
 
 /**
  * The arrival on the map: every fighter comes up out of the ground on a 3x3 platform, three blocks,
- * while the title counts 3, 2, 1. The shafts are real holes that are filled back in afterwards.
+ * while the title counts 5 to 1. The shafts are real holes that are filled back in afterwards.
  */
 public final class Rise extends BukkitRunnable implements Listener {
-    private static final int DEPTH = 3, TICKS = 60;
+    private static final int DEPTH = 3, TICKS = 100;
     private static final Map<UUID, Location> queued = new LinkedHashMap<>();
     private static Rise running;
 
@@ -50,6 +51,11 @@ public final class Rise extends BukkitRunnable implements Listener {
     /** Joining or waiting players stay where they are while an event is only scheduled. */
     static boolean island(Player player, Location island, Enum<?> phase) {
         return !phase.name().equals("SCHEDULED") && player.teleport(island);
+    }
+
+    /** The lobby's own pings stop for the last five seconds; the ticks belong to the elevator. */
+    static void ping(EventManager events, Sound sound, float volume, float pitch, long left) {
+        if (left > 5) events.soundAll(sound, volume, pitch);
     }
 
     static void add(Player player, Location spot) {
@@ -128,8 +134,10 @@ public final class Rise extends BukkitRunnable implements Listener {
             BlockDisplay platform = platforms.get(id);
             if (platform != null) platform.teleport(at(spot, offset - 0.25));
             if (tick % 20 == 0) {
-                if (tick < TICKS) title(player, "&#33A7FF" + (3 - tick / 20), "", 1100);
-                else title(player, "&#FF4040Fight", "&fLast one standing wins", 1500);
+                if (tick < TICKS) {
+                    title(player, "&#33A7FF" + (5 - tick / 20), "", 1100);
+                    player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_HAT, 0.8f, 1f);
+                } else title(player, "&#FF4040Fight", "&fLast one standing wins", 1500);
             }
         }
         if (tick++ >= TICKS) finish(true);

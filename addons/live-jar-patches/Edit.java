@@ -220,6 +220,48 @@ public class Edit {
             Files.write(dir.resolve("EventManager.class"), out);
         }
 
+        // 9. waiting players stay in the lobby; no ticks on the last five seconds before the map
+        {
+            ClassDesc evm = ClassDesc.ofInternalName(PKG + "EventManager");
+            ClassDesc rise = ClassDesc.ofInternalName(PKG + "Rise");
+            ClassDesc phase = ClassDesc.ofInternalName(PKG + "EventManager$Phase");
+            ClassDesc main = ClassDesc.ofInternalName(PKG + "RarEvents");
+            ClassDesc location = ClassDesc.of("org.bukkit.Location");
+            ClassDesc sound = ClassDesc.of("org.bukkit.Sound");
+            int[] n = new int[3];
+            byte[] out = CF.transformClass(CF.parse(Files.readAllBytes(dir.resolve("EventManager.class"))), (cb, ce) -> {
+                if (!(ce instanceof MethodModel mm)) { cb.with(ce); return; }
+                String name = mm.methodName().stringValue();
+                if (!List.of("currentIsland", "second", "announceStart").contains(name)) { cb.with(ce); return; }
+                cb.transformMethod(mm, MethodTransform.transformingCode(new CodeTransform() {
+                    public void atStart(CodeBuilder c) {
+                        if (!name.equals("currentIsland")) return;
+                        n[0]++;
+                        var rest = c.newLabel();
+                        c.aload(0).getfield(evm, "phase", phase).getstatic(phase, "SCHEDULED", phase).if_acmpne(rest)
+                                .aload(0).getfield(evm, "pl", main).invokevirtual(main, "lobby", MethodTypeDesc.of(location)).areturn()
+                                .labelBinding(rest);
+                    }
+                    public void accept(CodeBuilder c, CodeElement el) {
+                        if (el instanceof java.lang.classfile.instruction.InvokeInstruction i && i.name().equalsString("soundAll")) {
+                            if (name.equals("second")) { n[1]++; c.pop().pop().pop().pop(); return; }
+                            if (name.equals("announceStart")) {
+                                n[2]++;
+                                c.aload(0).invokevirtual(evm, "remaining", MethodTypeDesc.of(ConstantDescs.CD_long))
+                                        .invokestatic(rise, "ping", MethodTypeDesc.of(ConstantDescs.CD_void, evm, sound,
+                                                ConstantDescs.CD_float, ConstantDescs.CD_float, ConstantDescs.CD_long));
+                                return;
+                            }
+                        }
+                        c.with(el);
+                    }
+                }));
+            });
+            System.out.println("lobby edits " + Arrays.toString(n));
+            if (n[0] != 1 || n[1] != 1 || n[2] < 1) throw new IllegalStateException("lobby " + Arrays.toString(n));
+            Files.write(dir.resolve("EventManager.class"), out);
+        }
+
         // 7. Events is blue: no orange, arrows instead of triangles
         int[] recoloured = {0};
         try (var files = Files.list(dir)) {
