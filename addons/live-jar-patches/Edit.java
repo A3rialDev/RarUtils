@@ -67,6 +67,38 @@ public class Edit {
                     throw new IllegalStateException(f + " " + errors.get(0));
             }
         }
+        // 5. countdown: short times, no map name after it; kit name in the ready message
+        ClassDesc names = ClassDesc.ofInternalName(PKG + "ModeNames");
+        int[] done = {0, 0, 0};
+        code(dir.resolve("Txt.class"), "clock", (mb, me) -> {
+            done[0]++;
+            mb.withCode(c -> c.lload(0).invokestatic(names, "shortTime", MethodTypeDesc.of(string, ConstantDescs.CD_long)).areturn());
+        });
+        byte[] manager = CF.transformClass(CF.parse(Files.readAllBytes(dir.resolve("EventManager.class"))), (cb, ce) -> {
+            if (ce instanceof MethodModel m) {
+                boolean timer = m.methodName().equalsString("timer");
+                cb.transformMethod(m, MethodTransform.transformingCode((c, el) -> {
+                    if (el instanceof java.lang.classfile.instruction.InvokeDynamicInstruction d) {
+                        if (timer && d.typeSymbol().equals(MethodTypeDesc.of(string, string))) {
+                            done[1]++;
+                            c.pop().ldc("");
+                            return;
+                        }
+                        if (d.bootstrapArgs().stream().anyMatch(a -> a.toString().contains("Event ready"))) {
+                            done[2]++;
+                            c.invokestatic(names, "ready", MethodTypeDesc.of(string, string, string, string));
+                            return;
+                        }
+                    }
+                    c.with(el);
+                }));
+            } else cb.with(ce);
+        });
+        if (done[0] != 1 || done[1] != 1 || done[2] != 1) throw new IllegalStateException("countdown " + Arrays.toString(done));
+        var bad = CF.verify(manager);
+        if (!bad.isEmpty()) throw new IllegalStateException(bad.get(0).toString());
+        Files.write(dir.resolve("EventManager.class"), manager);
+
         System.out.println(count);
     }
 
@@ -102,7 +134,7 @@ public class Edit {
                         .replace("&#FF9500&lEvent Started", "&#FF4040Fight")
                         .replace("&#FF9500&lAnnouncement", "&#33A7FFAnnouncement")
                         .replace("&#FF9500&lANNOUNCEMENT", "&#33A7FFANNOUNCEMENT");
-                if (loot || t.contains("Supply Drop")) t = t.replace("&#FF9500&l", "&#9BFF00").replace("&#FF9500", "&#9BFF00");
+                if (loot || t.toLowerCase().contains("supply drop")) t = t.replace("&#FF9500&l", "&#9BFF00").replace("&#FF9500", "&#9BFF00");
                 if (s.equals(" &8\u2503 &fSort your kit")) t = "";
                 if (menus) t = switch (t) {
                     case "Sword Only" -> "Sword Royale";
@@ -111,6 +143,7 @@ public class Edit {
                     case "UHC" -> "UHCPVP";
                     default -> t;
                 };
+                t = t.replace("Supply Drop", "Lootdrop").replace("Supply drop", "Lootdrop").replace("supply drop", "lootdrop");
                 if (!t.equals(s)) count.merge(t.length() > 14 ? "arrow text" : "'" + t + "'", 1, Integer::sum);
                 out.writeUTF(t);
             } else {

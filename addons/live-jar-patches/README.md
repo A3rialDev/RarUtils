@@ -13,5 +13,6 @@ Tool: `Edit.java <unpacked jar dir>` with `ModeNames.java` compiled into the sam
 - names: Sword Royale, MACEPVP, AxePVP, UHCPVP (kit ids unchanged)
 - countdown no longer adds "Sort your kit"
 - start title is a red "Fight"; the "event has started, N players" chat line is gone
-- Supply Drop messages are lime; announcements are blue and not bold
+- Supply Drop is now called Lootdrop, in lime; announcements are blue and not bold
+- countdowns read 2s, 3m, 1h 5m, with no map name after them
 - `»` replaced by `➠`
