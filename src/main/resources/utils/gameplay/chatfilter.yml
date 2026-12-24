@@ -43,8 +43,8 @@ link-blocker:
   sound: ENTITY_VILLAGER_NO
   allowed:
     - discord.gg/rarsmp
-    - store.rarsmp.net
-    - rarsmp.net
+    - store.rarsmp.com
+    - rarsmp.com
     - tiktok.com/@rarsmp
 
 live-promotion:

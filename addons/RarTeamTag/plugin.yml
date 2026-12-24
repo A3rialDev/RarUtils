@@ -1,0 +1,5 @@
+name: RarTeamTag
+version: 1.0
+main: rar.teamtag.RarTeamTag
+api-version: "1.21"
+depend: [LxTeams, PlaceholderAPI]

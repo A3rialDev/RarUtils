@@ -1,0 +1,125 @@
+import java.io.*;
+import java.lang.classfile.*;
+import java.lang.constant.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.util.*;
+
+public class Edit {
+    static final String PKG = "net/rarsmp/rarevents/";
+    static final ClassFile CF = ClassFile.of();
+
+    public static void main(String[] args) throws Exception {
+        Path dir = Path.of(args[0]).resolve(PKG);
+        ClassDesc menus = ClassDesc.ofInternalName(PKG + "Menus");
+        ClassDesc section = ClassDesc.ofInternalName(PKG + "Menus$Section");
+        ClassDesc player = ClassDesc.of("org.bukkit.entity.Player");
+        ClassDesc string = ConstantDescs.CD_String;
+        int[] hit = {0, 0};
+
+        // 1. the Kits button opened the map list
+        code(dir.resolve("Menus.class"), "lambda$modes$2", (mb, me) -> {
+            hit[0]++;
+            mb.withCode(c -> c.aload(0).aload(1).getstatic(section, "KITS", section).iconst_0()
+                .invokevirtual(menus, "catalogue", MethodTypeDesc.of(ConstantDescs.CD_void, player, section, ConstantDescs.CD_int))
+                .return_());
+        });
+        // 2. gamemode names everywhere the plugin prettifies an id
+        code(dir.resolve("Plaza.class"), "pretty", (mb, me) -> {
+            hit[1]++;
+            mb.transformCode((CodeModel) me, new CodeTransform() {
+                public void atStart(CodeBuilder c) {
+                    var other = c.newLabel();
+                    c.aload(0).invokestatic(ClassDesc.ofInternalName(PKG + "ModeNames"), "of", MethodTypeDesc.of(string, string))
+                        .dup().ifnull(other).areturn().labelBinding(other).pop();
+                }
+                public void accept(CodeBuilder c, CodeElement e) { c.with(e); }
+            });
+        });
+        if (hit[0] != 1 || hit[1] != 1) throw new IllegalStateException("methods not found " + Arrays.toString(hit));
+
+        // 4. no "event has started, N players" chat line: drop the text and the broadcast that sends it
+        int[] silenced = {0};
+        byte[] em = CF.transformClass(CF.parse(Files.readAllBytes(dir.resolve("EventManager.class"))), ClassTransform.transformingMethodBodies(new CodeTransform() {
+            boolean dropped;
+            public void accept(CodeBuilder c, CodeElement e) {
+                if (e instanceof java.lang.classfile.instruction.InvokeDynamicInstruction d
+                        && d.bootstrapArgs().stream().anyMatch(a -> a.toString().contains("event has started"))) {
+                    c.pop();
+                    dropped = true;
+                } else if (dropped && e instanceof java.lang.classfile.instruction.InvokeInstruction i && i.name().equalsString("broadcast")) {
+                    c.pop();
+                    dropped = false;
+                    silenced[0]++;
+                } else c.with(e);
+            }
+        }));
+        if (silenced[0] != 1) throw new IllegalStateException("start message not found " + silenced[0]);
+        Files.write(dir.resolve("EventManager.class"), em);
+
+        // 3. text constants
+        Map<String, Integer> count = new TreeMap<>();
+        try (var files = Files.list(dir)) {
+            for (Path f : files.filter(p -> p.toString().endsWith(".class")).toList()) {
+                Files.write(f, strings(Files.readAllBytes(f), f.getFileName().toString().equals("Menus.class"), f.getFileName().toString().startsWith("LootDrops"), count));
+                var errors = CF.verify(Files.readAllBytes(f));
+                if (!errors.isEmpty() && (f.endsWith("Menus.class") || f.endsWith("Plaza.class")))
+                    throw new IllegalStateException(f + " " + errors.get(0));
+            }
+        }
+        System.out.println(count);
+    }
+
+    interface Body { void rewrite(ClassBuilder mb0, MethodElement me); }
+    interface MethodBody { void rewrite(MethodBuilder mb, MethodElement code); }
+
+    static void code(Path file, String name, MethodBody body) throws IOException {
+        byte[] out = CF.transformClass(CF.parse(Files.readAllBytes(file)), (cb, ce) -> {
+            if (ce instanceof MethodModel m && m.methodName().equalsString(name)) {
+                cb.transformMethod(m, (mb, me) -> {
+                    if (me instanceof CodeModel) body.rewrite(mb, me);
+                    else mb.with(me);
+                });
+            } else cb.with(ce);
+        });
+        Files.write(file, out);
+    }
+
+    /** Rewrites UTF8 constant pool entries in place; no index changes, so nothing else moves. */
+    static byte[] strings(byte[] in, boolean menus, boolean loot, Map<String, Integer> count) throws IOException {
+        var data = new DataInputStream(new ByteArrayInputStream(in));
+        var bytes = new ByteArrayOutputStream();
+        var out = new DataOutputStream(bytes);
+        out.writeInt(data.readInt());
+        out.writeInt(data.readInt());
+        int size = data.readUnsignedShort();
+        out.writeShort(size);
+        for (int i = 1; i < size; i++) {
+            int tag = data.readUnsignedByte();
+            out.writeByte(tag);
+            if (tag == 1) {
+                String s = data.readUTF(), t = s.replace("\u00bb", "\u27a0")
+                        .replace("&#FF9500&lEvent Started", "&#FF4040Fight")
+                        .replace("&#FF9500&lAnnouncement", "&#33A7FFAnnouncement")
+                        .replace("&#FF9500&lANNOUNCEMENT", "&#33A7FFANNOUNCEMENT");
+                if (loot || t.contains("Supply Drop")) t = t.replace("&#FF9500&l", "&#9BFF00").replace("&#FF9500", "&#9BFF00");
+                if (s.equals(" &8\u2503 &fSort your kit")) t = "";
+                if (menus) t = switch (t) {
+                    case "Sword Only" -> "Sword Royale";
+                    case "Mace" -> "MACEPVP";
+                    case "Axe" -> "AxePVP";
+                    case "UHC" -> "UHCPVP";
+                    default -> t;
+                };
+                if (!t.equals(s)) count.merge(t.length() > 14 ? "arrow text" : "'" + t + "'", 1, Integer::sum);
+                out.writeUTF(t);
+            } else {
+                int n = switch (tag) { case 7, 8, 16, 19, 20 -> 2; case 15 -> 3; case 5, 6 -> 8; default -> 4; };
+                out.write(data.readNBytes(n));
+                if (tag == 5 || tag == 6) i++;
+            }
+        }
+        out.write(data.readAllBytes());
+        return bytes.toByteArray();
+    }
+}

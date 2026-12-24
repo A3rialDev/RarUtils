@@ -4,10 +4,10 @@
 links:
   discord: discord.gg/rarsmp
   website: rarsmp.com
-  store: store.rarsmp.net
-  ranks: store.rarsmp.net
-  ranks-url: store.rarsmp.net/category/ranks
-  store-url: store.rarsmp.net/category/ranks
+  store: store.rarsmp.com
+  ranks: store.rarsmp.com
+  ranks-url: store.rarsmp.com/category/ranks
+  store-url: store.rarsmp.com/category/ranks
   youtube: discord.gg/rarsmp
   tiktok: discord.gg/rarsmp
   twitch: discord.gg/rarsmp
@@ -202,7 +202,7 @@ chat-messages:
       - '&fSupport the server and unlock'
       - '&fexclusive perks & ranks'
       - '&7'
-      - '&#3dfba9▶ &fLink: &#3dfba9&nstore.rarsmp.net'
+      - '&#3dfba9▶ &fLink: &#3dfba9&nstore.rarsmp.com'
       - '&7'
   ranks:
     hover: '&#aa0e0eClick to open ranks'
@@ -213,7 +213,7 @@ chat-messages:
       - '&fBrowse and purchase server ranks'
       - '&fSupport the server and unlock perks'
       - '&7'
-      - '&#aa0e0e▶ &fLink: &#aa0e0e&nstore.rarsmp.net/category/ranks'
+      - '&#aa0e0e▶ &fLink: &#aa0e0e&nstore.rarsmp.com/category/ranks'
       - '&7'
   website:
     hover: '&#FF8C42Click to open link'
